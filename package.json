@@ -7,7 +7,7 @@
   "homepage": "https://sheetmd.org",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sheetmd/sheetmd.git"
+    "url": "git+https://github.com/sheetmd/sheetmd.git"
   },
   "bugs": {
     "url": "https://github.com/sheetmd/sheetmd/issues"
@@ -34,8 +34,8 @@
     "./extract": "./core/extract.mjs"
   },
   "bin": {
-    "sheetmd": "./cli/sheetmd.mjs",
-    "sheetmd-mcp": "./mcp/server.mjs"
+    "sheetmd": "cli/sheetmd.mjs",
+    "sheetmd-mcp": "mcp/server.mjs"
   },
   "files": [
     "core/",

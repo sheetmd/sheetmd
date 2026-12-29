@@ -1,376 +1,592 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SheetMD Live Demo — Edit Excel &amp; Markdown Together in Your Browser</title>
-  <meta name="description" content="Try SheetMD live in your browser: edit spreadsheet cells and watch Markdown sync, test AI proposals, hit the Atomic Gate, and download a real .md.xlsx + .md pair." />
+  <title>Try SheetMD: link a sheet and its Markdown</title>
+  <meta name="description" content="Start from Markdown or from Excel, link the parts you want, then see what happens when different people change them. Runs in your browser." />
   <!--FAVICON-->
   <style>
     :root {
-      --bg: #ffffff; --surface: #f5f8f9; --surface-2: #eaf0f2; --border: #d5dfe3; --border-s: #e5ecef;
-      --fg: #101820; --muted: #52616b; --primary: #0f766e; --primary-fg: #ffffff;
-      --primary-tint: rgba(15, 118, 110, 0.09); --primary-ring: rgba(15, 118, 110, 0.34);
-      --green: #107c41; --green-tint: rgba(16, 124, 65, 0.10); --green-ring: rgba(16, 124, 65, 0.34);
-      --amber: #b45309; --amber-tint: rgba(180, 83, 9, 0.12); --red: #b91c1c; --red-tint: rgba(185, 28, 28, 0.10);
-      --xl: #107c41; /* Excel bar and green button: same in both themes so white text stays readable */
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #ffffff; --surface: #f4f8f7; --line: #d9e3e1; --fg: #0f1b1a; --muted: #4b5f5c; --teal: #0f766e; --lit: #e0f3ef;
+      --btn: #0f766e; --btn-fg: #ffffff; --red: #b42318; --bad: #fdecea; --good: #e6f4ec; --wait: #e0f3ef; --warn: #fdf3dc;
+      --win: #f3f5f6; --win-line: #cfd8da; --ink-key: #8a4b00; --mark: #ffe58a; --mark-fg: #3b2c00;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     html.dark {
-      --bg: #0b1015; --surface: #121922; --surface-2: #192330; --border: #263342; --border-s: #1d2834;
-      --fg: #eaf0f6; --muted: #93a4b5; --primary: #2dd4bf; --primary-fg: #07211e;
-      --primary-tint: rgba(45, 212, 191, 0.12); --primary-ring: rgba(45, 212, 191, 0.36);
-      --green: #34d399; --green-tint: rgba(52, 211, 153, 0.12); --green-ring: rgba(52, 211, 153, 0.36);
-      --amber: #fbbf24; --amber-tint: rgba(251, 191, 36, 0.14); --red: #f87171; --red-tint: rgba(248, 113, 113, 0.14);
+      --bg: #08090b; --surface: #101416; --line: #243032; --fg: #edf4f2; --muted: #9db0ac; --teal: #2dd4bf; --lit: #0d322e;
+      --btn: #2dd4bf; --btn-fg: #06201c; --red: #ff8a80; --bad: #35171a; --good: #0f2c1f; --wait: #0d322e; --warn: #33270d;
+      --win: #1a2022; --win-line: #303c3f; --ink-key: #f0b768; --mark: #6b5200; --mark-fg: #fff3c4;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 var(--font-sans); }
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: var(--font-mono); font-size: 0.9em; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 18px; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; } fieldset { border: 0; min-width: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+    code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
     .hidden { display: none !important; }
+    .muted { color: var(--muted); } .small { font-size: 14.5px; }
 
-    header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--fg); }
-    .brand:hover { text-decoration: none; }
-    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
-    .pill-ok { background: var(--green-tint); border-color: var(--green-ring); color: var(--green); }
-    .pill-p { background: var(--primary-tint); border-color: var(--primary-ring); color: var(--primary); }
-    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber); }
-    .pill-r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
+    .top { border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; gap: 18px; min-height: 60px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 19px; letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
+    .icon { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; cursor: pointer; }
+    .icon:hover { background: var(--surface); }
 
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
-      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 120ms ease;
+    h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+    h3 { font-size: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: 3px; background: var(--bg); color: var(--fg); font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; text-align: left; }
+    .btn:hover { border-color: var(--teal); } .btn[disabled] { opacity: 1; cursor: default; border-color: var(--line); color: var(--muted); font-weight: 400; }
+    .btn.main:not([disabled]) { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Windows */
+    .win { border: 1px solid var(--win-line); overflow: hidden; background: var(--bg); min-width: 0; }
+
+    /* Spreadsheet: always light, like Excel's page */
+    .xl-title { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 4px 14px; background: #107c41; color: #fff; font-size: 14.5px; }
+    .xl-title b { font-weight: 600; } .xl-title span { margin-left: auto; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px 8px; background: var(--win); border-bottom: 1px solid var(--win-line); }
+    .tool { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border: 0; background: none; font-size: 15px; cursor: pointer; }
+    .tool:hover:not([disabled]) { background: var(--line); } .tool[disabled] { opacity: .4; cursor: default; }
+    .tool[aria-pressed=true] { background: var(--line); }
+    .fmt { padding: 0 8px; font-size: 14px; color: var(--muted); }
+    .bar i.sep { width: 1px; height: 22px; background: var(--win-line); margin: 0 6px; }
+    .fx { display: grid; grid-template-columns: 64px 34px minmax(0, 1fr); align-items: stretch; background: var(--bg); border-bottom: 1px solid var(--win-line); font-size: 14.5px; min-height: 40px; }
+    .fx > * { display: flex; align-items: center; } .fx #cell-name { justify-content: center; border-right: 1px solid var(--win-line); } .fx i { justify-content: center; color: var(--muted); font-family: Georgia, serif; }
+    .fx input { width: 100%; border: 0; background: none; padding: 0 8px; outline-offset: -3px; }
+    .sheet-area { flex: 1; overflow: auto; background: #fff; color: #111; }
+    .g { border-collapse: separate; border-spacing: 0; font-size: 14px; background: #fff; color: #111; }
+    .g th { position: sticky; background: #f1f3f4; color: #4b5563; font-weight: 400; font-size: 13px; text-align: center; border-right: 1px solid #d5d9dc; border-bottom: 1px solid #d5d9dc; padding: 3px 6px; }
+    .g thead th { top: 0; z-index: 3; } .g tbody th { left: 0; z-index: 2; min-width: 34px; } .g thead th:first-child { left: 0; z-index: 4; }
+    .g th.hot { background: #d3e9dc; color: #0b5a2f; font-weight: 600; }
+    .g td { border-right: 1px solid #e2e5e7; border-bottom: 1px solid #e2e5e7; padding: 0 7px; height: 31px; min-width: 62px; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: cell; position: relative; }
+    .g td.num { text-align: right; } .g td.hd { cursor: default; } .g td.mid { text-align: center; }
+    .g td.sel { outline: 2px solid #107c41; outline-offset: -2px; z-index: 1; }
+    .g td.changed { box-shadow: inset 0 0 0 2px #d97706; }
+    .g td input, .g td select { position: absolute; inset: 2px; width: calc(100% - 4px); border: 0; background: #fff; color: #111; padding: 0 4px; font-size: 14px; outline: none; }
+    .g td select { cursor: pointer; background: transparent; }
+    .g td.over { overflow: visible; } .chart { position: absolute; z-index: 1; left: 0; top: 0; width: 400px; white-space: nowrap; cursor: default; border: 1px solid #9aa1a6; background: #fff; color: #111; padding: 12px 14px 14px; font-size: 13.5px; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+    .chart b { grid-column: 1 / -1; text-align: center; font-size: 15px; }
+    .chart i { display: flex; align-items: center; gap: 6px; font-style: normal; } .chart i::before { content: ""; height: 14px; width: var(--w); background: #0f766e; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 34px; padding: 0 14px; background: var(--win); border-top: 1px solid var(--win-line); font-size: 13.5px; color: var(--muted); }
+    .foot .tab { align-self: stretch; display: flex; align-items: center; padding: 0 16px; background: var(--bg); color: var(--fg); font-weight: 600; border-bottom: 3px solid #107c41; margin-left: 20px; }
+    .foot .r { margin-left: auto; }
+
+    /* Markdown editor */
+    .ed-tabs { display: flex; align-items: stretch; min-height: 40px; background: var(--win); border-bottom: 1px solid var(--win-line); font-size: 14.5px; }
+    .ed-tabs span { display: flex; align-items: center; gap: 8px; padding: 0 18px; background: var(--bg); border-right: 1px solid var(--win-line); border-top: 2px solid var(--teal); }
+    .ed-tabs svg { width: 14px; height: 17px; }
+    .view button { min-height: 40px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font-size: 14.5px; cursor: pointer; }
+    .view button[aria-pressed=true] { border-bottom-color: var(--fg); color: var(--fg); font-weight: 700; }
+    .bar .btn { min-height: 40px; }
+    .doc-area { flex: 1; overflow: auto; }
+    .doc { padding: 22px 28px 32px; max-width: 46em; line-height: 1.6; }
+    .doc h1 { font-size: 1.75em; margin: 0 0 .5em; } .doc h2 { font-size: 1.25em; margin: 1.4em 0 .45em; padding-top: .9em; border-top: 1px solid var(--line); } .doc h3 { margin: 1em 0 .3em; }
+    .doc p { margin: 0 0 .8em; } .doc ul, .doc ol { margin: 0 0 .8em; padding-left: 1.4em; }
+    .doc table { border-collapse: collapse; margin: 0 0 1em; font-size: .94em; } .doc th, .doc td { border: 1px solid var(--line); padding: 6px 11px; text-align: left; } .doc th { background: var(--surface); }
+    .doc .props { margin: 0 0 1.4em; padding: 10px 14px; background: var(--surface); font-size: 14px; color: var(--muted); }
+    .doc mark { background: var(--mark); color: var(--mark-fg); padding: 1px 4px; }
+    .raw { flex: 1; min-height: 0; display: grid; grid-template-columns: 50px minmax(0, 1fr); font: 13.5px/21px var(--mono); }
+    .gutter { overflow: hidden; padding: 12px 0; text-align: right; color: var(--muted); background: var(--surface); user-select: none; }
+    .gutter div { padding-right: 12px; } .gutter .err { background: var(--red); color: var(--bg); font-weight: 700; } .gutter .chg { background: var(--mark); color: var(--mark-fg); }
+    .code { position: relative; overflow: hidden; min-width: 0; } .code pre { position: absolute; left: 0; top: 0; margin: 0; padding: 12px 14px; font: inherit; white-space: pre; pointer-events: none; tab-size: 2; }
+    .raw textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; padding: 12px 14px; background: none; color: transparent; caret-color: var(--fg); font: inherit; white-space: pre; overflow: auto; outline-offset: -3px; tab-size: 2; } .raw textarea::selection { background: rgb(15 118 110 / .3); color: transparent; }
+    .ink-h { color: var(--teal); } .ink-k { color: var(--ink-key); } .ink-n { color: var(--muted); }
+    @media (forced-colors: active) { .code pre { display: none; } .raw textarea { color: CanvasText; } }
+    .g td.wrapt { white-space: normal; padding-block: 5px; } .g td.big { font-size: 18px; font-weight: 700; max-width: none; overflow: visible; }
+    .view { display: flex; gap: 18px; margin-right: auto; padding-inline: 8px; }
+
+    /* Page: instructions on the left, the workspace on the right, and one rule between them */
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 24px; } .top .wrap { max-width: none; min-height: 54px; } main { display: block; }
+    h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.12; letter-spacing: -.025em; } h1, h2 { outline: none; }
+    .link { display: inline-flex; align-items: center; min-height: 28px; padding: 0; border: 0; background: none; color: var(--teal); font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* Choosing a scenario */
+    #choose { padding-block: 44px 8px; } #choose > p { margin-top: 12px; max-width: 42em; color: var(--muted); font-size: 17px; }
+    .scenes { display: grid; gap: 36px 56px; margin-top: 36px; } @media (min-width: 760px) { .scenes { grid-template-columns: 1fr 1fr; } }
+    .scene { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .scene .no { align-self: stretch; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid var(--fg); font-size: 17px; font-weight: 700; }
+    .flow { display: grid; gap: 8px; margin: 8px 0 auto; padding-bottom: 14px; } .flow i { color: var(--muted); font-size: 14.5px; font-style: normal; }
+    .file { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; vertical-align: bottom; } .file svg { width: 15px; height: 18px; flex: none; }
+
+    /* Instructions: plain text, no box */
+    .side { min-width: 0; padding: 16px 24px 28px; line-height: 1.5; } .where { font-size: 14.5px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+    .guide { padding-block: 20px 26px; } .tag { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; } .tag b { font-weight: 700; } .tag span { color: var(--muted); }
+    .steps { list-style: none; display: flex; gap: 4px; margin: 8px 0 16px; } .steps li { flex: 1; height: 4px; background: var(--win-line); } .steps li:is(.done, .here) { background: var(--fg); }
+    .guide h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.02em; } .title { margin-bottom: 10px; } .title h2 { display: inline; margin-right: 4px; } .title .q { vertical-align: 3px; }
+    #step-body { display: grid; gap: 14px; } .nav { align-items: center; margin-top: 18px; } #why { flex: 1 1 130px; } #why:empty { display: none; }
+    legend { display: flex; align-items: center; gap: 4px; font-weight: 600; margin-bottom: 4px; } fieldset p { margin-top: 6px; }
+    .choice { display: flex; gap: 9px; align-items: flex-start; padding: 3px 0; cursor: pointer; line-height: 1.4; font-size: 15px; } .choice input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--fg); flex: none; } .ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .name > b { display: inline-flex; align-items: center; } .name span { display: flex; align-items: center; gap: 4px; margin-top: 4px; } .name input { flex: 1; min-width: 0; min-height: 40px; padding: 6px 10px; border: 1px solid var(--muted); border-radius: 2px; background: var(--bg); }
+    .who { display: flex; gap: 22px; border-bottom: 1px solid var(--win-line); } .who label { position: relative; cursor: pointer; } .who input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .who span { display: grid; place-items: center; min-height: 36px; border-bottom: 3px solid transparent; color: var(--muted); }
+    .who input:checked + span { border-bottom-color: var(--fg); color: var(--fg); font-weight: 700; } .who input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: 2px; }
+    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; } .acts .btn { min-height: 38px; padding: 5px 10px; justify-content: flex-start; font-size: 14.5px; line-height: 1.25; } .acts .btn:not(.main) { border-color: transparent; background: none; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; } .acts .btn[disabled] { color: var(--muted); text-decoration: none; opacity: 1; } .acts [data-act=same] { grid-column: 1 / -1; }
+    .typing :is(.acts, .now) .btn.main { background: var(--bg); color: var(--fg); border-color: var(--muted); }
+
+    /* The folder */
+    .ex-title { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 8px 4px 12px; background: #f5c84c; color: #2b2100; } .ex-title h2 { font-size: 14.5px; letter-spacing: 0; } .ex-title .q { color: inherit; margin-left: auto; } .ex-path { padding: 7px 12px; background: var(--win); border-bottom: 1px solid var(--win-line); font-size: 14.5px; }
+    .ex { width: 100%; border-collapse: collapse; font-size: 14.5px; } .ex th { text-align: left; font-weight: 400; font-size: 13.5px; color: var(--muted); padding: 5px 12px; border-bottom: 1px solid var(--line); } .ex .s { width: 1%; padding-left: 0; text-align: right; white-space: nowrap; font-size: 13.5px; }
+    .ex td { padding: 0 12px; } .ex tbody { user-select: none; -webkit-user-select: none; } .ex tbody tr { cursor: grab; } .ex tbody tr:hover { background: var(--surface); } .ex tbody tr.on { background: var(--lit); }
+    .ex button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 5px 0; border: 0; background: none; text-align: left; cursor: inherit; line-height: 1.3; } .ex button span { overflow-wrap: anywhere; } .ex svg { width: 17px; height: 20px; flex: none; } .ex small { display: block; font-size: 13px; color: var(--muted); }
+    .ex em { margin-left: auto; padding: 5px 0; font-style: normal; font-size: 14px; color: var(--muted); white-space: nowrap; } .ex em.can { cursor: pointer; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; } .ex em.go { padding: 7px 14px; border-radius: 3px; background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; }
+    .ex-foot { min-height: 34px; padding: 6px 12px; background: var(--win); border-top: 1px solid var(--win-line); font-size: 13.5px; color: var(--muted); } .hist { margin-top: 12px; font-size: 14.5px; } .hist summary { cursor: pointer; font-weight: 600; padding: 6px 0; } .hist ul { padding-left: 20px; } .hist li { padding: 3px 0; }
+    .ghost { position: fixed; z-index: 30; left: 0; top: 0; padding: 7px 12px; background: var(--fg); color: var(--bg); font-size: 14.5px; pointer-events: none; white-space: nowrap; } .dragging, .dragging * { cursor: grabbing !important; }
+    .zone { position: absolute; z-index: 20; display: grid; place-items: center; padding: 20px; text-align: center; font-weight: 600; background: var(--bg); color: var(--muted); pointer-events: none; } .zone.ok { border: 2px dashed var(--teal); color: var(--fg); font-size: 18px; } .zone.ok.over { border-style: solid; background: var(--lit); }
+    .menu { position: fixed; z-index: 30; min-width: 220px; padding: 4px 0; border: 1px solid var(--win-line); background: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / .2); } .menu button { display: block; width: 100%; min-height: 38px; padding: 6px 16px; border: 0; background: none; text-align: left; font-size: 14.5px; cursor: pointer; } .menu button:is(:hover, :focus) { background: var(--lit); outline: none; }
+
+    /* Help: a question mark, or a hover on any control */
+    .q { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: help; } .q i { display: grid; place-items: center; width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 11.5px/1 var(--sans); } .q:hover { color: var(--fg); } .xl-title .q { color: inherit; }
+    .tip { position: fixed; z-index: 40; max-width: min(300px, calc(100vw - 24px)); padding: 9px 12px; background: var(--fg); color: var(--bg); font-size: 14px; line-height: 1.45; } .tool[disabled] { pointer-events: none; } .tw { display: inline-flex; }
+
+    /* The workspace */
+    .desk { min-width: 0; padding: 0 20px 20px; background: var(--surface); border-top: 1px solid var(--win-line); }
+    .modes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; min-height: 46px; padding-block: 4px; font-size: 14.5px; } .modes > div { display: flex; align-items: center; gap: 22px; } .modes button[data-layout] { min-height: 36px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); cursor: pointer; } .modes button[aria-pressed=true] { border-bottom-color: var(--fg); color: var(--fg); font-weight: 700; } .modes .q { margin-left: -18px; } #ref { margin-left: auto; }
+    .now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 14px; padding: 12px 16px; background: var(--good); font-size: 15px; line-height: 1.5; outline-offset: -3px; } .now.wait { background: var(--wait); } .now.bad { background: var(--bad); } .now.warn { background: var(--warn); }
+    .now > div:first-child { flex: 1 1 340px; min-width: 0; } .now h3 { font-size: 17px; } .now p { margin-top: 2px; } .now ul { margin-top: 4px; padding-left: 20px; } .now .btn { min-height: 40px; }
+
+    /* Editors: separate windows, or one window with the Markdown in a side pane. An editor with nothing open is just a quiet space. */
+    .apps { position: relative; display: grid; gap: 14px; } .app { display: flex; flex-direction: column; height: 460px; } .sheet-area:has(.empty) { background: var(--bg); color: inherit; }
+    .empty { flex: 1; display: grid; place-items: center; height: 100%; padding: 24px; text-align: center; color: var(--muted); background: var(--bg); } .empty.goal { height: calc(100% - 24px); margin: 12px; border: 2px dashed var(--teal); } .empty strong { display: block; font-weight: 600; } .empty.goal strong { color: var(--fg); font-size: 19px; }
+    .ed-title { display: flex; align-items: center; min-height: 40px; padding: 4px 14px; background: var(--win); border-bottom: 1px solid var(--win-line); font-size: 14.5px; } .ed-title { background: #26323a; color: #fff; border-bottom-color: #26323a; } .ed-title .q { color: inherit; }
+    .xl-title { gap: 0; flex-wrap: wrap; } .xl-title > span:not(.dash, #xl-state) { margin: 0; } :is(.xl-title, .ed-title) b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kind { white-space: nowrap; } .dash { margin: 0 6px !important; } #xl-state { padding-left: 12px; text-align: right; } .no-book .xl-title .dash, .no-md .ed-title .dash, .k-one, .no-md .ed > .ed-tabs { display: none; } .view button[disabled] { cursor: default; }
+    #md-hint { padding-right: 6px; } .ed-tabs { overflow-x: auto; } .ed-tabs > button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-right: 1px solid var(--win-line); border-top: 2px solid transparent; background: none; white-space: nowrap; cursor: pointer; } .ed-tabs [aria-pressed=true] { background: var(--bg); border-top-color: var(--fg); font-weight: 600; } .ed-tabs em { font-style: normal; }
+    .ed-tabs :focus-visible, .sheets :focus-visible { outline-offset: -3px; } .sheets { display: flex; align-self: stretch; margin-left: -14px; } .sheets button { min-height: 36px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--fg); font-size: 13.5px; cursor: pointer; } .sheets [aria-pressed=true] { background: var(--bg); border-bottom-color: #107c41; font-weight: 600; }
+    .g td.off { background: #eceef0 !important; color: #59626b !important; font-weight: 400 !important; }
+    .rec { margin: 0 0 14px -14px; padding-left: 11px; border-left: 3px solid var(--fg); } .rec.out { border-left-color: var(--win-line); color: var(--muted); } .rec > :first-child { margin-top: 0; border-top: 0; padding-top: 0; } .rec > :last-child { margin-bottom: 0; }
+    @media (min-width: 700px) {
+      .apps { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .app { height: 600px; }
+      .apps.one { gap: 0; height: 640px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; border: 1px solid var(--win-line); overflow: hidden; }
+      .one .xl { display: contents; } .one .xl-title, .one .xl > .bar { grid-column: 1 / -1; } .one .fx, .one .sheet-area { grid-column: 1; } .one .fx { grid-row: 3; } .one .sheet-area { grid-row: 4; } .one .xl > .foot { grid-column: 1; grid-row: 5; }
+      .one .ed { grid-column: 2; grid-row: 3 / 6; height: auto; min-height: 0; border: 0; border-left: 1px solid var(--win-line); } .one :is(.ed-title, .k-two) { display: none; } .one .k-one { display: inline; } .one.no-md .ed-title { display: flex; background: var(--win); color: var(--fg); border-bottom-color: var(--win-line); }
+      .apps.no-book:not(.no-md), .apps.goal-md { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .apps.no-md:not(.no-book), .apps.goal-xl { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
     }
-    .btn:hover { border-color: var(--primary); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .btn-green { background: var(--xl); border-color: var(--xl); color: #ffffff; }
-    .btn-danger { border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
-
-    main { padding-block: 20px 48px; display: flex; flex-direction: column; gap: 16px; }
-    .intro-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    @media (max-width: 1399px) { #md-hint, .foot .opt { display: none; } } @media (max-width: 1099px) { #md-pos { display: none; } }
+    .fmt:empty, .tw:has(.fmt:empty), .tw:has(.fmt:empty) + .sep { display: none; }
+    @media (min-width: 700px) and (max-width: 1099px) { .side { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; } .side > .from { grid-column: 1 / -1; } .folder { padding-top: 20px; } }
+    @media (min-width: 1100px) {
+      .work { display: grid; grid-template-columns: 372px minmax(0, 1fr); align-items: start; } .desk { position: sticky; top: 0; display: flex; flex-direction: column; height: max(540px, calc(100dvh - 55px)); border-top: 0; border-left: 1px solid var(--win-line); }
+      .desk .apps { flex: 1; min-height: 0; height: auto; } .apps.two .app { height: auto; min-height: 0; }
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    @media (max-width: 699px) { .modes, .tw:has(.fmt), .tw:has(.fmt) + .sep, .foot .opt { display: none; } .wrap, .side { padding-inline: 16px; } .desk { padding: 14px 10px 10px; } #choose { padding-top: 28px; } .doc { padding: 18px 20px 26px; } .no-book .xl, .no-md .ed { height: 340px; } }
 
-    .banner { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .banner.ok { background: var(--green-tint); border-color: var(--green-ring); }
-    .banner.p { background: var(--primary-tint); border-color: var(--primary-ring); }
-    .banner.r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
-    .banner.w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
-
-    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: stretch; }
-    .pane { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
-    .pane-head {
-      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12.5px; font-weight: 700;
-    }
-    .pane-head.xl { background: var(--xl); color: #ffffff; border-bottom-color: var(--xl); }
-
-    table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.grid th, table.grid td { border: 1px solid var(--border-s); padding: 0; text-align: left; vertical-align: top; }
-    table.grid thead th { padding: 8px 10px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; }
-    table.grid td.id-cell { padding: 8px 10px; font-family: var(--font-mono); font-weight: 700; background: var(--surface); width: 64px; }
-    table.grid td input, table.grid td select, table.grid td textarea {
-      width: 100%; border: 0; background: transparent; color: var(--fg); font: inherit;
-      padding: 8px 10px; outline: none; display: block;
-    }
-    table.grid td input:focus, table.grid td select:focus, table.grid td textarea:focus { background: var(--primary-tint); }
-    table.grid td.st-late select { background: var(--red-tint); color: var(--red); font-weight: 700; }
-    table.grid td.st-done select { background: var(--green-tint); color: var(--green); font-weight: 700; }
-
-    textarea#md-edit {
-      width: 100%; min-height: 360px; flex: 1; border: 0; padding: 14px 16px; resize: vertical;
-      background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 12.4px; line-height: 1.58; outline: none;
-    }
-    .pane-foot {
-      padding: 9px 14px; border-top: 1px solid var(--border-s); background: var(--surface);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; color: var(--muted);
-    }
-
-    .hist-box { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
-    .hist-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
-    .hist-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border-s); }
-
-    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .after { display: grid; gap: 28px 56px; margin-top: 40px; padding-block: 28px 56px; border-top: 1px solid var(--line); } #main.on .after { margin-top: 0; border-top: 0; } @media (min-width: 760px) { .after { grid-template-columns: 1fr 1fr; } } .after p { margin: 8px 0 14px; max-width: 38em; }
   </style>
+  <script>
+    (function () { let s = null; try { s = localStorage.getItem('sheetmd.theme'); } catch {} if (s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark'); })();
+  </script>
 </head>
 <body>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="../"><!--BRAND_ICON-->SheetMD</a>
+    <a class="back" href="../">About SheetMD</a>
+    <button id="theme" class="icon" type="button" aria-label="Switch between light and dark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+  </div></header>
 
-  <header>
-    <div class="wrap top">
-      <a class="brand" href="../">
-        <!--BRAND_ICON-->
-        <span>SheetMD</span>
-        <span class="pill pill-p">Live Protocol Demo</span>
-      </a>
-      <div class="actions">
-        <a class="btn" href="../">← Back to sheetmd.org</a>
-        <button id="btn-dl-pair" class="btn btn-green" type="button">Download Real .md.xlsx + .md (.zip)</button>
-        <button id="btn-reset" class="btn" type="button">Reset</button>
-        <button id="btn-theme" class="btn" type="button" aria-label="Switch theme">Theme</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <!-- Guided Scenarios Strip -->
-    <div class="intro-bar">
-      <div>
-        <strong>Try it live — running the real <code>@sheetmd/core</code> engine in your browser.</strong>
-        <div style="font-size:12.5px;color:var(--muted);">Edit any Excel cell on the left or Markdown on the right, or click a scenario to watch 3-way sync &amp; the Atomic Gate work for real:</div>
-      </div>
-      <div class="actions">
-        <button id="sim-agent" class="btn btn-primary" type="button">Simulate AI Proposal (MCP)</button>
-        <button id="sim-broken" class="btn btn-danger" type="button">Simulate Broken Edit (Hit Gate)</button>
-        <button id="sim-add" class="btn" type="button">+ Add Row</button>
+  <main id="main">
+    <div id="choose" class="wrap">
+      <h1 id="title" tabindex="-1">Try SheetMD</h1>
+      <p>Pick where you’re starting from. You’ll open the files, link the parts you want, then see what happens when different people change them. Nothing leaves your browser.</p>
+      <div class="scenes">
+        <section class="scene"><p class="no">Scenario 1</p><h2>Start from Markdown</h2><p>An AI agent has written your requirements and a feature list. You want parts of them in a register you can open in Excel.</p><div class="flow" id="flow-a"></div><button type="button" class="btn main" data-scene="A">Start with the Markdown files</button></section>
+        <section class="scene"><p class="no">Scenario 2</p><h2>Start from Excel</h2><p>You keep a budget in a workbook. You want parts of it as records in a Markdown file that people and AI tools can read.</p><div class="flow" id="flow-b"></div><button type="button" class="btn main" data-scene="B">Start with the workbook</button></section>
       </div>
     </div>
 
-    <!-- Live Status / Gate / Review Banner -->
-    <div id="status-bar" class="banner ok">
-      <div id="status-msg"><strong>✓ Matched.</strong> Edit any cell in Excel or text in Markdown — both sides run through the real SheetMD 3-way engine.</div>
-      <div id="status-actions" class="actions"></div>
-    </div>
-
-    <!-- Side-by-Side Live Excel <-> Markdown Workspace -->
-    <div class="split">
-      <!-- Left: Interactive Spreadsheet -->
-      <div class="pane">
-        <div class="pane-head xl">
-          <span>Plan.md.xlsx — Sheet: Risks</span>
-          <span style="font-weight:500;opacity:0.9;">Edit any cell ↓</span>
-        </div>
-        <div style="overflow-x:auto;flex:1;">
-          <table class="grid">
-            <thead>
-              <tr><th>ID</th><th>Title</th><th>Owner</th><th>Status (list)</th><th>Due (date)</th><th>Description</th></tr>
-            </thead>
-            <tbody id="xl-body"></tbody>
-          </table>
-        </div>
-        <div class="pane-foot">
-          <span>Rules enforced: <code>Owner</code> required · <code>Status</code> ∈ {On track, Late, Done} · <code>Due</code> YYYY-MM-DD</span>
-          <span id="row-count"></span>
+    <div id="demo" class="work hidden">
+      <div class="side">
+        <div class="from"><h1 class="where" id="where"></h1><button id="again" class="link" type="button">Choose another scenario</button></div>
+        <section class="guide" aria-label="Instructions">
+          <p class="tag"><b>Instructions</b><span id="step-n"></span></p><ol class="steps" id="steps" aria-label="Steps"></ol>
+          <div class="title"><h2 id="step-title" tabindex="-1"></h2><span id="step-q"></span></div>
+          <div id="step-body"></div><div class="btns nav"><button class="btn main" type="button" id="next"></button><button class="btn" type="button" id="back">Back</button><p class="muted small" id="why"></p></div>
+        </section>
+        <div class="folder"><section class="win" id="explorer" aria-label="File explorer">
+          <div class="ex-title"><svg width="19" height="16" viewBox="0 0 19 16" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1H7l2 2h7.5A1.5 1.5 0 0 1 18 4.5V6H1Z" fill="#8a6400"/><path d="M1 5h17v8.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 1 13.5Z" fill="#fff6d8"/></svg><h2>File explorer</h2><button type="button" class="q" aria-label="Help: file explorer" data-tip="Drag a file onto an editor to open it, right-click it for a menu, or click Open. These are practice files that exist only in this page."><i aria-hidden="true">?</i></button></div>
+          <div class="ex-path">Documents › Café</div>
+          <table class="ex"><thead><tr><th scope="col">Name</th><th scope="col" class="s">Size</th></tr></thead><tbody id="files"></tbody></table>
+          <div class="ex-foot" id="count" role="status"></div>
+          </section>
+          <details class="hist hidden" id="hist-box"><summary>Change history</summary><ul id="hist"></ul></details>
         </div>
       </div>
-
-      <!-- Right: Live Linked Markdown -->
-      <div class="pane">
-        <div class="pane-head">
-          <span>Risks.md <span id="stamp-pill" class="pill pill-ok" style="margin-left:6px;">Stamp: valid</span></span>
-          <div class="actions">
-            <button id="btn-apply-md" class="btn btn-primary" type="button">Sync Markdown → Excel</button>
-          </div>
-        </div>
-        <textarea id="md-edit" spellcheck="false" aria-label="Linked Markdown editor"></textarea>
-        <div class="pane-foot">
-          <span>Tip: try changing <code>Late</code> to <code>PANIC</code> or deleting <code>R-03</code>, then click Sync to see the Atomic Gate block it.</span>
-          <button id="btn-dl-md" class="btn" type="button">Download Risks.md</button>
+      <div class="desk">
+        <div class="modes"><div id="layout" role="group" aria-label="Editor layout"><button type="button" data-layout="two" data-tip="Two windows, like Excel beside a text editor. This works with the programs you already have.">Separate editors</button><button type="button" data-layout="one" data-tip="One window, with the Markdown in a pane beside the sheet.">Combined editor</button><button type="button" class="q" aria-label="Help: editor layouts" data-tip="SheetMD is a file format, so it doesn’t need a special editor. Separate editors shows Excel and a text editor side by side. Combined editor shows what a tool built on SheetMD can look like."><i aria-hidden="true">?</i></button></div><p id="ref" class="hidden">Reference example: Ergoswift’s Markdown Sync add-in for Excel, not released yet. <a rel="noopener" target="_blank" href="https://ergoswift.tools/addin/markdown-sync-demo/#edit">See the mock-up<span class="sr"> (opens in a new tab)</span></a></p></div>
+        <div id="now" class="now hidden" role="status"></div>
+        <div class="apps" id="apps">
+          <section class="win app xl" aria-label="Spreadsheet editor">
+            <div class="xl-title"><b id="xl-name"></b><span class="dash">–</span><span class="kind k-two">Spreadsheet editor</span><span class="kind k-one">Combined editor</span><button type="button" class="q" aria-label="Help: spreadsheet editor" data-tip="A simple stand-in for Excel. You can edit cells, use dropdowns, add rows and undo. The file you download at the end opens in Excel."><i aria-hidden="true">?</i></button><span id="xl-state" data-tip="Whether the sheet and its Markdown file say the same thing right now."></span></div>
+            <div class="bar" role="toolbar" aria-label="Spreadsheet tools">
+              <span class="tw" data-tip="Undo the last change, in both files"><button class="tool" type="button" id="t-undo" aria-label="Undo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button></span><i class="sep"></i>
+              <span class="tw" data-tip="Bold. Carries across to the Markdown. Choose a text cell first."><button class="tool" type="button" data-style="b" aria-label="Bold"><b>B</b></button></span>
+              <span class="tw" data-tip="Italic. Carries across to the Markdown. Choose a text cell first."><button class="tool" type="button" data-style="i" aria-label="Italic"><em>I</em></button></span>
+              <span class="tw" data-tip="Strikethrough. Carries across to the Markdown. Choose a text cell first."><button class="tool" type="button" data-style="s" aria-label="Strikethrough"><s>S</s></button></span><i class="sep"></i>
+              <span class="tw" data-tip="What kind of cell you’ve chosen. SheetMD checks edits against this."><span class="fmt" id="fmt"></span></span><i class="sep"></i>
+              <span class="tw" data-tip="Adds a row with the next free ID, and a matching record in the Markdown"><button class="tool" type="button" id="t-row">Add row</button></span>
+            </div>
+            <div class="fx"><span id="cell-name" data-tip="The cell you’ve chosen"></span><i aria-hidden="true">fx</i><input id="fx" aria-label="Contents of the chosen cell" autocomplete="off" spellcheck="false" /></div>
+            <div class="sheet-area" id="sheet"></div>
+            <div class="foot"><div class="sheets" id="xl-sheets" role="group" aria-label="Sheets"></div><span class="r" id="xl-foot"></span></div>
+          </section>
+          <section class="win app ed" aria-label="Text editor">
+            <div class="ed-title"><b id="ed-name"></b><span class="dash">–</span><span class="kind">Text editor</span><button type="button" class="q" aria-label="Help: text editor" data-tip="A simple stand-in for any text editor, such as Notepad or VS Code. Markdown is ordinary text, so any of them can open it."><i aria-hidden="true">?</i></button></div>
+            <div class="ed-tabs" id="md-tabs" role="group" aria-label="Open files"></div>
+            <div class="bar">
+              <div class="view" role="group" aria-label="How to show the Markdown"><button type="button" data-view="formatted" data-tip="How the Markdown looks when it’s displayed, for example on GitHub">Formatted</button><button type="button" data-view="raw" data-tip="The text that’s actually in the file. Edit it here.">Raw</button></div>
+              <span class="muted small" id="md-hint"></span><button class="btn main hidden" type="button" id="md-save" disabled>Save</button>
+            </div>
+            <div class="empty" id="md-empty"></div>
+            <div class="doc-area" id="formatted" tabindex="0" role="group" aria-label="Formatted Markdown"></div>
+            <div class="raw hidden" id="raw"><div class="gutter" id="gutter" aria-hidden="true"></div><div class="code"><pre id="ink" aria-hidden="true"></pre><textarea id="md" aria-label="Raw Markdown" spellcheck="false" wrap="off"></textarea></div></div>
+            <div class="foot"><span id="md-pos"></span><span class="opt" id="md-kind"></span><span class="r" id="md-stamp" data-tip="SheetMD signs a file each time it saves it. If someone edits the file another way, the signature no longer fits."></span></div>
+          </section>
         </div>
       </div>
     </div>
 
-    <!-- Live Hash-Chained History -->
-    <div class="hist-box">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-        <strong>Hash-Chained Audit Trail (embedded inside <code>Plan.md.xlsx</code>)</strong>
-        <span id="hist-verify" class="pill pill-ok">✓ Chain verified</span>
-      </div>
-      <div id="hist-list" class="hist-list"></div>
+    <div class="after wrap">
+      <div><h2>Use your own workbook</h2><p class="muted">The command-line tool links a sheet and leaves the files on your computer.</p><a class="btn" href="../#setup">See the setup steps</a></div>
+      <div><h2>See a full editor</h2><p class="muted">Ergoswift is building an editor on top of SheetMD, with the sheet and its Markdown side by side. It isn’t released yet, but you can click through a mock-up with an example workbook open.</p><a class="btn" id="ergo" rel="noopener" target="_blank" href="https://ergoswift.tools/addin/markdown-sync-demo/#edit">Open Ergoswift’s mock-up in a new tab</a></div>
     </div>
   </main>
+  <div id="tip" class="tip hidden" role="tooltip"></div><div id="menu" class="menu hidden" role="menu"></div>
 
   <!--CORE_BUNDLE-->
   <script>
-    (function() {
-      const saved = (() => { try { return localStorage.getItem('sheetmd.theme'); } catch { return null; } })();
-      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        const d = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {}
-      });
+  (() => {
+    /* A guided demo on the open engine in core/: the in-memory folder, finding records, linking, extracting, checking and matching are all the real code.
+       SAMPLE holds the three files in examples/demo/. */
+    const $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)];
+    const { esc, inline, toMd, inlineHtml, blocks, blocksHtml, plain } = M.rich, { MemFs, FileHost } = M.files, { newSession, load } = M.history, { undress, dress, stampOf } = M.vault;
+    const { parse, create, setValue, update, styleOf, emptyLook, chartData } = M.table, { check, cellFault } = M.gate, { Zip } = M.zip, { newWorkbook, colName } = M.xlsx, { infer } = M.items, P = M.project;
+    const utf = s => new TextEncoder().encode(s), txt = b => new TextDecoder().decode(b).replace(/\r\n/g, '\n'), base = p => p.replace(/\.md\.xlsx$|\.xlsx$|\.md$/i, ''), ext = p => p.split('.').pop();
+    const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const author = (id, name) => ({ id: 'A-' + id, name }), ses = a => newSession({ author: a, machine: { id: 'M-DEMO', name: 'Demo' } });
+    const YOU = author('YOU', 'You'), WHO = { Priya: { ...author('PRIYA', 'Priya'), how: 'Priya works in the spreadsheet.' }, Marcus: { ...author('MARCUS', 'Marcus'), how: 'Marcus types straight into the Markdown file, without SheetMD.' }, Claude: { ...author('CLAUDE', 'Claude'), how: 'Claude is an AI tool. It edits the Markdown through SheetMD.' } };
+    const ABOVE = { Budget: ['Café fit-out budget'] };          // what the sample sheet has above its table
+    const PAGE = (f, x) => `<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="${f}"/>${x}</svg>`;
+    const ICON = { xlsx: PAGE('#107c41', '<path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2.4"/>'), md: PAGE('#0f766e', '<path d="M7 19h20M7 26h20M7 33h12" stroke="#fff" stroke-width="3"/>'), zip: PAGE('#7a6a3a', '<path d="M17 4v28" stroke="#fff" stroke-width="4" stroke-dasharray="4 3"/>'), gz: PAGE('#5b6470', '<circle cx="17" cy="25" r="8" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M17 20v5.5l4 2" fill="none" stroke="#fff" stroke-width="2.6"/>') };
+    const file = n => `<span class="file">${ICON[ext(n)]}${esc(n)}</span>`;
+    $('flow-a').innerHTML = `${file('Requirements.md')}${file('Feature list.md')}<i>become</i>${file('Café app register.md.xlsx')}`; $('flow-b').innerHTML = `${file('Budget.xlsx')}<i>becomes</i>${file('Budget.md.xlsx')}${file('Budget.md')}`;
 
-      const $ = id => document.getElementById(id);
-      const { Book, readKept, writeKept, patch } = M.xlsx;
-      const { Zip } = M.zip;
-      const { Store, newSession, load, verify } = M.history;
-      const { dress, undress } = M.vault;
-      const { setValue } = M.table;
-      const { esc } = M.rich;
-      const P = M.project;
+    let scene, step, snaps, fs, h, notes, tabs, cur, disk, book, sname, e, l, sheet, text, found, picks, cols, name, md;     // the folder, what's open, and what's been picked
+    let typing = false, forced, sel, editing, view, msg, changed, undos, errs, firstHit, who, turn, xlBy, drawn = '', tail = Promise.resolve();
+    const last = () => step === STEPS[scene].length - 1, live = () => !!scene && last() && !!l && text != null;
 
-      let bytes, book, store, link, sheet, mdRaw, stagedBy = null;
-      const human = newSession({ author: { id: 'A-YOU', name: 'You (in browser)' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
-      const ai = newSession({ author: { id: 'A-CLAUDE', name: 'claude-mcp' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
+    /* ---------- The steps ---------- */
+    const Q = (label, tip) => `<button type="button" class="q" aria-label="Help: ${label}" data-tip="${esc(tip)}"><i aria-hidden="true">?</i></button>`, TOUCH = matchMedia('(hover: none)').matches, HOW = TOUCH ? '' : '<p class="muted small">You can also right-click a file, or click Open.</p>';
+    const naming = () => `<div class="name"><b><label for="name">Name</label>${Q('the name', 'The part before .md.xlsx is up to you. Tools look for that ending to know there’s linked Markdown inside.')}</b><span><input id="name" data-k="name" value="${esc(name)}" autocomplete="off" spellcheck="false" maxlength="60" />.md.xlsx</span></div>`;
+    const goodName = () => !!name.trim() && !/[\\/:*?"<>|]|^\.|\.$/.test(name.trim()), chosen = () => tabs.filter(p => picks[p]?.size), keys = {};
+    const STEPS = {
+      A: [
+        { t: 'Open the files', goal: () => tabs.length ? null : 'Requirements.md', more: 'Markdown is plain text with simple marks for headings and dot points. AI tools write it by default, and any text editor can open it.', body: () => `<p>An AI agent wrote two files for a café ordering app. ${TOUCH ? 'Tap Open beside one or both in the folder.' : 'Drag one or both from the folder onto the text editor.'}</p>${HOW}`, ok: () => tabs.length > 0, why: 'Open a file to carry on' },
+        { t: 'Pick the parts for the register', more: 'SheetMD looks for headings that repeat with the same dot points, and treats each one as a record. The dot points become columns.', body: () => `<p>Tick the records you want as rows. Everything else stays in the file as ordinary text.</p>${tabs.map(p => { const f = found[p]; return `<fieldset><legend>${esc(p)}${Q(esc(p), `Columns in the register: ${list(f.columns)}.${f.auto ? ' These records had no IDs, so each one gets one.' : ''}`)}</legend>${f.rows.map((r, i) => `<label class="choice"><input type="checkbox" data-k="${esc(p)}|${i}" ${picks[p].has(i) ? 'checked' : ''} /><span><b>${esc(r.ID)}</b> ${esc(plain(r.Title))}</span></label>`).join('')}${f.auto ? '<p class="muted small">These had no IDs, so each one gets one.</p>' : ''}</fieldset>`; }).join('')}`, ok: () => tabs.some(p => picks[p].size), why: 'Tick at least one record' },
+        { t: 'Make the register', more: 'A register is a workbook with one row for each record. SheetMD matches each record to its row by ID, so either file can change and the other can follow.', body: () => `${naming('Café app register')}<p>It will have ${list(chosen().map(p => `a <b>${esc(base(p))}</b> sheet with ${many(picks[p].size, 'row')}`))}. Your Markdown ${chosen().length > 1 ? 'files stay' : 'file stays'} where ${chosen().length > 1 ? 'they are' : 'it is'}, and each record is matched to its row by ID.</p><p class="muted small">The open engine does this. The command-line tool can’t start from Markdown yet.</p>`, ok: goodName, why: 'Give the workbook a name', next: 'Make the register', run: makeRegister },
+        { t: 'Open the register', goal: () => book ? null : name.trim() + '.md.xlsx', more: 'The Markdown is also stored inside the workbook, so the workbook still works if it’s sent somewhere on its own.', body: () => `<p>${file(name.trim() + '.md.xlsx')} is now in the folder. ${book ? '' : TOUCH ? 'Tap Open beside it.' : 'Drag it onto the spreadsheet editor.'}</p>${book ? '<p>Each row in the sheet is one record in the text. Switch sheets or files and the other window follows.</p>' : ''}`, ok: () => !!book, why: 'Open the register to carry on' },
+        { t: 'Make changes as different people', more: 'SheetMD treats each person differently, because it matters whether a change came through Excel, through a SheetMD tool, or straight into the file.', body: people, next: 'Download the files', run: download },
+      ],
+      B: [
+        { t: 'Open the workbook', goal: () => book ? null : 'Budget.xlsx', more: 'Nothing about this workbook is special yet. It has formulas, a dropdown, a chart and a column of private notes.', body: () => book ? '<p>It has three sheets. Look through them if you like, then carry on.</p>' : `<p>${file('Budget.xlsx')} is an ordinary workbook. ${TOUCH ? 'Tap Open beside it in the folder.' : 'Drag it from the folder onto the spreadsheet editor.'}</p>${HOW}`, ok: () => !!book, why: 'Open the workbook to carry on' },
+        { t: 'Pick the parts to share', more: 'Sharing a sheet makes a Markdown copy of its rows that people and AI tools can read without Excel.', body: () => `<fieldset><legend>Which sheet?${Q('sheets', 'A sheet needs a column where every row has its own ID, such as B-01. That’s how rows and records are matched.')}</legend>${e.book.sheets.map(s => `<label class="choice"><input type="radio" name="sheet" data-k="s|${esc(s.name)}" ${s.name === sname ? 'checked' : ''} ${keys[s.name] ? '' : 'disabled'} /><span>${esc(s.name)}${keys[s.name] ? '' : '<br><span class="muted small">Can’t be linked, because it has no column of unique IDs</span>'}</span></label>`).join('')}</fieldset>
+          <fieldset><legend>Which columns?${Q('columns', 'A column you leave out stays in the workbook, and its values never go into the Markdown. ID is always included, because it’s how rows are matched.')}</legend><div class="ticks">${sheet.columns.map(c => `<label class="choice"><input type="checkbox" data-k="c|${esc(c)}" ${cols[sname].has(c) ? 'checked' : ''} ${c === sheet.key ? 'disabled' : ''} /><span>${esc(c)}</span></label>`).join('')}</div><p class="muted small">Unticked columns stay in the workbook only. The command-line tool can’t leave columns out yet.</p></fieldset>`, ok: () => cols[sname]?.size > 1, why: 'Tick at least one more column' },
+        { t: 'Make it a linked workbook', more: 'Formulas, formatting, dropdowns and charts stay as they were.', body: () => `${naming('Budget')}<p>It’s the same workbook with a new name. The records you picked are stored inside it as Markdown, along with a history of changes. Excel opens it as usual.</p>`, ok: goodName, why: 'Give the workbook a name', next: 'Make the linked workbook', run: makeLinked },
+        { t: 'Extract the Markdown', goal: () => md && cur !== md ? md : null, more: 'Extracting copies the Markdown stored inside the workbook into its own file, so other tools can read it.', body: () => md ? `<p>${file(md)} is now in the folder. ${cur === md ? 'Each record in the text is one row in the sheet.' : TOUCH ? 'Tap Open beside it.' : 'Drag it onto the text editor.'}</p>` : `<p>Take the records out of ${file(book)} and put them in a Markdown file beside it. The two stay linked.</p><p class="muted small">On your own computer, <code>sheetmd link</code> does this step and the last one together.</p>`, ok: () => !md || cur === md, why: 'Open the Markdown file to carry on', get next() { return md ? null : 'Extract the Markdown'; }, get run() { return md ? null : extract; } },
+        { t: 'Make changes as different people', more: 'SheetMD treats each person differently, because it matters whether a change came through Excel, through a SheetMD tool, or straight into the file.', body: people, next: 'Download the files', run: download },
+      ],
+    };
+    async function begin(s) {
+      scene = s; step = 0; snaps = []; notes = {}; tabs = []; cur = book = sname = e = l = sheet = text = md = msg = changed = xlBy = null; disk = ''; found = {}; picks = {}; cols = {}; sel = { r: 0, c: 0 }; editing = false; view = 'formatted'; undos = []; errs = []; forced = typing = false; who = 'Priya'; turn = 0;
+      name = s === 'A' ? 'Café app register' : 'Budget'; fs = new MemFs(s === 'A' ? { 'Requirements.md': utf(SAMPLE.requirements), 'Feature list.md': utf(SAMPLE.features) } : { 'Budget.xlsx': Uint8Array.from(atob(SAMPLE.budget), c => c.charCodeAt(0)) }); h = new FileHost(fs);
+      aside = ''; $('choose').classList.add('hidden'); $('demo').classList.remove('hidden'); $('main').classList.add('on'); drawn = ''; scrollTo(0, 0); $('where').textContent = s === 'A' ? 'Scenario 1: from Markdown to a register' : 'Scenario 2: from a workbook to Markdown records';
+      keep(); await draw(); $('step-title').focus({ preventScroll: true });
+    }
+    function leave() { $('choose').classList.remove('hidden'); $('demo').classList.add('hidden'); $('main').classList.remove('on'); scene = null; $('title').focus({ preventScroll: true }); scrollTo(0, 0); }
+    const keep = () => { snaps[step] = { f: new Map(fs.f), notes: { ...notes }, tabs: [...tabs], cur, book, sname, md }; };
+    async function go(n) {
+      typing = false;
+      if (n < step) { const s = snaps[n]; fs = new MemFs({}); fs.f = new Map(s.f); h = new FileHost(fs); notes = { ...s.notes }; tabs = [...s.tabs]; ({ cur, book, sname, md } = s); undos = []; }
+      step = n; msg = changed = null; errs = []; if (n === 1) await prepare(); keep(); await draw(); $('step-title').focus({ preventScroll: true }); const y = $('steps').getBoundingClientRect().top; if (y < 0) scrollBy({ top: y - 12 });
+    }
+    async function prepare() {
+      if (scene === 'A') for (const p of tabs) { if (found[p]) continue; const f = infer(txt(await fs.read(p))); f.auto = f.rows.every(r => /^N-\d+$/.test(r.ID)); if (f.auto) f.rows.forEach(r => { r.ID = r.ID.replace('N', p[0].toUpperCase()); }); found[p] = f; picks[p] = new Set(f.rows.map((_, i) => i).filter(i => f.rows[i].Priority !== 'Low')); }
+      else { h.all = await fs.list(); const b = await h.open(book); for (const s of b.book.sheets) { const x = await b.book.sheet(s.name); keys[s.name] = x.key; if (x.key) cols[s.name] ||= new Set(x.columns.filter(c => !/private/i.test(c))); } if (!keys[sname]) sname = b.book.sheets[0].name; }
+    }
+    $('next').addEventListener('click', () => guard(async () => { const s = STEPS[scene][step]; if (unsaved() || $('next').disabled) return; if (s.run) await s.run(); else await go(step + 1); }));
+    $('back').addEventListener('click', () => guard(() => go(step - 1))); $('again').addEventListener('click', () => guard(leave)); all('[data-scene]').forEach(b => b.addEventListener('click', () => guard(() => begin(b.dataset.scene))));
 
-      async function initFromSample() {
-        bytes = Uint8Array.from(atob(globalThis.SHEETMD_SAMPLE), c => c.charCodeAt(0));
-        book = await Book.open(bytes);
-        store = new Store(await readKept(book.zip));
-        link = P.project(store).links[0];
-        sheet = await book.sheet(link.sheet);
-        mdRaw = await dress(P.accepted(store, link).text);
-        stagedBy = null;
-        setBanner('ok', '<strong>✓ Matched.</strong> Edit any Excel cell or Markdown line — both sides run through the real SheetMD 3-way engine.');
-        await render();
+    /* ---------- Scenario A: records from the text become rows ---------- */
+    /* Cuts a file at its records, so the words before, between and after them can be put back. */
+    function cutUp(src, level) { const L = src.split('\n'), H = i => /^(#{1,6}) /.exec(L[i])?.[1].length || 9, at = L.map((_, i) => i).filter(i => H(i) === level), ends = at.map(a => { let i = a + 1; while (i < L.length && H(i) > level) i++; return i; }); return { intro: L.slice(0, at[0]).join('\n').trim(), recs: at.map((a, i) => L.slice(a, ends[i]).join('\n').trim()), outro: L.slice(ends.at(-1)).join('\n').trim() }; }
+    const RANK = ['Draft', 'Agreed', 'Built', 'Planned', 'In progress', 'Done', 'High', 'Medium', 'Low', 'Small', 'Large'], sizes = ['Small', 'Medium', 'Large'];
+    const listsOf = f => Object.fromEntries(['Status', 'Priority', 'Size'].filter(c => f.columns.includes(c)).map(c => [c, c === 'Size' ? sizes : [...new Set(f.rows.map(r => r[c]))].sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))]));
+    async function makeRegister() {
+      const path = name.trim() + '.md.xlsx', parts = chosen().map(p => { const f = found[p]; return { p, f, s: base(p), rows: f.rows.filter((_, i) => picks[p].has(i)) }; }), model = x => ({ key: 'ID', columns: x.f.columns, rows: x.rows, merges: [], look: { ...emptyLook(), lists: listsOf(x.f) } });
+      let bytes = await newWorkbook(parts[0].s, model(parts[0])); for (const x of parts.slice(1)) bytes = await addSheet(bytes, x.s, model(x)); await fs.write(path, bytes); h.all = await fs.list(); const b = await h.open(path);
+      for (const x of parts) {
+        const s = await b.book.sheet(x.s), c = cutUp(txt(await fs.read(x.p)), x.f.level), left = c.recs.filter((_, i) => !picks[x.p].has(i)), up = '#'.repeat(x.f.level - 1), look = { layout: 'items', level: x.f.level, show: x.f.show }, r = P.link(b.store, s, { excel: path, md: x.p, look, intro: c.intro });
+        const outro = [left.length ? `${up} Not in the register\n\n${left.map(t => '#' + t).join('\n\n')}` : '', c.outro].filter(Boolean).join('\n\n'), t = create({ settings: { excel: path, sheet: x.s, id: s.key }, intro: c.intro, outro, model: { ...s, look: { ...s.look, ...look } } });
+        b.store.write(`accepted/${r.link.id}.json`, JSON.stringify({ text: t, rows: s.rows })); await h.saveText(b, r.link, t); notes[x.p] = `Linked, ${many(x.rows.length, 'record')}`;
       }
+      await h.commit(b); h.books.clear(); notes[path] = 'New: the register'; notes[name.trim() + '.backups.zip'] = 'Backup'; await go(step + 1);
+    }
+    /* newWorkbook makes one sheet. This puts a second one in the same workbook. */
+    async function addSheet(bytes, title, m) {
+      const z = Zip.read(bytes), o = Zip.read(await newWorkbook(title, m)), n = 2, W = 'application/vnd.openxmlformats-officedocument.spreadsheetml.', put = async (p, f) => z.set(p, f(await z.text(p)));
+      z.set(`xl/worksheets/sheet${n}.xml`, await o.text('xl/worksheets/sheet1.xml')).set(`xl/worksheets/_rels/sheet${n}.xml.rels`, (await o.text('xl/worksheets/_rels/sheet1.xml.rels')).replace('table1.xml', `table${n}.xml`)).set(`xl/tables/table${n}.xml`, (await o.text('xl/tables/table1.xml')).replace('id="1" name="Table1" displayName="Table1"', `id="${n}" name="Table${n}" displayName="Table${n}"`));
+      await put('[Content_Types].xml', t => t.replace('</Types>', `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="${W}worksheet+xml"/><Override PartName="/xl/tables/table${n}.xml" ContentType="${W}table+xml"/></Types>`)); await put('xl/workbook.xml', t => t.replace('</sheets>', `<sheet name="${esc(title)}" sheetId="${n}" r:id="rId9"/></sheets>`)); await put('xl/_rels/workbook.xml.rels', t => t.replace('</Relationships>', `<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/></Relationships>`)); return z.write();
+    }
 
-      function setBanner(cls, html, actions = []) {
-        const bar = $('status-bar');
-        bar.className = 'banner ' + cls;
-        $('status-msg').innerHTML = html;
-        const box = $('status-actions');
-        box.innerHTML = '';
-        for (const [label, fn, extraCls] of actions) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'btn ' + (extraCls || '');
-          b.textContent = label; b.addEventListener('click', fn);
-          box.appendChild(b);
-        }
+    /* ---------- Scenario B: the linked workbook first, then its Markdown ---------- */
+    async function makeLinked() {
+      const from = book, to = name.trim() + '.md.xlsx'; h.all = await fs.list(); const b = await h.open(from), s = await b.book.sheet(sname), all = P.suggest(s), out = s.columns.filter(c => !cols[sname].has(c)), show = all.show.map(x => ({ ...x, cols: x.cols.filter(c => !out.includes(c)) })).filter(x => x.cols.length); if (out.length) show.push({ as: 'hidden', cols: out });
+      P.link(b.store, s, { excel: from, md: sname + '.md', look: { ...all, show } }); await h.commit(b); await h.rename(b, to); book = to; notes[to] = `Renamed from ${from}`; notes[base(to) + '.backups.zip'] = 'Backup from before linking'; h.books.clear(); await go(step + 1);
+    }
+    async function extract() { const x = (await M.extract.extractWorkbook(await fs.read(book), book)).links.find(k => k.sheet === sname); md = x.md; await fs.write(md, utf(x.stampedMarkdown)); notes[md] = 'New: extracted from the workbook'; h.books.clear(); await draw(); }
+
+    /* ---------- The last step: different people change things ---------- */
+    const pending = () => live() ? state().state : 'match', titleCol = () => sheet.columns.find(c => ['Title', 'Item', 'Name'].includes(c)) || sheet.columns[1], textBy = () => e.stamped[l.id] === 'good' ? e.by[l.id] : '';
+    const mdCells = () => { const c = check(agreed(), text).changes; return c.filter(x => x.kind === 'cell'); };
+    function people() {
+      if (!live()) return `<p>Open the workbook and its Markdown file from the folder first.</p>`;
+      const s = pending(), wait = s !== 'match', can = !wait || (who === 'Priya' && ['text', 'both'].includes(s)), same = who === 'Priya' && ['text', 'both'].includes(s) && mdCells().slice(0, 1).some(c => !sheet.look.lists[c.col] || third(c)), other = textBy() || (e.stamped[l.id] === 'good' ? 'you' : 'Marcus'), TIPS = { status: 'Picks a different value from the list', word: 'Changes the wording of one title', add: 'Adds a record with the next free ID', break: 'Tries a value that isn’t in the list, or removes a record from the text', same: 'Makes a clash, so you can see how it’s settled' }, b = (k, t) => `<button class="btn${k === 'status' && !wait ? ' main' : ''}" type="button" data-tip="${TIPS[k]}" data-k="${k}" data-act="${k}" ${can ? '' : 'disabled'}>${t}</button>`;
+      return `<fieldset><legend>Who’s making the change?</legend><div class="who">${Object.keys(WHO).map(k => `<label data-tip="${WHO[k].how}"><input type="radio" name="who" data-k="w|${k}" ${k === who ? 'checked' : ''} /><span>${k}</span></label>`).join('')}</div><p class="muted small">${WHO[who].how}</p></fieldset>
+        <fieldset><legend>What does ${who} do?</legend><div class="acts">${b('status', shows('Status') ? 'Change a status' : 'Change a value')}${b('word', 'Reword a title')}${b('add', 'Add a record')}${b('break', 'Break a rule')}${same ? b('same', `Change the same cell as ${other}`) : ''}</div>
+        ${can ? wait ? '' : `<p class="muted small">You can also type in either editor yourself. Want to see a clash?${Q('clashes', 'Let Claude change something and leave it waiting. Then switch to Priya and change the same cell.')}</p>` : `<p class="muted small">${s === 'conflict' || s === 'held' ? 'Settle the waiting change first.' : 'Accept or reject the waiting change first, or switch to Priya, who works in the sheet.'}</p>`}</fieldset>`;
+    }
+    const third = c => sheet.look.lists[c.col]?.find(v => v !== c.from && v !== c.to), shows = c => parse(agreed()).model.columns.includes(c);
+    const BETTER = { 'Order from the table': 'Order and pay from the table', 'Show allergens': 'Show allergens and diets', 'Split the bill': 'Split the bill by person', 'Work on slow wi-fi': 'Work on slow or patchy wi-fi', 'Play music': 'Vote for the next song', 'Table codes': 'Table codes and stickers', 'Allergen labels': 'Allergen and diet labels', 'Pay for my items': 'Pay for only my items', 'Espresso machine': 'Espresso machine and grinder', 'Cool room': 'Walk-in cool room', Counter: 'Front counter', Signage: 'Street signage', 'Tables and chairs': 'Tables, chairs and stools' };
+    const FRESH = { Requirements: ['Show the wait time', 'Customers can see how long their order will take.'], 'Feature list': ['Wait time banner', 'Shows the kitchen’s current wait at the top of the menu.'], Budget: ['Outdoor tables', ''], Suppliers: ['Green Wall Co', ''] };
+    /* Which cell, and what it becomes. Uses only columns the Markdown shows, so both windows can follow. */
+    function idea(what) {
+      const k = sheet.key, busy = pending() !== 'match' ? new Set(check(agreed(), text).changes.map(x => x.id)) : new Set(), rows = sheet.rows.filter(r => !busy.has(r[k])), r = (rows.length ? rows : sheet.rows)[turn++ % (rows.length || sheet.rows.length)], lists = sheet.look.lists;
+      if (what === 'word') { const c = titleCol(), v = plain(r[c]); return { id: r[k], col: c, to: BETTER[v] || (/, second draft$/.test(v) ? v.replace(/, second draft$/, '') : `${v}, second draft`) }; }
+      const c = shows('Status') && lists.Status ? 'Status' : Object.keys(lists).find(shows) || titleCol(), o = lists[c]; return { id: r[k], col: c, to: o ? o[(o.indexOf(r[c]) + 1) % o.length] : `${plain(r[c])}, second draft` };
+    }
+    const nextId = () => { const ids = sheet.rows.map(r => r[sheet.key]).concat(parse(text).model.rows.map(r => r[sheet.key])), m = /^(.*?)(\d+)$/.exec(ids[0]); return m[1] + String(Math.max(...ids.map(i => +(/(\d+)$/.exec(i)?.[1] || 0))) + 1).padStart(m[2].length, '0'); };
+    function newRow(cs) { const r = Object.fromEntries(cs.map(c => [c, ''])), [t, d] = FRESH[sname] || ['New record', '']; r[sheet.key] = nextId(); if (titleCol() in r) r[titleCol()] = t; if ('Text' in r) r.Text = d; for (const [c, o] of Object.entries(sheet.look.lists)) if (c in r) r[c] = o[0]; for (const c of ['Quote', 'Paid']) if (c in r) r[c] = '0'; return r; }
+    async function act(what) {
+      if (unsaved()) return; const W = WHO[who], prior = pending() !== 'match'; errs = []; cur = l.path;
+      if (who === 'Priya') {
+        if (what === 'break') { const c = Object.keys(sheet.look.lists)[0]; return say('bad', 'Excel stops Priya', c ? `<p>${esc(c)} is a dropdown in the sheet, so Excel won’t accept “Finished”. Nothing changed in either file.</p>` : '<p>Nothing changed.</p>'); }
+        if (what === 'add') { const r = newRow(sheet.columns); return excel({ add: [r] }, `Priya added ${esc(r[sheet.key])} in Excel`, { id: r[sheet.key], col: titleCol() }, W); }
+        let i; if (what === 'same') { const c = mdCells()[0]; i = { id: c.id, col: c.col, to: third(c) || `${plain(c.from)}, Priya’s wording` }; } else i = idea(what);
+        return excel({ writes: [i] }, `Priya changed ${esc(i.id)} in Excel`, i, W);
       }
+      if (prior) return; let next, broke = null;
+      if (what === 'add') { const m = parse(agreed()).model; m.rows.push(newRow(m.columns)); next = update(agreed(), m); }
+      else if (what === 'break') { const c = Object.keys(sheet.look.lists).find(shows), r = sheet.rows[turn++ % sheet.rows.length], id = r[sheet.key]; if (c) next = setValue(agreed(), id, c, 'Finished'); else { const m = parse(agreed()).model; m.rows = m.rows.filter(x => x[m.key] !== id); next = update(agreed(), m); } broke = true; }
+      else { const i = idea(what); next = setValue(agreed(), i.id, i.col, i.to); }
+      if (who === 'Claude') return suggest(next, 'Claude');
+      /* Marcus types straight into the file, so nothing checks or signs it on the way in. */
+      await mark(); const now = txt(await fs.read(l.path)), end = s => s.indexOf('\n---\n', 4) + 5; await fs.write(l.path, utf(now.slice(0, end(now)) + next.slice(end(next)))); await load_(); await explain(); void broke;
+    }
+    $('step-body').addEventListener('click', ev => { const k = ev.target.closest('[data-act]')?.dataset.act; if (k) guard(async () => { await act(k); await draw(); showNow(); }); });
+    $('step-body').addEventListener('change', ev => { const t = ev.target, [a, b] = (t.dataset.k || '').split(/\|(.*)/); guard(async () => {
+      if (a === 'w') { who = b; return draw(); } if (a === 's') { sname = b; sel = { r: 0, c: 0 }; await load_(); return draw(); } if (a === 'c') { t.checked ? cols[sname].add(b) : cols[sname].delete(b); } else if (picks[a]) { t.checked ? picks[a].add(+b) : picks[a].delete(+b); cur = a; } drawSheet(); await drawMd(); nav(); }); });
+    $('step-body').addEventListener('input', ev => { if (ev.target.id === 'name') { name = ev.target.value; nav(); } }); $('step-body').addEventListener('keydown', ev => { if (ev.target.id === 'name' && ev.key === 'Enter' && !$('next').disabled) $('next').click(); });
+    const showNow = () => { const n = $('now'); if (n.classList.contains('hidden')) return; const r = n.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) n.scrollIntoView({ block: 'nearest' }); };
 
-      async function render() {
-        $('xl-body').innerHTML = sheet.rows.map(r => {
-          const id = r[sheet.key], st = r.Status || 'On track';
-          const stCls = st === 'Late' ? 'st-late' : st === 'Done' ? 'st-done' : '';
-          return `<tr>
-            <td class="id-cell">${esc(id)}</td>
-            <td><input data-id="${esc(id)}" data-col="Title" value="${esc(r.Title || '')}" /></td>
-            <td><input data-id="${esc(id)}" data-col="Owner" value="${esc(r.Owner || '')}" /></td>
-            <td class="${stCls}"><select data-id="${esc(id)}" data-col="Status">${['On track', 'Late', 'Done'].map(o => `<option${o === st ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
-            <td><input data-id="${esc(id)}" data-col="Due" value="${esc(r.Due || '')}" style="font-family:var(--font-mono);width:112px;" /></td>
-            <td><input data-id="${esc(id)}" data-col="Description" value="${esc(r.Description || '')}" /></td>
-          </tr>`;
-        }).join('');
-        $('row-count').textContent = `${sheet.rows.length} rows`;
+    /* ---------- What's open ---------- */
+    async function load_() {
+      if (book) { h.all = await fs.list(); e = await h.open(book); const names = e.book.sheets.map(s => s.name); if (!names.includes(sname)) sname = names[0]; l = e.links.find(k => k.sheet === sname) || null; sheet = l ? await h.readSheet(e, l) : await e.book.sheet(sname); text = l ? await h.readText(e, l) : null; sel = { r: Math.max(0, Math.min(sel.r, sheet.rows.length - 1)), c: Math.min(sel.c, sheet.columns.length - 1) }; } else e = l = sheet = text = null;
+      disk = cur ? txt(await fs.read(cur)) : '';
+    }
+    const linkOf = p => e?.links.find(k => k.path === p);
+    async function showMd(p) { if (!tabs.includes(p)) tabs.push(p); cur = p; const k = linkOf(p); if (k && k.sheet !== sname) { sname = k.sheet; sel = { r: 0, c: 0 }; msg = changed = null; errs = []; } }
+    async function showSheet(n) { if (n === sname) return; sname = n; sel = { r: 0, c: 0 }; msg = changed = null; errs = []; const k = e.links.find(x => x.sheet === n); if (k && await fs.read(k.path)) { if (!tabs.includes(k.path)) tabs.push(k.path); cur = k.path; } }
+    let aside = '';
+    async function open(p) {
+      if (!opens(p)) return explainFile(p); aside = ''; if (ext(p) === 'md') await showMd(p); else { book = p; const k = (await load_(), linkOf(cur)); if (k) sname = k.sheet; if (!keys[sname]) sel = { r: 0, c: 0 }; }
+      if (last() && live() && !msg && pending() !== 'match') await explain(); await draw();
+    }
+    async function files() {
+      const names = (await fs.list()).sort((a, b) => a.localeCompare(b)), was = document.activeElement?.closest?.('#files') && document.activeElement.dataset.k;
+      $('files').innerHTML = (await Promise.all(names.map(async n => { const on = n === book || tabs.includes(n), x = ext(n), goal = STEPS[scene][step].goal?.() === n, about = notes[n] || (x === 'gz' ? 'Every change so far' : ''); return `<tr class="${on ? 'on' : ''}" data-f="${esc(n)}"><td><button type="button" data-k="f|${esc(n)}">${ICON[x]}<span>${esc(n)}${about ? `<small>${esc(about)}</small>` : ''}</span>${on ? '<em>Opened</em>' : opens(n) ? `<em class="${goal ? 'go' : 'can'}">Open</em>` : ''}</button></td><td class="s muted">${Math.max(1, Math.round((await fs.read(n)).length / 1024))} KB</td></tr>`; }))).join('');
+      if (was) all('#files button').find(b => b.dataset.k === was)?.focus({ preventScroll: true }); $('count').textContent = aside || many(names.length, 'item');
+    }
+    /* ---------- Opening files: drag onto an editor, right-click, or click ---------- */
+    const about = p => { const x = ext(p); return x === 'zip' ? 'A backup the tool made before it changed the workbook. You only need it to go back.' : x === 'gz' ? 'Every change so far, who made it and when. The tool keeps it up to date.' : /\.md\.xlsx$/i.test(p) ? 'A workbook with its linked Markdown stored inside. Excel opens it as usual.' : x === 'xlsx' ? 'An ordinary Excel workbook.' : notes[p] ? 'A text file whose records are matched to rows in the workbook.' : 'An ordinary text file, written in Markdown.'; };
+    const explainFile = async p => { aside = `${p}: ${about(p)}`; await files(); }, opens = p => ({ xlsx: 'xl', md: 'ed' })[ext(p)], EDITOR = { xl: 'spreadsheet editor', ed: 'text editor' };
+    let drag = null, skip = false;
+    const zoneBox = k => { const A = $('apps').getBoundingClientRect(), x = document.querySelector('.xl'), d = document.querySelector('.ed').getBoundingClientRect(), r = k === 'ed' ? d : getComputedStyle(x).display === 'contents' ? { left: A.left, top: A.top, right: d.left, bottom: A.bottom } : x.getBoundingClientRect(); return { left: r.left - A.left - $('apps').clientLeft, top: r.top - A.top - $('apps').clientTop, width: r.right - r.left, height: r.bottom - r.top }; };
+    function dragStart() {
+      drag.on = true; hideTip(); closeMenu(); document.documentElement.classList.add('dragging'); const g = drag.ghost = document.createElement('div'); g.className = 'ghost'; g.textContent = drag.p; document.body.append(g); const to = opens(drag.p);
+      drag.zones = ['xl', 'ed'].map(k => { const z = document.createElement('div'), b = zoneBox(k); z.className = 'zone' + (k === to ? ' ok' : ''); z.dataset.z = k; z.textContent = k === to ? `Drop here to open ${drag.p}` : !to ? 'This file doesn’t open in an editor' : to === 'xl' ? 'Workbooks open in the spreadsheet editor' : 'Markdown opens in the text editor'; for (const [a, v] of Object.entries(b)) z.style[a] = v + 'px'; $('apps').append(z); return z; });
+    }
+    function dragEnd() { const d = drag; drag = null; if (!d?.on) return null; d.ghost.remove(); d.zones.forEach(z => z.remove()); document.documentElement.classList.remove('dragging'); skip = true; setTimeout(() => { skip = false; }); return d; }
+    const over = ev => drag.zones.find(z => { const r = z.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+    $('files').addEventListener('pointerdown', ev => { const r = ev.target.closest('tr'); if (r && !ev.button && ev.pointerType !== 'touch') drag = { p: r.dataset.f, x: ev.clientX, y: ev.clientY }; });
+    addEventListener('pointermove', ev => { if (!drag) return; if (!ev.buttons) return void dragEnd(); if (!drag.on) { if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 6) return; dragStart(); } drag.ghost.style.transform = `translate(${ev.clientX + 14}px, ${ev.clientY + 10}px)`; const z = over(ev); drag.zones.forEach(q => q.classList.toggle('over', q === z)); if (ev.clientY > innerHeight - 36) scrollBy(0, 14); else if (ev.clientY < 36) scrollBy(0, -14); });
+    addEventListener('pointerup', ev => { const z = drag?.on && over(ev), d = dragEnd(); if (!z) return; if (z.dataset.z === opens(d.p)) guard(() => unsaved() || open(d.p)); else guard(async () => { aside = opens(d.p) ? `${d.p} opens in the ${EDITOR[opens(d.p)]}. Drop it there instead.` : `${d.p}: ${about(d.p)}`; await files(); }); });
+    addEventListener('pointercancel', dragEnd); $('files').addEventListener('dragstart', ev => ev.preventDefault());
+    $('files').addEventListener('click', ev => { const r = ev.target.closest('tr'); if (r && !skip) guard(() => unsaved() || open(r.dataset.f)); });
+    let menuFrom = null; function closeMenu(back) { $('menu').classList.add('hidden'); if (back) all('#files button').find(b => b.dataset.k === menuFrom)?.focus({ preventScroll: true }); menuFrom = null; }
+    $('files').addEventListener('contextmenu', ev => {
+      const r = ev.target.closest('tr'); if (!r) return; ev.preventDefault(); dragEnd(); hideTip(); const p = r.dataset.f, to = opens(p), m = $('menu'), b = r.getBoundingClientRect(), key = !ev.clientX && !ev.clientY || ev.pointerType === '' && ev.button !== 2; menuFrom = 'f|' + p; m.setAttribute('aria-label', p);
+      m.innerHTML = `${to ? `<button type="button" role="menuitem" data-m="open">Open in the ${EDITOR[to]}</button>` : ''}<button type="button" role="menuitem" data-m="what">What is this file?</button>`; m.classList.remove('hidden'); const w = m.offsetWidth, t = m.offsetHeight; m.style.left = Math.max(8, Math.min(key ? b.left + 30 : ev.clientX, innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(key ? b.bottom - 6 : ev.clientY, innerHeight - t - 8)) + 'px'; m.firstElementChild.focus({ preventScroll: true });
+    });
+    $('menu').addEventListener('click', ev => { const k = ev.target.closest('[data-m]')?.dataset.m, p = menuFrom?.slice(2); if (!k || !p) return; closeMenu(true); guard(() => k === 'open' ? unsaved() || open(p) : explainFile(p)); }); $('menu').addEventListener('contextmenu', ev => ev.preventDefault());
+    $('menu').addEventListener('keydown', ev => { const a = all('button', $('menu')), i = a.indexOf(document.activeElement); if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[(i + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length].focus(); } if (ev.key === 'Tab') { ev.preventDefault(); closeMenu(true); } });
+    addEventListener('pointerdown', ev => { if (!ev.target.closest?.('#menu')) closeMenu(); }); addEventListener('scroll', () => { closeMenu(); hideTip(); }, { passive: true });
 
-        $('xl-body').querySelectorAll('input, select').forEach(el => {
-          el.addEventListener('change', async () => {
-            await applyExcelEdit(el.dataset.id, el.dataset.col, el.value);
-          });
-        });
+    /* ---------- Help tips: hover or focus anything with data-tip, or press a question mark ---------- */
+    let tipFor = null, tipWait = 0, pinned = false;
+    function hideTip() { clearTimeout(tipWait); if (!tipFor) return; $('tip').classList.add('hidden'); (tipFor.matches('button') ? tipFor : tipFor.querySelector('button'))?.removeAttribute('aria-describedby'); tipFor = null; pinned = false; }
+    function showTip(el) {
+      if (!el.isConnected || drag?.on) return; if (tipFor !== el) hideTip(); tipFor = el; const t = $('tip'); t.textContent = el.dataset.tip; t.classList.remove('hidden'); (el.matches('button') ? el : el.querySelector('button'))?.setAttribute('aria-describedby', 'tip');
+      const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12)) + 'px'; t.style.top = (r.bottom + h + 10 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+    }
+    const tipOf = ev => ev.target.closest?.('[data-tip]');
+    document.addEventListener('pointerover', ev => { if (ev.pointerType === 'touch') return; if (ev.target.closest?.('#tip')) return clearTimeout(tipWait); const el = tipOf(ev); if (el === tipFor && el) return clearTimeout(tipWait); clearTimeout(tipWait); if (el) tipWait = setTimeout(() => showTip(el), el.matches('.q') ? 80 : 450); else if (tipFor && !pinned) tipWait = setTimeout(hideTip, 160); });
+    document.addEventListener('focusin', ev => { const el = tipOf(ev); if (el && ev.target.matches(':focus-visible')) showTip(el); }); document.addEventListener('focusout', hideTip);
+    document.addEventListener('click', ev => { const el = ev.target.closest?.('.q'); if (el) { if (tipFor === el && pinned) hideTip(); else { showTip(el); pinned = true; } } else if (!ev.target.closest?.('#tip')) hideTip(); });
+    addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (drag?.on) dragEnd(); if (menuFrom) closeMenu(true); hideTip(); });
 
-        $('md-edit').value = mdRaw;
-        const h = load(store, link.id).slice().reverse();
-        const bad = await verify(store);
-        $('hist-verify').textContent = bad.length ? `! ${bad.length} issue(s)` : `✓ Chain verified (${h.length} transactions)`;
-        $('hist-verify').className = bad.length ? 'pill pill-r' : 'pill pill-ok';
-        $('hist-list').innerHTML = h.map(t => {
-          const desc = (t.changes || []).map(c => c.kind === 'new' ? `Added ${c.row}` : c.col ? `${c.row} · ${c.col}: "${c.from ?? ''}" → "${c.to ?? ''}"` : c.kind).join('; ');
-          return `<div class="hist-row"><div><strong>${esc(t.author?.name || 'Unknown')}</strong> <span class="pill" style="margin-left:4px;">${esc(t.from || 'edit')}</span> — ${esc(desc)}</div><span style="font-family:var(--font-mono);color:var(--muted);">${esc((t.at || '').replace('T', ' ').slice(0, 16))}</span></div>`;
-        }).join('');
-      }
+    /* ---------- Keeping the two matched ---------- */
+    const say = (kind, title, body = '', acts = []) => { msg = { kind, title, body, acts }; };
+    const agreed = () => P.accepted(e.store, l).text, state = () => P.state(e.store, l, sheet, text), label = id => { const r = sheet.rows.find(x => x[sheet.key] === id) || {}, t = r[titleCol()]; return `${id}${t ? `, ${plain(t)}` : ''}`; };
+    const from = (a, b) => `from <strong>${esc(plain(a) || 'blank')}</strong> to <strong>${esc(plain(b) || 'blank')}</strong>`;
+    async function explain() {
+      const s = state(), by = textBy(), hand = e.stamped[l.id] !== 'good', X = xlBy?.name || 'You';
+      if (s.state === 'conflict') {
+        const c = s.conflicts.find(x => !x.kind) || s.conflicts[0], T = by || (hand ? 'the Markdown' : 'you'), put = v => `<strong>${esc(plain(v) || 'blank')}</strong>`;
+        say('warn', 'Two people changed the same cell', `<p>${esc(label(c.id))}: ${esc(c.col)} was ${put(c.base)}. ${X} changed it to ${put(c.sheet)} in Excel, and the Markdown now says ${put(c.text)}. Neither one wins until you pick.</p>`, [[`Use “${plain(c.sheet)}” from ${X === 'You' ? 'Excel' : X}`, () => settle(c, 'sheet'), 1], [`Use “${plain(c.text)}” from ${T}`, () => settle(c, 'text'), 1]]); changed = { id: c.id, col: c.col };
+      } else if (s.state === 'held') {
+        errs = s.problems.map(p => p.line); if (view !== 'raw') forced = true; view = 'raw'; const p0 = s.problems.find(p => p.id); changed = p0 ? { id: p0.id, col: p0.col || titleCol(), md: true } : null; say('bad', 'That edit is on hold', `<p>Someone edited ${esc(l.md)} outside SheetMD, and it breaks a rule. The workbook hasn’t changed.</p><ul>${s.problems.map(p => `<li>Line ${p.line}: ${esc(reason(p))}</li>`).join('')}</ul><p>Fix the line in the text editor and save, or put the last agreed text back.</p>`, [['Put the agreed text back', reject, 1]]);
+      } else if (s.state === 'text' || s.state === 'both') {
+        const c = check(agreed(), text).changes, cells = c.filter(x => x.kind === 'cell'), fresh = c.filter(x => x.kind === 'new'), what = [...cells.slice(0, 4).map(x => `${esc(label(x.id))}: ${esc(x.col)} ${from(x.from, x.to)}.`), ...fresh.map(x => `A new record, ${esc(x.id)}.`), ...(cells.length > 4 ? [`And ${cells.length - 4} more.`] : [])].join('<br>') || 'The words around the records changed.';
+        say('wait', by ? `${by} suggests a change` : hand ? 'Someone edited the Markdown by hand' : 'Your Markdown edit is waiting', `<p>${what}</p>${hand ? '<p>It passes the rules, but SheetMD can’t tell who made it, because it didn’t come through a SheetMD tool.</p>' : ''}<p>${s.state === 'both' ? `${X === 'You' ? 'Your' : `${X}’s`} change in the sheet is a different cell, so both can go in.` : 'The workbook stays as it is until you decide.'} Accepting works in this demo only. The released tools can’t do it for your own files yet.</p>`, [['Accept', accept, 1], ['Reject', reject]]);
+        const at = cells[0] || (fresh[0] && { id: fresh[0].id, col: titleCol() }); changed = at ? { id: at.id, col: at.col, md: true } : null;
+      } else msg = null;
+    }
+    const reason = p => p.code === 'row-missing' ? p.message.replace(/ Delete rows.*/, ' Records can only be deleted in Excel.') : p.message;
+    const mark = async () => { undos.push([new Map(fs.f), xlBy]); if (undos.length > 30) undos.shift(); };
+    async function undo() { if (unsaved()) return; const u = undos.pop(); if (!u) return; fs = Object.assign(new MemFs({}), { f: u[0] }); xlBy = u[1]; h = new FileHost(fs); changed = null; errs = []; await load_(); await explain(); if (!msg) say('ok', 'Undone', '<p>Both files are back to how they were.</p>'); await draw(); }
+    /* The same steps as "sheetmd sync" */
+    async function match(session, side, by = {}) {
+      const o = { session: ses(session), who: by, strict: true, draws: [], from: side }; let r = await P.sync(e.store, l, sheet, text, o); if (r.hold || r.conflicts.length) return;
+      if (r.writes.length || r.add.length) { await h.apply(e, l, sheet, r); sheet = await h.readSheet(e, l); r = await P.sync(e.store, l, sheet, r.text, { ...o, sheetAs: 'file' }); }
+      await h.saveText(e, l, r.text); await h.commit(e); await load_();
+    }
+    async function excel(change, title, at, by = YOU) {
+      if (unsaved()) return; await mark(); const waiting = text !== agreed(), i = change.writes?.[0], was = i && sheet.rows.find(r => r[sheet.key] === i.id)?.[i.col]; cur = l.path;
+      try { await h.apply(e, l, sheet, change); } catch (x) { undos.pop(); return say('bad', 'That can’t be done here', `<p>${esc(x.message)}</p>`); }
+      sheet = await h.readSheet(e, l); errs = []; xlBy = by; if (waiting) { await h.commit(e); await load_(); return explain(); }
+      await match(by, 'sheet'); xlBy = null; changed = { id: at.id, col: at.col }; const seen = !i || shows(i.col);
+      say('ok', title, `<p>${i ? `${esc(label(i.id))}: ${esc(i.col)} ${from(was, i.to)}. ` : ''}${seen ? 'The Markdown was updated to match.' : `You left ${esc(i.col)} out, so the Markdown doesn’t show it.`}</p><p class="small">On your own computer, this happens when the workbook is saved and closed and someone runs <code>sync</code>.</p>`);
+    }
+    async function suggest(next, by) {
+      const c = check(agreed(), next); changed = null; errs = [];
+      if (!c.ok) { errs = by ? [] : c.problems.map(p => p.line); const typed = next.split('\n'); say('bad', by ? `${by}’s edit was refused` : 'That edit can’t be saved', `<p>Nothing was changed. ${by ? `${by} gets this reply, so it can fix the edit and try again:` : 'Fix this first:'}</p><ul>${c.problems.map(p => `<li>Line ${p.line}: ${esc(reason(p))}${by && p.col ? `<br><code>${esc(typed[p.line - 1] || '')}</code>` : ''}</li>`).join('')}</ul>`, by ? [] : [['Go back to the saved text', async () => { errs = []; typing = false; await explain(); }]]); return false; }
+      await mark(); await h.saveText(e, l, next, by); await load_(); await explain(); return true;
+    }
+    async function accept() { await mark(); const by = textBy(), hand = e.stamped[l.id] !== 'good', at = changed; await match(YOU, 'file', { text: WHO[by] || YOU, sheet: xlBy || YOU }); xlBy = null; if (state().state !== 'match') return explain(); changed = at && { id: at.id, col: at.col }; say('ok', 'Accepted', `<p>The workbook now has the change, and both files match again.${hand ? ' The history puts it under your name, because you accepted it and nobody signed it.' : ''}</p>`); }
+    async function reject() { await mark(); if (forced) view = 'formatted'; forced = false; await h.saveText(e, l, agreed()); await load_(); changed = null; errs = []; if (state().state === 'sheet') { await match(xlBy || YOU, 'sheet'); xlBy = null; } say('ok', 'The agreed text is back', '<p>The Markdown matches the workbook again, and the edit is gone.</p>'); }
+    async function settle(c, take) {
+      await mark(); const by = textBy(); if (take === 'sheet') await h.saveText(e, l, setValue(text, c.id, c.col, c.sheet), by); else await h.apply(e, l, sheet, { writes: [{ id: c.id, col: c.col, to: c.text }] });
+      if (take === 'text') await h.commit(e); await load_(); const a = take === 'sheet' ? xlBy || YOU : WHO[by] || YOU; await match(a, take === 'sheet' ? 'sheet' : 'file'); xlBy = null; if (state().state !== 'match') return explain(); changed = { id: c.id, col: c.col }; say('ok', 'Settled', `<p>Both files now say <strong>${esc(plain(take === 'sheet' ? c.sheet : c.text))}</strong>.</p>`);
+    }
+    async function download() { const z = new Zip(); for (const p of [book, ...e.links.map(k => k.path)]) { const b = await fs.read(p); if (b) z.set(p, b); } const u = URL.createObjectURL(new Blob([await z.write()], { type: 'application/zip' })), a = document.createElement('a'); a.href = u; a.download = `${base(book)}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
 
-      async function commitBook() {
-        const z = Zip.read(bytes);
-        await writeKept(z, Object.fromEntries(store.files));
-        bytes = await z.write();
-        book = await Book.open(bytes);
-        sheet = await book.sheet(link.sheet);
-      }
+    /* ---------- Spreadsheet ---------- */
+    const money = f => /\$/.test(f || ''), dated = f => !!f && /d/.test(f) && /y/.test(f) && !money(f), MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+    const shown = (s, c, v) => { const f = s.look.numbers?.[c]; if (money(f) && v !== '' && !isNaN(v)) return (v < 0 ? '-' : '') + '$' + Math.abs(+v).toLocaleString('en-AU'); const d = dated(f) && /^(\d{4})-(\d\d)-(\d\d)$/.exec(v); if (d) return /mmm/.test(f) ? `${+d[3]} ${MON[d[2] - 1]} ${d[1]}` : `${+d[3]}/${d[2]}/${d[1]}`; return inlineHtml(v || ''); };
+    const css = st => `${st.fill ? `background:${st.fill};` : ''}${st.text ? `color:${st.text};` : ''}${st.bold ? 'font-weight:700;' : ''}`;
+    function grid(s) {
+      const top = s.box?.r ?? 0, left = s.box?.c ?? 0, C = s.columns, more = 8, m = { key: s.key, columns: C, rows: s.rows, look: s.look }, H = [], blank = n => '<td></td>'.repeat(n), num = c => money(s.look.numbers?.[c]), n = left + C.length + more, picking = scene === 'B' && step === 1, off = c => picking && !cols[sname]?.has(c) ? ' off' : '', wide = c => { const w = Math.round(Math.max(s.look.widths?.[c] || 9, c.length + 1, ...(s.look.lists?.[c] || []).map(o => o.length + 6)) * 7.6); return `min-width:${w}px;max-width:${w}px;`; };
+      H.push(`<table class="g" role="grid" aria-label="Sheet"><thead><tr><th></th>${Array.from({ length: n }, (_, i) => `<th scope="col" class="${i === left + sel.c ? 'hot' : ''}">${colName(i)}</th>`).join('')}</tr></thead><tbody>`);
+      for (let i = 0; i < top; i++) { const t = ABOVE[s.name]?.[i]; H.push(`<tr><th scope="row">${i + 1}</th>${t ? `<td class="big" colspan="${n}">${esc(t)}</td>` : blank(n)}</tr>`); }
+      H.push(`<tr><th scope="row">${top + 1}</th>${blank(left)}${C.map(c => `<td class="hd${num(c) ? ' num' : ''}${off(c)}" style="${wide(c)}${css(styleOf(m, -1, c))}">${esc(c)}</td>`).join('')}${blank(more)}</tr>`);
+      s.rows.forEach((r, i) => H.push(`<tr><th scope="row" class="${i === sel.r ? 'hot' : ''}">${top + 2 + i}</th>${blank(left)}${C.map((c, j) => { const on = sel.r === i && sel.c === j, hit = changed && !changed.md && changed.id === r[s.key] && changed.col === c; return `<td role="gridcell" data-r="${i}" data-c="${j}" tabindex="${on ? 0 : -1}"${on ? ' aria-selected="true"' : ''} class="${num(c) ? 'num ' : ''}${(r[c] || '').length > (s.look.widths?.[c] || 9) + 2 ? 'wrapt ' : ''}${on ? 'sel ' : ''}${hit ? 'changed' : ''}${off(c)}" style="${css(styleOf(m, i, c))}">${shown(s, c, r[c] ?? '')}</td>`; }).join('')}${blank(more)}</tr>`));
+      const charts = Object.values(s.look.charts || {}).map(k => { const d = chartData(k, m), v = d.series[0]?.values || [], mx = Math.max(1, ...v); return `<div class="chart" role="img" aria-label="Chart: ${esc(d.title)}"><b>${esc(d.title)}</b>${d.labels.map((t, i) => `<span>${esc(plain(t))}</span><i style="--w:${Math.max(0, v[i]) / mx * 68}%">$${v[i].toLocaleString('en-AU')}</i>`).join('')}</div>`; }).join('');
+      for (let i = 0; i < 14; i++) H.push(`<tr><th scope="row">${top + 2 + s.rows.length + i}</th>${i === 1 && charts ? `<td></td><td class="over">${charts}</td>${blank(n - 2)}` : blank(n)}</tr>`); return H.join('') + '</tbody></table>';
+    }
+    const cellAt = () => ({ row: sheet.rows[sel.r], col: sheet.columns[sel.c], id: sheet.rows[sel.r][sheet.key] }), kind = c => c === sheet.key ? 'key' : sheet.look.formulas[c] ? 'formula' : sheet.look.lists[c] ? 'list' : money(sheet.look.numbers[c]) ? 'number' : dated(sheet.look.numbers[c]) ? 'date' : 'text', tdOf = () => $('sheet').querySelector(`[data-r="${sel.r}"][data-c="${sel.c}"]`);
+    /* An editor with nothing open: the one you need next asks for the file, and the other keeps quiet. */
+    function blankPage(k) { const g = STEPS[scene][step].goal?.(), at = 4; return g && opens(g) === k ? `<div class="empty goal"><p><strong>${TOUCH ? 'Open' : 'Drop'} ${scene === 'A' && !step ? 'a Markdown file' : esc(g)}${TOUCH ? '' : ' here'}</strong>${TOUCH ? 'It will show here.' : 'or click Open in the folder'}</p></div>` : `<div class="empty"><p><strong>Nothing open yet</strong>${step + 1 < at ? `You’ll use this in step ${at}.` : ''}</p></div>`; }
+    function drawSheet(focus) {
+      const a = $('sheet'), x = a.scrollLeft, y = a.scrollTop; all('.bar[aria-label="Spreadsheet tools"] .tool').forEach(b => { b.disabled = true; });
+      if (!book) { a.innerHTML = blankPage('xl'); $('xl-name').textContent = ''; $('xl-state').textContent = $('cell-name').textContent = $('fmt').textContent = $('xl-foot').textContent = $('xl-sheets').innerHTML = $('fx').value = ''; $('fx').readOnly = true; return; }
+      a.innerHTML = grid(sheet); a.scrollLeft = x; a.scrollTop = y; const c = cellAt(), k = kind(c.col), v = c.row[c.col] ?? '', on = live(), runs = inline(v), s = on ? pending() : '';
+      $('xl-name').textContent = book; $('xl-state').textContent = !on ? '' : s === 'match' ? 'Matches the Markdown' : s === 'conflict' ? 'Clash to sort out' : 'A change is waiting'; $('cell-name').textContent = colName((sheet.box?.c ?? 0) + sel.c) + ((sheet.box?.r ?? 0) + 2 + sel.r);
+      $('fx').value = k === 'formula' ? '=' + sheet.look.formulas[c.col] : plain(v); $('fx').readOnly = !on || k === 'formula' || k === 'key'; $('fmt').textContent = { key: 'ID', formula: 'Formula', list: 'Dropdown', number: 'Currency', date: 'Date', text: 'Text' }[k];
+      all('[data-style]').forEach(b => { b.disabled = !on || k !== 'text' || !v; b.setAttribute('aria-pressed', !!v && k === 'text' && runs.every(r => r[b.dataset.style])); }); $('t-undo').disabled = !on || !undos.length; $('t-row').disabled = !on || !['match', 'text', 'both'].includes(s);
+      $('xl-sheets').innerHTML = e.book.sheets.map(q => `<button type="button" data-sheet="${esc(q.name)}" aria-pressed="${q.name === sname}">${esc(q.name)}</button>`).join(''); $('xl-foot').textContent = !on ? 'View only for now' : k === 'formula' ? 'This cell is a formula' : k === 'key' ? 'SheetMD finds rows by this ID' : k === 'list' ? 'Pick from the list' : 'Double-click or type to edit';
+      if (on && k === 'list') { const t = tdOf(), q = document.createElement('select'); q.tabIndex = -1; q.setAttribute('aria-label', `${c.col} for ${c.id}`); q.innerHTML = [...new Set([v, ...sheet.look.lists[c.col]])].map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join(''); q.style.color = getComputedStyle(t).color; t.textContent = ''; t.append(q); q.addEventListener('change', () => guard(() => put(q.value))); }
+      if (focus) { const t = tdOf(); t?.focus({ preventScroll: true }); t?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    }
+    $('xl-sheets').addEventListener('click', ev => { const n = ev.target.closest('[data-sheet]')?.dataset.sheet; if (n) guard(async () => { if (unsaved()) return; await showSheet(n); await load_(); if (live()) await explain(); await draw(); all('#xl-sheets button').find(b => b.dataset.sheet === n)?.focus({ preventScroll: true }); }); });
+    async function put(raw) {
+      editing = false; const c = cellAt(), k = kind(c.col), was = c.row[c.col] ?? ''; let v = String(raw).trim(); if (!live() || k === 'formula' || k === 'key') return drawSheet(true); const no = async m => { say('bad', 'Excel wouldn’t take that', `<p>${m}</p>`); changed = null; await draw(); drawSheet(true); };
+      if (k === 'text' && v === plain(was)) return drawSheet(true); if (v.startsWith('=')) return no('You can’t add formulas in this demo.');
+      if (k === 'number') { v = v.replace(/[$,\s]/g, ''); if (v && isNaN(v)) return no(`${esc(c.col)} needs a number.`); if (v) v = String(+v); }
+      if (k === 'date') { const d = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v); if (d) v = `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`; if (v && !M.gate.isDate(v)) return no(`${esc(c.col)} needs a date, such as 15/02/2027.`); }
+      if (k === 'text') v = toMd([{ v }]); const bad = cellFault(sheet.look, c.col, v); if (bad) return no(esc(bad[1])); if (v === was) return drawSheet(true);
+      await excel({ writes: [{ id: c.id, col: c.col, to: v }] }, 'You changed the sheet', { id: c.id, col: c.col }); await draw(); drawSheet(true);
+    }
+    function edit(first) { const c = cellAt(), k = kind(c.col); if (!live() || ['formula', 'key', 'list'].includes(k)) { if (live() && k === 'list') tdOf().querySelector('select')?.focus(); return; } const i = document.createElement('input'); editing = true; i.value = first ?? $('fx').value; i.setAttribute('aria-label', `${c.col} for ${c.id}`); tdOf().append(i); i.focus(); if (first == null) i.select(); let over = false; const end = save => { if (over) return; over = true; editing = false; save ? guard(() => put(i.value)) : drawSheet(true); }; i.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); end(true); } if (ev.key === 'Escape') end(false); }); i.addEventListener('blur', () => end(true)); }
+    $('sheet').addEventListener('click', ev => { const t = ev.target.closest('[data-r]'); if (!t || ev.target.matches('input,select')) return; const same = +t.dataset.r === sel.r && +t.dataset.c === sel.c; if (same && !editing && matchMedia('(pointer: coarse)').matches) return edit(); sel = { r: +t.dataset.r, c: +t.dataset.c }; drawSheet(true); });
+    $('sheet').addEventListener('dblclick', ev => { if (ev.target.closest('[data-r]') && !ev.target.matches('input,select')) edit(); });
+    $('sheet').addEventListener('keydown', ev => { if (editing || ev.ctrlKey || ev.metaKey || ev.altKey || !ev.target.matches('[data-r]')) return; const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
+      if (d) { ev.preventDefault(); const r = sel.r + d[0], c = sel.c + d[1]; if (r < 0 || c < 0 || r >= sheet.rows.length || c >= sheet.columns.length) return; sel = { r, c }; drawSheet(true); } else if (ev.key === 'Enter' || ev.key === 'F2') { ev.preventDefault(); edit(); } else if (ev.key.length === 1) { ev.preventDefault(); edit(ev.key); } });
+    $('fx').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); guard(() => put(ev.target.value)); } if (ev.key === 'Escape') drawSheet(); }); $('fx').addEventListener('change', ev => { if (!ev.target.readOnly) guard(() => put(ev.target.value)); });
+    all('[data-style]').forEach(b => b.addEventListener('click', () => guard(async () => { const c = cellAt(), k = b.dataset.style, runs = inline(c.row[c.col]), on = !runs.every(r => r[k]); await excel({ writes: [{ id: c.id, col: c.col, to: toMd(runs.map(r => ({ ...r, [k]: on }))) }] }, 'You changed the sheet', { id: c.id, col: c.col }); if (msg?.kind === 'ok') msg.body = `<p>The ${{ b: 'bold', i: 'italics', s: 'strikethrough' }[k]} in ${esc(label(c.id))} ${on ? 'carried' : 'was removed'} across to the Markdown.</p>`; await draw(); })));
+    $('t-undo').addEventListener('click', () => guard(undo));
+    $('t-row').addEventListener('click', () => guard(async () => { const r = newRow(sheet.columns); await excel({ add: [r] }, 'You added a row', { id: r[sheet.key], col: titleCol() }); await draw(); }));
 
-      async function applyExcelEdit(id, col, value) {
-        try {
-          bytes = await patch(book, sheet, { writes: [{ id, col, to: value }] });
-          book = await Book.open(bytes);
-          sheet = await book.sheet(link.sheet);
-          const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
-          await commitBook();
-          mdRaw = await dress(r.text);
-          stagedBy = null;
-          $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
-          setBanner('ok', `<strong>✓ Synced from Excel → Markdown.</strong> Updated <code>${esc(id)}.${esc(col)}</code>, refreshed the stamp, and recorded the transaction.`);
-          await render();
-        } catch (e) {
-          setBanner('r', `<strong>Excel write blocked:</strong> ${esc(e.message)}`);
-        }
-      }
+    /* ---------- Text editor ---------- */
+    function docHtml(t) { const s = undress(t), top = /^---\n([\s\S]*?)\n---\n/.exec(s), bs = blocks(top ? s.slice(top[0].length) : s).filter(b => b.t !== 'note'), H = P.head(s); return `<div class="doc">${top ? `<p class="props">Linked to the ${esc(H.sheet)} sheet in ${esc(H.excel)}</p>` : ''}${blocksHtml(bs)}</div>`; }
+    const HEADS = 'h1,h2,h3,h4,h5,h6';
+    function markIn(root, id, col) {
+      const wrap = n => { const m = document.createElement('mark'); while (n.firstChild) m.append(n.firstChild); n.append(m); return m; }, hd = all(HEADS, root).find(x => x.textContent === id || x.textContent.startsWith(id + ' ')); if (!hd) return null; if (col === titleCol()) return wrap(hd);
+      for (let n = hd.nextElementSibling; n && !(n.matches(HEADS) && n.tagName <= hd.tagName); n = n.nextElementSibling) { if (n.matches('ul')) { const li = all('li', n).find(x => x.firstElementChild?.textContent === col + ':'); if (li) { const m = document.createElement('mark'); while (li.childNodes.length > 1) m.append(li.childNodes[1]); if (m.firstChild?.nodeType === 3) m.firstChild.data = m.firstChild.data.trimStart(); if (!m.textContent) m.textContent = 'blank'; li.append(' ', m); return m; } } if (n.matches('table')) { const at = all('th', n).findIndex(x => x.textContent === col); if (at >= 0) return wrap(n.querySelectorAll('td')[at]); } if (n.matches('p') && col === 'Text') return wrap(n); } return null;
+    }
+    /* While picking, a bar beside each record shows whether it's going into the register. */
+    function showPicks(root) { const f = found[cur]; if (!f) return; all('h' + f.level, root).forEach((hd, i) => { const c = picks[cur].has(i) ? 'in' : 'out'; const box = document.createElement('div'); box.className = 'rec ' + c; hd.before(box); let n = hd; while (n && (n === hd || !(n.matches(HEADS) && +n.tagName[1] <= f.level))) { const x = n.nextElementSibling; box.append(n); n = x; } }); }
+    const ink = t => { let top = 0, note = false; return t.split('\n').map((x, i) => { const y = esc(x); if (x === '---' && (i === 0 || top === 1)) { top++; return `<span class="ink-n">${y}</span>`; } if (top === 1) return y.replace(/^(\w+:)([^#]*)(#.*)?$/, (m, a, b, c) => `<span class="ink-k">${a}</span>${b}${c ? `<span class="ink-n">${c}</span>` : ''}`); if (/^<!--/.test(x)) note = true; if (note) { if (x.includes('-->')) note = false; return `<span class="ink-n">${y}</span>`; } if (/^#{1,6} /.test(x)) return `<span class="ink-h">${y}</span>`; return y.replace(/^(- )(\*\*[^*]+\*\*|[A-Z]\w*:)/, '$1<span class="ink-k">$2</span>'); }).join('\n') + '\n'; };
+    const follow = () => { $('gutter').scrollTop = $('md').scrollTop; $('ink').style.transform = `translate(${-$('md').scrollLeft}px, ${-$('md').scrollTop}px)`; };
+    const lines = () => { const v = $('md').value, now = undress(v).split('\n'), mine = live() && cur === l.path, old = mine ? agreed().split('\n') : now, o = new Set(old), hits = mine && v === disk ? new Set(now.map((x, i) => (old.length === now.length ? old[i] === x : o.has(x)) ? -1 : i + 1)) : new Set(), bad = mine ? errs : []; firstHit = Math.min(...[...hits, ...bad].filter(n => n > 0)); $('gutter').innerHTML = now.map((_, i) => `<div class="${bad.includes(i + 1) ? 'err' : hits.has(i + 1) ? 'chg' : ''}">${i + 1}</div>`).join('') + '<div>&nbsp;</div>'.repeat(3); $('ink').innerHTML = ink(v); follow(); };
+    const pos = () => { if (view !== 'raw') { $('md-pos').textContent = `${disk.split('\n').length} lines`; return; } const t = $('md').value.slice(0, $('md').selectionStart).split('\n'); $('md-pos').textContent = `Line ${t.length}, column ${t.at(-1).length + 1}`; };
+    const dirty = () => typing && live() && cur === l.path && view === 'raw';
+    const unsaved = () => { if (!scene || !dirty()) return false; say('warn', 'Save your Markdown first', '<p>Your edit in the raw view isn’t saved yet.</p>', [['Save it', save, 1], ['Throw it away', async () => { errs = []; typing = false; view = 'formatted'; await explain(); }]]); drawNow(); showNow(); return true; };
+    async function drawMd() {
+      const r = view === 'raw', on = live() && cur === l?.path; $('md-tabs').innerHTML = tabs.map(p => `<button type="button" data-tab="${esc(p)}" aria-pressed="${p === cur}">${ICON.md}${esc(p)}${p === cur ? '<em id="md-dot" class="hidden" aria-label="not saved">●</em>' : ''}</button>`).join(''); $('ed-name').textContent = cur || ''; $('md-empty').innerHTML = /<div[^>]*>(.*)<\/div>/.exec(blankPage('ed'))[1]; { const g = STEPS[scene][step].goal?.(), k = g && opens(g); $('md-empty').classList.toggle('goal', k === 'ed'); $('apps').classList.toggle('goal-md', k === 'ed' && !book); $('apps').classList.toggle('goal-xl', k === 'xl' && !cur); }
+      $('apps').classList.toggle('no-book', !book); $('apps').classList.toggle('no-md', !cur); $('md-empty').classList.toggle('hidden', !!cur); $('formatted').classList.toggle('hidden', !cur || r); $('raw').classList.toggle('hidden', !cur || !r); $('md-save').classList.toggle('hidden', !on || !r); $('md-hint').textContent = !cur ? '' : on ? r ? '' : 'To edit the text, switch to Raw' : last() || step === 0 && scene === 'B' ? '' : 'View only for now'; all('[data-view]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.view === view); b.disabled = !cur; });
+      if (!cur) { $('formatted').innerHTML = ''; $('md').value = ''; $('md-pos').textContent = $('md-stamp').textContent = $('md-kind').textContent = ''; return; } $('md-kind').textContent = 'Markdown';
+      const f = $('formatted'), y = f.dataset.p === cur ? f.scrollTop : 0, keepAt = f.dataset.p === cur ? $('md').scrollTop : 0; f.dataset.p = cur; f.innerHTML = docHtml(disk); if (scene === 'A' && step === 1) showPicks(f); f.scrollTop = y;
+      if (changed && on) { const m = markIn(f, changed.id, changed.col); if (m && !r) { const a = f.getBoundingClientRect(), b = m.getBoundingClientRect(); if (b.top < a.top || b.bottom > a.bottom) f.scrollTop += b.top - a.top - 90; } }
+      const t = $('md'); const hold = dirty(); if (!hold) { t.value = disk; t.selectionStart = t.selectionEnd = 0; } t.readOnly = !on; t.scrollTop = keepAt; $('md-save').disabled = !hold; $('md-dot').classList.toggle('hidden', !hold); lines(); pos(); if (r && isFinite(firstHit)) { const z = firstHit * 21; if (z < t.scrollTop + 21 || z > t.scrollTop + t.clientHeight - 42) { t.scrollTop = Math.max(0, z - 120); follow(); } }
+      const s = await stampOf(disk), by = M.vault.stampBy(disk); $('md-stamp').textContent = s === 'good' ? `Saved through SheetMD${by ? ` by ${by}` : ''}` : s === 'edited' ? 'Edited outside SheetMD' : 'Not linked';
+    }
+    $('md-tabs').addEventListener('click', ev => { const p = ev.target.closest('[data-tab]')?.dataset.tab; if (p) guard(async () => { if (unsaved()) return; await showMd(p); await load_(); if (live()) await explain(); await draw(); all('#md-tabs button').find(b => b.dataset.tab === p)?.focus({ preventScroll: true }); }); });
+    all('[data-view]').forEach(b => b.addEventListener('click', () => guard(async () => { if (view === b.dataset.view || unsaved()) return; view = b.dataset.view; await drawMd(); })));
+    $('md').addEventListener('input', () => { typing = $('md').value !== disk; $('main').classList.toggle('typing', typing); const d = dirty(); errs = []; $('md-dot')?.classList.toggle('hidden', !d); $('md-save').disabled = !d; lines(); pos(); }); $('md').addEventListener('scroll', follow); ['keyup', 'click'].forEach(k => $('md').addEventListener(k, pos));
+    $('md').addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 's') { ev.preventDefault(); if (!$('md-save').disabled) guard(save); } });
+    async function save() { const ok = await suggest(undress($('md').value), ''); if (ok) typing = false; if (ok && state().state === 'match') say('ok', 'Nothing left to change', '<p>That’s what both files say already.</p>'); await draw(); showNow(); }
+    $('md-save').addEventListener('click', () => guard(save));
 
-      async function syncFromMarkdown({ from = 'markdown', session = human } = {}) {
-        const incoming = undress($('md-edit').value);
-        const r = await P.sync(store, link, sheet, incoming, { session, strict: true, from });
-        if (r.hold) {
-          $('stamp-pill').textContent = 'Held by Atomic Gate'; $('stamp-pill').className = 'pill pill-r';
-          const errs = r.problems.map(p => `line ${p.line}: ${esc(p.message)} [${esc(p.code)}]`).join('<br>');
-          setBanner('r', `<strong>✋ Held whole by the Atomic Gate!</strong> Plan.md.xlsx stayed 100% untouched:<div style="margin-top:4px;font-family:var(--font-mono);font-size:12px;">${errs}</div>`, [
-            ['Restore Agreed Markdown', async () => { mdRaw = await dress(P.accepted(store, link).text); $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>✓ Restored</strong> to the workbook’s last agreed copy.'); await render(); }, 'btn-primary']
-          ]);
-          return;
-        }
-        if (r.writes.length || r.add.length) {
-          bytes = await patch(book, sheet, r);
-          book = await Book.open(bytes);
-          sheet = await book.sheet(link.sheet);
-          const r2 = await P.sync(store, link, sheet, r.text, { session, from });
-          mdRaw = await dress(r2.text);
-        } else {
-          mdRaw = await dress(r.text);
-        }
-        await commitBook();
-        stagedBy = null;
-        $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
-        setBanner('ok', `<strong>✓ Accepted &amp; synced Markdown → Excel.</strong> Both files match and history is updated.`);
-        await render();
-      }
-
-      $('btn-apply-md').addEventListener('click', () => syncFromMarkdown({ from: stagedBy ? 'file' : 'markdown', session: stagedBy ? ai : human }));
-
-      // Scenario 1: Simulate AI MCP Proposal (staged, waiting for human Accept/Reject)
-      $('sim-agent').addEventListener('click', async () => {
-        const agreed = P.accepted(store, link).text;
-        const proposed = setValue(agreed, 'R-01', 'Status', 'On track');
-        mdRaw = await dress(proposed, 'claude-mcp');
-        stagedBy = 'claude-mcp';
-        $('md-edit').value = mdRaw;
-        $('stamp-pill').textContent = 'Stamp: valid (by claude-mcp)'; $('stamp-pill').className = 'pill pill-p';
-        setBanner('p', '<strong>⏳ AI Proposal Staged (by claude-mcp):</strong> Proposed changing <code>R-01.Status</code> → <strong>On track</strong>. Passed the Atomic Gate — Plan.md.xlsx waits until you decide:', [
-          ['✓ Accept into Excel', () => syncFromMarkdown({ from: 'file', session: ai }), 'btn-green'],
-          ['✕ Reject', async () => { mdRaw = await dress(P.accepted(store, link).text); stagedBy = null; $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>Rejected.</strong> Plan.md.xlsx untouched and Risks.md restored.'); await render(); }, 'btn-danger']
-        ]);
-      });
-
-      // Scenario 2: Simulate Rogue/Broken Edit hitting the Atomic Gate
-      $('sim-broken').addEventListener('click', async () => {
-        const broken = $('md-edit').value.replace('- **Status:** Late', '- **Status:** PANIC').replace('- **Status:** On track', '- **Status:** PANIC');
-        $('md-edit').value = broken;
-        await syncFromMarkdown({ from: 'file', session: ai });
-      });
-
-      // Scenario 3: Add new row cleanly
-      $('sim-add').addEventListener('click', async () => {
-        const nextNum = sheet.rows.length + 1;
-        const id = 'R-' + String(nextNum).padStart(2, '0');
-        bytes = await patch(book, sheet, { add: [{ ID: id, Title: 'New linked item', Owner: 'Alex', Status: 'On track', Due: '2027-02-01', Description: 'Added live in browser demo.' }] });
-        book = await Book.open(bytes);
-        sheet = await book.sheet(link.sheet);
-        const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
-        await commitBook();
-        mdRaw = await dress(r.text);
-        setBanner('ok', `<strong>✓ Added ${id}</strong> in Excel — automatically synced into Risks.md with formatting preserved.`);
-        await render();
-      });
-
-      function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
-      $('btn-dl-md').addEventListener('click', () => dl(new Blob([$('md-edit').value], { type: 'text/markdown;charset=utf-8' }), 'Risks.md'));
-      $('btn-dl-pair').addEventListener('click', async () => {
-        const z = new Zip();
-        z.set('Plan.md.xlsx', bytes);
-        z.set('Risks.md', $('md-edit').value);
-        dl(new Blob([await z.write()], { type: 'application/zip' }), 'SheetMD-Sample-Pair.zip');
-      });
-      $('btn-reset').addEventListener('click', initFromSample);
-
-      initFromSample();
-    })();
+    /* ---------- Drawing it all ---------- */
+    function drawNow() { const n = $('now'), on = last() && msg; n.className = 'now ' + (on ? msg.kind : 'hidden'); n.innerHTML = on ? `<div><h3>${msg.title}</h3>${msg.body}</div>${msg.acts.length ? '<div class="btns"></div>' : ''}` : ''; if (on) msg.acts.forEach(([t, f, main], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (main ? ' main' : ''); b.textContent = t; b.dataset.k = 'a|' + i; b.addEventListener('click', () => guard(async () => { if (!b.isConnected) return; await f(); if (f !== save) await draw(); $('now').tabIndex = -1; $('now').focus({ preventScroll: true }); showNow(); })); n.querySelector('.btns').append(b); }); }
+    function nav() { const S = STEPS[scene], s = S[step], ok = !s.ok || s.ok(); $('next').textContent = s.next || 'Next'; $('next').disabled = !ok || (last() && !live()); $('next').classList.toggle('main', ok && !last()); $('back').classList.toggle('hidden', step === 0); $('why').textContent = ok ? '' : s.why; }
+    async function draw() {
+      await load_(); if (last() && live() && !msg && pending() !== 'match') await explain(); const S = STEPS[scene], was = document.activeElement?.closest?.('#step-body') && document.activeElement.dataset.k;
+      if (drawn !== scene + step) { drawn = scene + step; $('steps').innerHTML = S.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'here' : ''}"${i === step ? ' aria-current="step"' : ''} data-tip="${i + 1}. ${s.t}"><span class="sr">${s.t}${i < step ? ', done' : ''}</span></li>`).join(''); $('step-title').textContent = S[step].t; $('step-n').textContent = `Step ${step + 1} of ${S.length}`; $('step-q').innerHTML = Q('this step', S[step].more); }
+      $('step-body').innerHTML = S[step].body(); if (was) (all('#step-body [data-k]').find(x => x.dataset.k === was && !x.disabled))?.focus({ preventScroll: true });
+      if (changed && sheet && l) { const r = sheet.rows.findIndex(x => x[sheet.key] === changed.id), c = sheet.columns.indexOf(changed.col); if (r >= 0 && c >= 0) sel = { r, c }; }
+      hideTip(); $('main').classList.toggle('typing', dirty()); drawNow(); nav(); drawSheet(); if (changed && book) { const a = $('sheet').getBoundingClientRect(), t = tdOf()?.getBoundingClientRect(); if (t && t.right > a.right) $('sheet').scrollLeft += t.right - a.right + 24; else if (t && t.left < a.left + 40) $('sheet').scrollLeft += t.left - a.left - 60; }
+      await drawMd(); await files(); $('hist-box').classList.toggle('hidden', !live());
+      if (live()) { const H = load(e.store, l.id).slice().reverse(); $('hist').innerHTML = H.length ? H.map(t => `<li><strong>${esc(t.author?.name || 'Someone')}</strong>, in ${t.from === 'sheet' ? 'Excel' : 'the Markdown'}: ${esc((t.changes || []).map(c => c.kind === 'new' ? `added ${c.row}` : c.kind === 'notes' ? 'changed the words around the records' : c.kind ? `changed the ${c.col}` : `${c.row} ${c.col} from “${plain(c.from) || 'blank'}” to “${plain(c.to) || 'blank'}”`).join('; '))}</li>`).join('') : '<li class="muted">No changes yet. Each one will be listed here with who made it.</li>'; }
+    }
+    const arrange = v => { $('apps').classList.toggle('one', v === 'one'); $('apps').classList.toggle('two', v === 'two'); all('[data-layout]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout === v)); $('ref').classList.toggle('hidden', v !== 'one'); };
+    let kept = 'two'; try { if (localStorage.getItem('sheetmd.editors') === 'one') kept = 'one'; } catch {} arrange(kept); all('[data-layout]').forEach(b => b.addEventListener('click', () => { arrange(b.dataset.layout); try { localStorage.setItem('sheetmd.editors', b.dataset.layout); } catch {} }));
+    /* Clicks wait their turn, so two quick ones can't trip over each other. */
+    const guard = f => tail = tail.then(async () => { try { await f(); } catch (x) { console.error(x); if (scene) { say('bad', 'Something went wrong', `<p>${esc(x.message)}</p>`); drawNow(); } } });
+    $('theme').addEventListener('click', () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} });
+    globalThis.demoState = () => ({ scene, step, fs, e, l, sheet, text, cur, book, sname, msg, state: live() ? state() : null, done: tail });
+  })();
   </script>
 </body>
 </html>

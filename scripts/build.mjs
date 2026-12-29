@@ -1,6 +1,7 @@
 /* Builds SheetMD release artifacts (zero external dependencies):
    1. examples/project/   — Real self-contained SheetMD v0.2 sample workbook (Plan.md.xlsx + Risks.md + Actions.md + AGENTS.md)
-   2. site/view/index.html & site/dist/SheetMD-Viewer.html — Self-contained zero-upload browser & offline HTML viewer */
+   2. site/view/index.html & site/dist/SheetMD-Viewer.html — Self-contained zero-upload browser & offline HTML viewer
+   3. site/demo/index.html — Step-by-step demo, running the engine on the files in examples/demo/ */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { Book, newWorkbook, writeKept, patch } from '../core/xlsx.mjs';
 import { Zip } from '../core/zip.mjs';
@@ -106,7 +107,8 @@ async function buildSampleProject() {
 }
 
 const sample = await buildSampleProject();
-const coreBundle = await bundle(['rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'].map(n => `../core/${n}.mjs`));
+const CORE = ['rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'];
+const coreBundle = await bundle(CORE.map(n => `../core/${n}.mjs`));
 const sampleB64 = Buffer.from(sample.bytes).toString('base64');
 const iconB64 = Buffer.from(read('../site/icon.svg')).toString('base64');
 const iconUri = `data:image/svg+xml;base64,${iconB64}`;
@@ -118,7 +120,10 @@ const builtViewer = tpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBun
 const demoTpl = read('./demo-template.html')
   .replace('<!--FAVICON-->', () => `<link rel="icon" type="image/svg+xml" href="${iconUri}" />`)
   .replace('<!--BRAND_ICON-->', () => `<img src="${iconUri}" alt="SheetMD" width="28" height="28" style="display:block;" />`);
-const builtDemo = demoTpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBundle}\nglobalThis.SHEETMD_SAMPLE = "${sampleB64}";\n</script>`);
+/* The demo starts from three ordinary files in examples/demo/ that have never been linked. */
+const demoBundle = await bundle([...CORE, 'files'].map(n => `../core/${n}.mjs`));
+const text = f => read(`../examples/demo/${f}.md`).replace(/\r\n/g, '\n'), demoFiles = { budget: readFileSync(at('../examples/demo/Budget.xlsx')).toString('base64'), requirements: text('Requirements'), features: text('Feature list') };
+const builtDemo = demoTpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${demoBundle}\nconst SAMPLE = ${JSON.stringify(demoFiles).replace(/</g, '\\u003c')};\n</script>`);
 
 mkdirSync(at('../site/view/'), { recursive: true });
 mkdirSync(at('../site/demo/'), { recursive: true });

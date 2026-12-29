@@ -1,19 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <clipPath id="sq">
-      <rect x="4" y="4" width="56" height="56" rx="14"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#sq)">
-    <polygon points="0,0 64,0 0,64" fill="#0F766E"/>
-    <polygon points="64,0 64,64 0,64" fill="#107C41"/>
-    <line x1="60" y1="4" x2="4" y2="60" stroke="#FFFFFF" stroke-width="4.5"/>
-    <!-- Top-left: 2 chunky Markdown bars -->
-    <rect x="11" y="14" width="18" height="5.5" rx="2.75" fill="#FFFFFF"/>
-    <rect x="11" y="24" width="18" height="5.5" rx="2.75" fill="#FFFFFF"/>
-    <!-- Bottom-right: bold 2x2 spreadsheet grid -->
-    <rect x="34" y="34" width="19" height="19" rx="2.5" stroke="#FFFFFF" stroke-width="3.5"/>
-    <line x1="43.5" y1="34" x2="43.5" y2="53" stroke="#FFFFFF" stroke-width="3"/>
-    <line x1="34" y1="43.5" x2="53" y2="43.5" stroke="#FFFFFF" stroke-width="3"/>
+  <!-- The SheetMD split document, without its .MD and .XLSX labels, for small sizes. The full logo is logo.svg. -->
+  <defs><clipPath id="doc"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs>
+  <g clip-path="url(#doc)">
+    <path d="M0 0h38L21 64H0Z" fill="#0F766E"/>
+    <path d="M38 0h26v64H21Z" fill="#107C41"/>
+    <path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/>
+    <path d="M38.5 0 21.5 64" stroke="#fff" stroke-width="3"/>
+    <path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M32 30h18v20H27M29.5 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
   </g>
 </svg>

@@ -114,7 +114,7 @@ node cli/sheetmd.mjs guard ./my-project
 import { parse, check, reconcile, extractWorkbook } from './core/index.mjs';
 ```
 
-Pure zero-dependency ESM JavaScript. *(Once published to npm as `sheetmd`, use `npx sheetmd` and `import ... from 'sheetmd'`.)*
+Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/sheetmd.mjs` with `npx sheetmd`, and import from `'sheetmd'`.)*
 
 ---
 
