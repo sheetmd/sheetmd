@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none';" />
+  <title>SheetMD Viewer — Zero-Upload Local .md.xlsx Reader &amp; Extractor</title>
+  <!--FAVICON-->
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f6f8fa; --border: #d8dee4; --border-s: #e6ebf0;
+      --fg: #131820; --muted: #52606d; --primary: #0f766e; --primary-fg: #ffffff;
+      --primary-tint: rgba(15, 118, 110, 0.10); --green: #15803d; --green-tint: rgba(21, 128, 61, 0.11);
+      --amber: #b45309; --amber-tint: rgba(180, 83, 9, 0.12); --red: #b91c1c; --red-tint: rgba(185, 28, 28, 0.10);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0c1117; --surface: #141b24; --border: #2a3441; --border-s: #202935;
+      --fg: #e8eef5; --muted: #93a1b2; --primary: #2dd4bf; --primary-fg: #08201d;
+      --primary-tint: rgba(45, 212, 191, 0.13); --green: #4ade80; --green-tint: rgba(74, 222, 128, 0.13);
+      --amber: #fbbf24; --amber-tint: rgba(251, 191, 36, 0.14); --red: #f87171; --red-tint: rgba(248, 113, 113, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.6 var(--font-sans); }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 18px; }
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--fg); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
+    .pill-ok { background: var(--green-tint); border-color: color-mix(in srgb, var(--green) 40%, transparent); color: var(--green); }
+    .pill-warn { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber); }
+    .pill-err { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    main { padding: 26px 0 60px; display: flex; flex-direction: column; gap: 20px; }
+
+    .drop {
+      border: 2px dashed var(--border); border-radius: 14px; background: var(--surface);
+      padding: 34px 20px; text-align: center; transition: 150ms ease; cursor: pointer;
+    }
+    .drop.over { border-color: var(--primary); background: var(--primary-tint); }
+    .drop h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+    .drop p { margin: 8px auto 0; color: var(--muted); max-width: 56ch; font-size: 13.5px; }
+    .drop-actions { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+    .bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      padding: 6px 11px; border-radius: 7px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab:hover { color: var(--fg); background: var(--surface); }
+    .tab.active { background: var(--primary); color: var(--primary-fg); }
+
+    .doc-body { padding: 24px 28px; background: var(--bg); min-height: 220px; }
+    .doc-body h1 { font-size: 24px; margin: 0 0 10px; }
+    .doc-body h2 { font-size: 18px; margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--border-s); }
+    .doc-body h3 { font-size: 15.5px; margin: 16px 0 6px; }
+    .doc-body p { margin: 8px 0; }
+    .doc-body ul { margin: 6px 0; padding-left: 20px; }
+    .doc-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .doc-body th, .doc-body td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+    .doc-body th { background: var(--surface); font-weight: 600; }
+    .doc-body details { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--border-s); border-radius: 8px; background: var(--surface); }
+    .doc-body summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+    .raw-pre { margin: 0; padding: 18px 20px; background: var(--bg); overflow-x: auto; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+
+    .hist-item { padding: 12px 16px; border-bottom: 1px solid var(--border-s); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .hist-item:last-child { border-bottom: 0; }
+    .hidden { display: none !important; }
+    .toast { padding: 10px 14px; border-radius: 9px; font-size: 13px; border: 1px solid var(--border); background: var(--surface); }
+    .toast.err { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
+
+    details.guide { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; background: var(--surface); font-size: 13px; }
+    details.guide summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <!--BRAND_ICON-->
+        <span>SheetMD Viewer</span>
+        <span class="pill pill-ok">100% Local · Zero Uploads (CSP connect-src 'none')</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="btn-save-offline" class="btn" type="button" title="Save this viewer as a single offline .html file">Save Offline Viewer (.html)</button>
+        <button id="btn-theme" class="btn" type="button">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="err" class="toast err hidden" role="alert"></div>
+
+    <!-- Drop Zone -->
+    <div id="drop" class="drop" tabindex="0">
+      <h1>Drop a <code>.md.xlsx</code> (or plain <code>.xlsx</code>) workbook here</h1>
+      <p>Everything runs locally inside your browser — unplug your Wi-Fi to verify. Extract clean Markdown, read formatted documents, and verify hash-chained audit history with nothing installed.</p>
+      <div class="drop-actions">
+        <button id="btn-pick" class="btn btn-primary" type="button">Choose Workbook…</button>
+        <button id="btn-sample" class="btn" type="button">Load Sample Plan.md.xlsx</button>
+      </div>
+      <input id="file-in" type="file" accept=".xlsx,.xlsm" class="hidden" />
+    </div>
+
+    <!-- Result Workspace -->
+    <section id="work" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="panel">
+        <div class="bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <strong id="wb-name" style="font-family:var(--font-mono);font-size:13.5px;"></strong>
+            <span id="wb-kind" class="pill"></span>
+            <span id="wb-integrity" class="pill"></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="btn-copy" class="btn" type="button">Copy .md</button>
+            <button id="btn-dl-md" class="btn btn-primary" type="button">Download .md</button>
+            <button id="btn-dl-all" class="btn hidden" type="button">Download All (.zip)</button>
+          </div>
+        </div>
+
+        <!-- Sheet Tabs + Mode Toggle -->
+        <div class="bar" style="background:var(--surface);">
+          <div id="sheet-tabs" class="tabs"></div>
+          <div class="tabs">
+            <button class="tab mode-btn active" data-mode="doc" type="button">Formatted</button>
+            <button class="tab mode-btn" data-mode="raw" type="button">Raw Markdown</button>
+            <button class="tab mode-btn" data-mode="hist" type="button">History</button>
+          </div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="view-doc" class="doc-body"></div>
+        <pre id="view-raw" class="raw-pre hidden"></pre>
+        <div id="view-hist" class="hidden" style="background:var(--bg);"></div>
+      </div>
+    </section>
+
+    <!-- Manual Unzip Guide -->
+    <details class="guide">
+      <summary>Zero-Tool Unzip: How to extract Markdown from .md.xlsx with nothing installed</summary>
+      <ol style="margin:10px 0 6px;padding-left:20px;color:var(--muted);">
+        <li>Make a copy of <code>Plan.md.xlsx</code> and rename the extension from <code>.md.xlsx</code> to <code>.zip</code>.</li>
+        <li>Double-click the <code>.zip</code> file and open the <code>customXml/</code> folder.</li>
+        <li>Open <code>item*.xml</code> in Notepad — look for <code>path="markdown/&lt;sheet&gt;.md"</code> and copy the plain Markdown between <code>&lt;![CDATA[</code> and <code>]]&gt;</code>.</li>
+      </ol>
+      <p style="margin:6px 0 0;color:var(--muted);">You can also drop any <code>.md.xlsx</code> file into <strong>Microsoft Copilot, Claude, or ChatGPT</strong> and ask: <em>"Extract the embedded SheetMD Markdown and change history from this workbook."</em></p>
+    </details>
+
+    <footer>
+      <div><strong>SheetMD</strong> (Apache-2.0) · An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></div>
+      <div><a href="https://sheetmd.org" rel="noopener">sheetmd.org</a> · <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a> · Live Excel studio: <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></div>
+    </footer>
+  </main>
+
+  <!--CORE_BUNDLE-->
+  <script>
+    (function() {
+      const saved = (() => { try { return localStorage.getItem('sheetmd.theme'); } catch { return null; } })();
+      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const d = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {}
+      });
+
+      const $ = id => document.getElementById(id);
+      const { extractWorkbook } = M.extract;
+      const { esc, inlineHtml, blocksHtml } = M.rich;
+      const { Zip } = M.zip;
+
+      let state = null, activeIdx = 0, mode = 'doc';
+
+      function showErr(msg) {
+        const e = $('err'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg);
+      }
+
+      /* Lightweight clean Markdown-to-HTML renderer for formatted preview (strips hidden <!-- excel --> block). */
+      function renderMarkdown(md) {
+        let body = md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+        body = body.replace(/<!--\s*excel[\s\S]*?-->/g, '').replace(/<!--\s*end\s+[^>]+-->/g, '').replace(/<!--\s*chart[\s\S]*?<!--\s*\/chart\s*-->/g, '').trim();
+        const lines = body.split(/\r?\n/), out = [];
+        let i = 0;
+        while (i < lines.length) {
+          const l = lines[i];
+          if (!l.trim()) { i++; continue; }
+          if (/^<details>/.test(l.trim())) {
+            const buf = []; i++;
+            let sum = 'Details';
+            while (i < lines.length && !/^<\/details>/.test(lines[i].trim())) {
+              const sm = /^<summary>([\s\S]*?)<\/summary>$/.exec(lines[i].trim());
+              if (sm) sum = sm[1]; else buf.push(lines[i]);
+              i++;
+            }
+            i++;
+            out.push(`<details><summary>${esc(sum)}</summary>${blocksHtml(buf.join('\n').trim())}</details>`);
+            continue;
+          }
+          const hm = /^(#{1,4})\s+(.*)$/.exec(l);
+          if (hm) { out.push(`<h${hm[1].length}>${inlineHtml(hm[2])}</h${hm[1].length}>`); i++; continue; }
+          if (l.trim().startsWith('|') && i + 1 < lines.length && /^\|\s*[-:| ]+\|$/.test(lines[i + 1].trim())) {
+            const row = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+            const head = row(l); i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(row(lines[i])); i++; }
+            out.push(`<table><thead><tr>${head.map(c => `<th>${inlineHtml(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+            continue;
+          }
+          if (/^\s*[-*]\s+/.test(l)) {
+            const items = [];
+            while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+              items.push(lines[i].replace(/^\s*[-*]\s+/, ''));
+              i++;
+            }
+            out.push(`<ul>${items.map(x => `<li>${inlineHtml(x)}</li>`).join('')}</ul>`);
+            continue;
+          }
+          const para = [];
+          while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|<details>|\|\s|\s*[-*]\s)/.test(lines[i])) { para.push(lines[i]); i++; }
+          out.push(`<p>${inlineHtml(para.join('\n')).replace(/\n/g, '<br>')}</p>`);
+        }
+        return out.join('\n') || '<p style="color:var(--muted)">No visible Markdown content.</p>';
+      }
+
+      function renderActive() {
+        if (!state || !state.links.length) return;
+        const l = state.links[activeIdx];
+        document.querySelectorAll('#sheet-tabs .tab').forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        $('view-doc').classList.toggle('hidden', mode !== 'doc');
+        $('view-raw').classList.toggle('hidden', mode !== 'raw');
+        $('view-hist').classList.toggle('hidden', mode !== 'hist');
+
+        if (mode === 'doc') $('view-doc').innerHTML = renderMarkdown(l.markdown);
+        else if (mode === 'raw') $('view-raw').textContent = l.stampedMarkdown || l.markdown;
+        else {
+          const h = l.history.slice().reverse();
+          $('view-hist').innerHTML = h.length ? h.map(t => {
+            const ch = (t.changes || []).map(c => c.kind === 'new' ? `Added ${c.row}` : c.kind === 'gone' ? `Removed ${c.row}` : c.col ? `${c.row} · ${c.col}: "${c.from ?? ''}" → "${c.to ?? ''}"` : c.kind).join('; ');
+            return `<div class="hist-item"><div><strong>${esc(t.author?.name || 'Unknown')}</strong> <span class="pill" style="margin-left:4px;">${esc(t.from || 'edit')}</span><div style="color:var(--muted);margin-top:3px;">${esc(ch)}</div></div><div style="font-family:var(--font-mono);font-size:12px;color:var(--muted);">${esc((t.at || '').replace('T', ' ').slice(0, 16))}</div></div>`;
+          }).join('') : '<div style="padding:20px;color:var(--muted);">No change history recorded for this sheet yet.</div>';
+        }
+      }
+
+      async function openBytes(bytes, name) {
+        showErr('');
+        try {
+          state = await extractWorkbook(bytes, name);
+          activeIdx = 0; mode = 'doc';
+          $('work').classList.remove('hidden');
+          $('wb-name').textContent = state.filename;
+          const k = $('wb-kind');
+          k.textContent = state.isSheetMD ? `SheetMD Workbook · ${state.links.length} linked sheet${state.links.length === 1 ? '' : 's'}` : 'Plain .xlsx (Generated Markdown Preview)';
+          k.className = state.isSheetMD ? 'pill pill-ok' : 'pill pill-warn';
+          const ig = $('wb-integrity');
+          if (state.isSheetMD) {
+            ig.textContent = state.integrity.ok ? `✓ History verified (${state.history.length} entries)` : `! ${state.integrity.problems.length} history issue(s)`;
+            ig.className = state.integrity.ok ? 'pill pill-ok' : 'pill pill-err';
+          } else { ig.textContent = 'Read-only preview'; ig.className = 'pill'; }
+
+          $('btn-dl-all').classList.toggle('hidden', state.links.length < 2);
+          $('sheet-tabs').innerHTML = state.links.map((l, i) => `<button class="tab${i === 0 ? ' active' : ''}" data-i="${i}" type="button">${esc(l.md)}</button>`).join('');
+          $('sheet-tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { activeIdx = +b.dataset.i; renderActive(); }));
+          renderActive();
+        } catch (e) {
+          showErr(e.message || String(e));
+        }
+      }
+
+      function downloadBlob(blob, filename) {
+        const u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+      }
+
+      $('btn-pick').addEventListener('click', () => $('file-in').click());
+      $('file-in').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) openBytes(new Uint8Array(await f.arrayBuffer()), f.name); e.target.value = ''; });
+      const drop = $('drop');
+      drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', async e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files?.[0]; if (f) openBytes(new Uint8Array(await f.arrayBuffer()), f.name); });
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderActive(); }));
+      $('btn-copy').addEventListener('click', async () => {
+        if (!state) return; const l = state.links[activeIdx];
+        try { await navigator.clipboard.writeText(l.stampedMarkdown || l.markdown); $('btn-copy').textContent = 'Copied!'; setTimeout(() => $('btn-copy').textContent = 'Copy .md', 1500); } catch {}
+      });
+      $('btn-dl-md').addEventListener('click', () => {
+        if (!state) return; const l = state.links[activeIdx];
+        downloadBlob(new Blob([l.stampedMarkdown || l.markdown], { type: 'text/markdown;charset=utf-8' }), l.md.replace(/^.*\//, ''));
+      });
+      $('btn-dl-all').addEventListener('click', async () => {
+        if (!state) return; const z = new Zip();
+        for (const l of state.links) z.set(l.md.replace(/^.*\//, ''), l.stampedMarkdown || l.markdown);
+        downloadBlob(new Blob([await z.write()], { type: 'application/zip' }), state.filename.replace(/(\.md)?\.xls[xm]$/i, '') + '-markdown.zip');
+      });
+      $('btn-save-offline').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'SheetMD-Viewer.html');
+      });
+      $('btn-sample').addEventListener('click', () => {
+        if (!globalThis.SHEETMD_SAMPLE) return;
+        const b = Uint8Array.from(atob(globalThis.SHEETMD_SAMPLE), c => c.charCodeAt(0));
+        openBytes(b, 'Plan.md.xlsx');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "name": "sheetmd",
+  "version": "0.2.0",
+  "description": "The open, lossless, human-governed protocol bridging Markdown, Git, AI agents, and Excel workbooks (.md.xlsx). An initiative of Ergoswift.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://sheetmd.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sheetmd/sheetmd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sheetmd/sheetmd/issues"
+  },
+  "keywords": [
+    "sheetmd",
+    "markdown",
+    "excel",
+    "xlsx",
+    "md.xlsx",
+    "mcp",
+    "ai-agents",
+    "three-way-merge",
+    "protocol",
+    "local-first"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./core/index.mjs",
+  "exports": {
+    ".": "./core/index.mjs",
+    "./core": "./core/index.mjs",
+    "./extract": "./core/extract.mjs"
+  },
+  "bin": {
+    "sheetmd": "./cli/sheetmd.mjs",
+    "sheetmd-mcp": "./mcp/server.mjs"
+  },
+  "files": [
+    "core/",
+    "cli/",
+    "mcp/",
+    "skills/",
+    "spec/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/preview.mjs",
+    "preview": "node scripts/preview.mjs --open"
+  }
+}
