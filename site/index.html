@@ -380,7 +380,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="nav-icon-btn" href="view/">Viewer</a>
+        <a class="nav-icon-btn" href="demo/">Live Demo</a>
         <a class="nav-icon-btn" href="https://github.com/sheetmd/sheetmd" rel="noopener" aria-label="SheetMD on GitHub">
           <!-- GitHub Octocat -->
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -417,8 +417,8 @@
         </p>
 
         <div class="cta-row">
-          <a class="btn btn-primary" href="view/">Try Zero-Upload Viewer →</a>
-          <a class="btn" href="dist/SheetMD-Viewer.html" download="SheetMD-Viewer.html">Download Offline Viewer (.html)</a>
+          <a class="btn btn-primary" href="demo/">Try Live Sync Demo →</a>
+          <a class="btn" href="#how">How to Link Your File</a>
           <a class="btn" href="https://github.com/sheetmd/sheetmd" rel="noopener">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg>
             Spec &amp; Code
@@ -441,68 +441,63 @@
     <section id="how">
       <div class="sec-head">
         <span class="sec-num">01 · What It Is &amp; How It Works</span>
-        <h2>What does SheetMD actually look like on your computer?</h2>
-        <p class="sub">No special database, no cloud account, and no proprietary file format. SheetMD is a pair of ordinary files sitting side by side in your folder — plus a shared rulebook for keeping them matched.</p>
+        <h2>Lightweight by design: from your existing file to SheetMD</h2>
+        <p class="sub">No databases, no mandatory folder templates, and no extra config files required. Start with any ordinary Excel workbook — choose one sheet to link — and you're done.</p>
       </div>
 
-      <!-- Visual File Explorer + Plain-English Manifestation -->
+      <!-- Clean FROM THIS -> OPTION A or OPTION B Visual -->
       <div class="explorer-grid">
-        <!-- Realistic File Explorer Mockup -->
-        <div class="win" role="img" aria-label="Example project folder in File Explorer containing Plan.md.xlsx, Risks.md, Requirements.md, and AGENTS.md">
+        <div class="win" role="img" aria-label="Lightweight transformation from Budget.xlsx to either a paired Budget.md.xlsx plus Risks.md or a single portable Budget.md.xlsx">
           <div class="win-bar">
             <div class="win-dots"><span></span><span></span><span></span></div>
-            <div class="win-path">📁 Projects / Q1-Launch</div>
-            <span>4 items</span>
+            <div class="win-path">From This → To This (Option A) or This (Option B)</div>
           </div>
-          <div class="fe-list">
+          <div class="fe-list" style="padding:14px;gap:10px;">
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">From this (what you already have)</div>
             <div class="fe-row highlight">
               <div class="fe-ico xl">XLS</div>
               <div>
-                <div class="fe-name">Plan.md.xlsx</div>
-                <div class="fe-desc">Your real Excel workbook — formulas, colours, charts &amp; embedded sync history inside.</div>
+                <div class="fe-name">Budget.xlsx</div>
+                <div class="fe-desc">Any ordinary Excel workbook (say, with a sheet named <code>Risks</code>).</div>
               </div>
-              <span class="pill pill-g">Opens in plain Excel</span>
+              <span class="pill">Before</span>
             </div>
-            <div class="fe-row highlight">
-              <div class="fe-ico md">MD</div>
+
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--primary);margin-top:4px;">Option A — Paired in a folder (for Git, Obsidian &amp; AI agents)</div>
+            <div class="fe-row highlight" style="border-color:var(--primary-ring);">
+              <div class="fe-ico xl">XLS</div>
               <div>
-                <div class="fe-name">Risks.md</div>
-                <div class="fe-desc">Readable Markdown copy of the "Risks" sheet, stamped to catch rogue edits.</div>
+                <div class="fe-name">Budget.md.xlsx  ⇄  Risks.md</div>
+                <div class="fe-desc">One workbook + one <code>.md</code> file for each sheet you choose to link. Nothing else mandatory.</div>
               </div>
-              <span class="pill pill-p">Git · AI · Obsidian</span>
+              <span class="pill pill-p">Live 2-way pair</span>
             </div>
-            <div class="fe-row">
-              <div class="fe-ico md">MD</div>
+
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);margin-top:4px;">Option B — Single portable file (for email or sharing)</div>
+            <div class="fe-row highlight" style="border-color:var(--green-ring);">
+              <div class="fe-ico xl">XLS</div>
               <div>
-                <div class="fe-name">Requirements.md</div>
-                <div class="fe-desc">A second linked sheet from the same workbook, written in long-form document layout.</div>
+                <div class="fe-name">Budget.md.xlsx</div>
+                <div class="fe-desc">Just 1 file. Opens in plain Excel anywhere, with its linked Markdown &amp; history safely inside.</div>
               </div>
-              <span class="pill">One .md per sheet</span>
-            </div>
-            <div class="fe-row">
-              <div class="fe-ico ag">TXT</div>
-              <div>
-                <div class="fe-name">AGENTS.md</div>
-                <div class="fe-desc">Optional note telling AI coding assistants to propose changes safely via SheetMD.</div>
-              </div>
-              <span class="pill">For AI agents</span>
+              <span class="pill pill-g">1 file total</span>
             </div>
           </div>
         </div>
 
-        <!-- Plain-English "What do I need?" breakdown -->
+        <!-- How to create & use it -->
         <div class="manifest-steps">
           <div class="m-card">
-            <h3><span class="pill pill-g">No plugin needed</span> Opening &amp; reading</h3>
-            <p>Anyone you email <code>Plan.md.xlsx</code> to can double-click it in normal Excel immediately. Want the Markdown inside without installing anything? Drop it in the <a href="view/">offline browser viewer</a>, ask Copilot/ChatGPT, or rename to <code>.zip</code>.</p>
+            <h3><span class="pill pill-p">Step 1 · Create</span> Link any sheet in 1 command</h3>
+            <p>Run <code>npx sheetmd link Budget.xlsx Risks</code> (or try our <a href="demo/">live browser demo</a> to generate and download a real <code>.md.xlsx</code> + <code>.md</code> pair right now).</p>
           </div>
           <div class="m-card">
-            <h3><span class="pill pill-p">Free open tools</span> AI agents, Git &amp; scripts</h3>
-            <p>AI tools (Claude, Cursor, Codex, Copilot Studio) connect via the free open-source SheetMD CLI, Agent Skill, or MCP server. Every AI change is checked against your Excel rules and waits for a person to approve it.</p>
+            <h3><span class="pill pill-g">Step 2 · Collaborate</span> Excel, Git &amp; AI stay matched</h3>
+            <p>Anyone opens <code>Budget.md.xlsx</code> in normal Excel. AI agents (Claude, Cursor, Codex, Copilot Studio) propose validated edits through the open CLI, Skill, or MCP server — always waiting for human approval.</p>
           </div>
           <div class="m-card">
-            <h3><span class="pill">Optional Excel add-in</span> Live side-by-side editing</h3>
-            <p>Excel itself doesn't speak Markdown natively. To edit Markdown live beside your cells, design visual templates, and click Accept/Reject inside Excel, you add a SheetMD-compatible Excel add-in (such as <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>).</p>
+            <h3><span class="pill">Optional · Inside Excel</span> Live split-screen add-in</h3>
+            <p>Excel doesn't render Markdown natively. To edit Markdown live beside your cells, design visual templates, and click Accept/Reject inside Excel, use a SheetMD-compatible Excel add-in such as <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
           </div>
         </div>
       </div>
@@ -881,9 +876,10 @@
       <span><strong>SheetMD</strong> · Open Protocol for Markdown &amp; Spreadsheets · <strong>An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></strong></span>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;">
-      <a href="view/">Zero-Upload Viewer</a>
+      <a href="demo/">Live Demo</a>
       <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a>
       <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>
+      <a href="view/" style="color:var(--muted);">Viewer Utility</a>
       <span>Apache-2.0</span>
     </div>
   </footer>

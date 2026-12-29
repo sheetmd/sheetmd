@@ -39,7 +39,7 @@ rebuild();
 
 let timer;
 const watchRebuild = () => { clearTimeout(timer); timer = setTimeout(() => { console.log('\nRebuilding viewer...'); rebuild(); }, 250); };
-for (const p of [join(ROOT, 'core'), join(ROOT, 'scripts', 'viewer-template.html')]) {
+for (const p of [join(ROOT, 'core'), join(ROOT, 'scripts', 'viewer-template.html'), join(ROOT, 'scripts', 'demo-template.html')]) {
   try { watch(p, { recursive: false }, watchRebuild); } catch {}
 }
 

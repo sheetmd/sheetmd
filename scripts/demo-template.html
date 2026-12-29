@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetMD Live Demo — Edit Excel &amp; Markdown Together in Your Browser</title>
+  <meta name="description" content="Try SheetMD live in your browser: edit spreadsheet cells and watch Markdown sync, test AI proposals, hit the Atomic Gate, and download a real .md.xlsx + .md pair." />
+  <!--FAVICON-->
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f5f8f9; --surface-2: #eaf0f2; --border: #d5dfe3; --border-s: #e5ecef;
+      --fg: #101820; --muted: #52616b; --primary: #0f766e; --primary-fg: #ffffff;
+      --primary-tint: rgba(15, 118, 110, 0.09); --primary-ring: rgba(15, 118, 110, 0.34);
+      --green: #107c41; --green-tint: rgba(16, 124, 65, 0.10); --green-ring: rgba(16, 124, 65, 0.34);
+      --amber: #b45309; --amber-tint: rgba(180, 83, 9, 0.12); --red: #b91c1c; --red-tint: rgba(185, 28, 28, 0.10);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #0b1015; --surface: #121922; --surface-2: #192330; --border: #263342; --border-s: #1d2834;
+      --fg: #eaf0f6; --muted: #93a4b5; --primary: #2dd4bf; --primary-fg: #07211e;
+      --primary-tint: rgba(45, 212, 191, 0.12); --primary-ring: rgba(45, 212, 191, 0.36);
+      --green: #34d399; --green-tint: rgba(52, 211, 153, 0.12); --green-ring: rgba(52, 211, 153, 0.36);
+      --amber: #fbbf24; --amber-tint: rgba(251, 191, 36, 0.14); --red: #f87171; --red-tint: rgba(248, 113, 113, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 var(--font-sans); }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 0.9em; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+    .hidden { display: none !important; }
+
+    header { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--fg); }
+    .brand:hover { text-decoration: none; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
+    .pill-ok { background: var(--green-tint); border-color: var(--green-ring); color: var(--green); }
+    .pill-p { background: var(--primary-tint); border-color: var(--primary-ring); color: var(--primary); }
+    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber); }
+    .pill-r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 120ms ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-danger { border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
+
+    main { padding: 20px 0 48px; display: flex; flex-direction: column; gap: 16px; }
+    .intro-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .banner { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .banner.ok { background: var(--green-tint); border-color: var(--green-ring); }
+    .banner.p { background: var(--primary-tint); border-color: var(--primary-ring); }
+    .banner.r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+    .banner.w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+
+    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: stretch; }
+    .pane { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+    .pane-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .pane-head.xl { background: var(--green); color: #ffffff; border-bottom-color: var(--green); }
+
+    table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.grid th, table.grid td { border: 1px solid var(--border-s); padding: 0; text-align: left; vertical-align: top; }
+    table.grid thead th { padding: 8px 10px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; }
+    table.grid td.id-cell { padding: 8px 10px; font-family: var(--font-mono); font-weight: 700; background: var(--surface); width: 64px; }
+    table.grid td input, table.grid td select, table.grid td textarea {
+      width: 100%; border: 0; background: transparent; color: var(--fg); font: inherit;
+      padding: 8px 10px; outline: none; display: block;
+    }
+    table.grid td input:focus, table.grid td select:focus, table.grid td textarea:focus { background: var(--primary-tint); }
+    table.grid td.st-late select { background: var(--red-tint); color: var(--red); font-weight: 700; }
+    table.grid td.st-done select { background: var(--green-tint); color: var(--green); font-weight: 700; }
+
+    textarea#md-edit {
+      width: 100%; min-height: 360px; flex: 1; border: 0; padding: 14px 16px; resize: vertical;
+      background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 12.4px; line-height: 1.58; outline: none;
+    }
+    .pane-foot {
+      padding: 9px 14px; border-top: 1px solid var(--border-s); background: var(--surface);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    .hist-box { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
+    .hist-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .hist-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border-s); }
+
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="../">
+        <!--BRAND_ICON-->
+        <span>SheetMD</span>
+        <span class="pill pill-p">Live Protocol Demo</span>
+      </a>
+      <div class="actions">
+        <a class="btn" href="../">← Back to sheetmd.org</a>
+        <button id="btn-dl-pair" class="btn btn-green" type="button">Download Real .md.xlsx + .md (.zip)</button>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+        <button id="btn-theme" class="btn" type="button" aria-label="Switch theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Guided Scenarios Strip -->
+    <div class="intro-bar">
+      <div>
+        <strong>Try it live — running the real <code>@sheetmd/core</code> engine in your browser.</strong>
+        <div style="font-size:12.5px;color:var(--muted);">Edit any Excel cell on the left or Markdown on the right, or click a scenario to watch 3-way sync &amp; the Atomic Gate work for real:</div>
+      </div>
+      <div class="actions">
+        <button id="sim-agent" class="btn btn-primary" type="button">Simulate AI Proposal (MCP)</button>
+        <button id="sim-broken" class="btn btn-danger" type="button">Simulate Broken Edit (Hit Gate)</button>
+        <button id="sim-add" class="btn" type="button">+ Add Row</button>
+      </div>
+    </div>
+
+    <!-- Live Status / Gate / Review Banner -->
+    <div id="status-bar" class="banner ok">
+      <div id="status-msg"><strong>✓ Matched.</strong> Edit any cell in Excel or text in Markdown — both sides run through the real SheetMD 3-way engine.</div>
+      <div id="status-actions" class="actions"></div>
+    </div>
+
+    <!-- Side-by-Side Live Excel <-> Markdown Workspace -->
+    <div class="split">
+      <!-- Left: Interactive Spreadsheet -->
+      <div class="pane">
+        <div class="pane-head xl">
+          <span>Plan.md.xlsx — Sheet: Risks</span>
+          <span style="font-weight:500;opacity:0.9;">Edit any cell ↓</span>
+        </div>
+        <div style="overflow-x:auto;flex:1;">
+          <table class="grid">
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Owner</th><th>Status (list)</th><th>Due (date)</th><th>Description</th></tr>
+            </thead>
+            <tbody id="xl-body"></tbody>
+          </table>
+        </div>
+        <div class="pane-foot">
+          <span>Rules enforced: <code>Owner</code> required · <code>Status</code> ∈ {On track, Late, Done} · <code>Due</code> YYYY-MM-DD</span>
+          <span id="row-count"></span>
+        </div>
+      </div>
+
+      <!-- Right: Live Linked Markdown -->
+      <div class="pane">
+        <div class="pane-head">
+          <span>Risks.md <span id="stamp-pill" class="pill pill-ok" style="margin-left:6px;">Stamp: valid</span></span>
+          <div class="actions">
+            <button id="btn-apply-md" class="btn btn-primary" type="button">Sync Markdown → Excel</button>
+          </div>
+        </div>
+        <textarea id="md-edit" spellcheck="false" aria-label="Linked Markdown editor"></textarea>
+        <div class="pane-foot">
+          <span>Tip: try changing <code>Late</code> to <code>PANIC</code> or deleting <code>R-03</code>, then click Sync to see the Atomic Gate block it.</span>
+          <button id="btn-dl-md" class="btn" type="button">Download Risks.md</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Hash-Chained History -->
+    <div class="hist-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <strong>Hash-Chained Audit Trail (embedded inside <code>Plan.md.xlsx</code>)</strong>
+        <span id="hist-verify" class="pill pill-ok">✓ Chain verified</span>
+      </div>
+      <div id="hist-list" class="hist-list"></div>
+    </div>
+  </main>
+
+  <!--CORE_BUNDLE-->
+  <script>
+    (function() {
+      const saved = (() => { try { return localStorage.getItem('sheetmd.theme'); } catch { return null; } })();
+      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const d = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {}
+      });
+
+      const $ = id => document.getElementById(id);
+      const { Book, readKept, writeKept, patch } = M.xlsx;
+      const { Zip } = M.zip;
+      const { Store, newSession, load, verify } = M.history;
+      const { dress, undress } = M.vault;
+      const { setValue } = M.table;
+      const { esc } = M.rich;
+      const P = M.project;
+
+      let bytes, book, store, link, sheet, mdRaw, stagedBy = null;
+      const human = newSession({ author: { id: 'A-YOU', name: 'You (in browser)' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
+      const ai = newSession({ author: { id: 'A-CLAUDE', name: 'claude-mcp' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
+
+      async function initFromSample() {
+        bytes = Uint8Array.from(atob(globalThis.SHEETMD_SAMPLE), c => c.charCodeAt(0));
+        book = await Book.open(bytes);
+        store = new Store(await readKept(book.zip));
+        link = P.project(store).links[0];
+        sheet = await book.sheet(link.sheet);
+        mdRaw = await dress(P.accepted(store, link).text);
+        stagedBy = null;
+        setBanner('ok', '<strong>✓ Matched.</strong> Edit any Excel cell or Markdown line — both sides run through the real SheetMD 3-way engine.');
+        await render();
+      }
+
+      function setBanner(cls, html, actions = []) {
+        const bar = $('status-bar');
+        bar.className = 'banner ' + cls;
+        $('status-msg').innerHTML = html;
+        const box = $('status-actions');
+        box.innerHTML = '';
+        for (const [label, fn, extraCls] of actions) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn ' + (extraCls || '');
+          b.textContent = label; b.addEventListener('click', fn);
+          box.appendChild(b);
+        }
+      }
+
+      async function render() {
+        $('xl-body').innerHTML = sheet.rows.map(r => {
+          const id = r[sheet.key], st = r.Status || 'On track';
+          const stCls = st === 'Late' ? 'st-late' : st === 'Done' ? 'st-done' : '';
+          return `<tr>
+            <td class="id-cell">${esc(id)}</td>
+            <td><input data-id="${esc(id)}" data-col="Title" value="${esc(r.Title || '')}" /></td>
+            <td><input data-id="${esc(id)}" data-col="Owner" value="${esc(r.Owner || '')}" /></td>
+            <td class="${stCls}"><select data-id="${esc(id)}" data-col="Status">${['On track', 'Late', 'Done'].map(o => `<option${o === st ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+            <td><input data-id="${esc(id)}" data-col="Due" value="${esc(r.Due || '')}" style="font-family:var(--font-mono);width:112px;" /></td>
+            <td><input data-id="${esc(id)}" data-col="Description" value="${esc(r.Description || '')}" /></td>
+          </tr>`;
+        }).join('');
+        $('row-count').textContent = `${sheet.rows.length} rows`;
+
+        $('xl-body').querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('change', async () => {
+            await applyExcelEdit(el.dataset.id, el.dataset.col, el.value);
+          });
+        });
+
+        $('md-edit').value = mdRaw;
+        const h = load(store, link.id).slice().reverse();
+        const bad = await verify(store);
+        $('hist-verify').textContent = bad.length ? `! ${bad.length} issue(s)` : `✓ Chain verified (${h.length} transactions)`;
+        $('hist-verify').className = bad.length ? 'pill pill-r' : 'pill pill-ok';
+        $('hist-list').innerHTML = h.map(t => {
+          const desc = (t.changes || []).map(c => c.kind === 'new' ? `Added ${c.row}` : c.col ? `${c.row} · ${c.col}: "${c.from ?? ''}" → "${c.to ?? ''}"` : c.kind).join('; ');
+          return `<div class="hist-row"><div><strong>${esc(t.author?.name || 'Unknown')}</strong> <span class="pill" style="margin-left:4px;">${esc(t.from || 'edit')}</span> — ${esc(desc)}</div><span style="font-family:var(--font-mono);color:var(--muted);">${esc((t.at || '').replace('T', ' ').slice(0, 16))}</span></div>`;
+        }).join('');
+      }
+
+      async function commitBook() {
+        const z = Zip.read(bytes);
+        await writeKept(z, Object.fromEntries(store.files));
+        bytes = await z.write();
+        book = await Book.open(bytes);
+        sheet = await book.sheet(link.sheet);
+      }
+
+      async function applyExcelEdit(id, col, value) {
+        try {
+          bytes = await patch(book, sheet, { writes: [{ id, col, to: value }] });
+          book = await Book.open(bytes);
+          sheet = await book.sheet(link.sheet);
+          const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
+          await commitBook();
+          mdRaw = await dress(r.text);
+          stagedBy = null;
+          $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
+          setBanner('ok', `<strong>✓ Synced from Excel → Markdown.</strong> Updated <code>${esc(id)}.${esc(col)}</code>, refreshed the stamp, and recorded the transaction.`);
+          await render();
+        } catch (e) {
+          setBanner('r', `<strong>Excel write blocked:</strong> ${esc(e.message)}`);
+        }
+      }
+
+      async function syncFromMarkdown({ from = 'markdown', session = human } = {}) {
+        const incoming = undress($('md-edit').value);
+        const r = await P.sync(store, link, sheet, incoming, { session, strict: true, from });
+        if (r.hold) {
+          $('stamp-pill').textContent = 'Held by Atomic Gate'; $('stamp-pill').className = 'pill pill-r';
+          const errs = r.problems.map(p => `line ${p.line}: ${esc(p.message)} [${esc(p.code)}]`).join('<br>');
+          setBanner('r', `<strong>✋ Held whole by the Atomic Gate!</strong> Plan.md.xlsx stayed 100% untouched:<div style="margin-top:4px;font-family:var(--font-mono);font-size:12px;">${errs}</div>`, [
+            ['Restore Agreed Markdown', async () => { mdRaw = await dress(P.accepted(store, link).text); $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>✓ Restored</strong> to the workbook’s last agreed copy.'); await render(); }, 'btn-primary']
+          ]);
+          return;
+        }
+        if (r.writes.length || r.add.length) {
+          bytes = await patch(book, sheet, r);
+          book = await Book.open(bytes);
+          sheet = await book.sheet(link.sheet);
+          const r2 = await P.sync(store, link, sheet, r.text, { session, from });
+          mdRaw = await dress(r2.text);
+        } else {
+          mdRaw = await dress(r.text);
+        }
+        await commitBook();
+        stagedBy = null;
+        $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
+        setBanner('ok', `<strong>✓ Accepted &amp; synced Markdown → Excel.</strong> Both files match and history is updated.`);
+        await render();
+      }
+
+      $('btn-apply-md').addEventListener('click', () => syncFromMarkdown({ from: stagedBy ? 'file' : 'markdown', session: stagedBy ? ai : human }));
+
+      // Scenario 1: Simulate AI MCP Proposal (staged, waiting for human Accept/Reject)
+      $('sim-agent').addEventListener('click', async () => {
+        const agreed = P.accepted(store, link).text;
+        const proposed = setValue(agreed, 'R-01', 'Status', 'On track');
+        mdRaw = await dress(proposed, 'claude-mcp');
+        stagedBy = 'claude-mcp';
+        $('md-edit').value = mdRaw;
+        $('stamp-pill').textContent = 'Stamp: valid (by claude-mcp)'; $('stamp-pill').className = 'pill pill-p';
+        setBanner('p', '<strong>⏳ AI Proposal Staged (by claude-mcp):</strong> Proposed changing <code>R-01.Status</code> → <strong>On track</strong>. Passed the Atomic Gate — Plan.md.xlsx waits until you decide:', [
+          ['✓ Accept into Excel', () => syncFromMarkdown({ from: 'file', session: ai }), 'btn-green'],
+          ['✕ Reject', async () => { mdRaw = await dress(P.accepted(store, link).text); stagedBy = null; $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>Rejected.</strong> Plan.md.xlsx untouched and Risks.md restored.'); await render(); }, 'btn-danger']
+        ]);
+      });
+
+      // Scenario 2: Simulate Rogue/Broken Edit hitting the Atomic Gate
+      $('sim-broken').addEventListener('click', async () => {
+        const broken = $('md-edit').value.replace('- **Status:** Late', '- **Status:** PANIC').replace('- **Status:** On track', '- **Status:** PANIC');
+        $('md-edit').value = broken;
+        await syncFromMarkdown({ from: 'file', session: ai });
+      });
+
+      // Scenario 3: Add new row cleanly
+      $('sim-add').addEventListener('click', async () => {
+        const nextNum = sheet.rows.length + 1;
+        const id = 'R-' + String(nextNum).padStart(2, '0');
+        bytes = await patch(book, sheet, { add: [{ ID: id, Title: 'New linked item', Owner: 'Alex', Status: 'On track', Due: '2027-02-01', Description: 'Added live in browser demo.' }] });
+        book = await Book.open(bytes);
+        sheet = await book.sheet(link.sheet);
+        const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
+        await commitBook();
+        mdRaw = await dress(r.text);
+        setBanner('ok', `<strong>✓ Added ${id}</strong> in Excel — automatically synced into Risks.md with formatting preserved.`);
+        await render();
+      });
+
+      function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+      $('btn-dl-md').addEventListener('click', () => dl(new Blob([$('md-edit').value], { type: 'text/markdown;charset=utf-8' }), 'Risks.md'));
+      $('btn-dl-pair').addEventListener('click', async () => {
+        const z = new Zip();
+        z.set('Plan.md.xlsx', bytes);
+        z.set('Risks.md', $('md-edit').value);
+        dl(new Blob([await z.write()], { type: 'application/zip' }), 'SheetMD-Sample-Pair.zip');
+      });
+      $('btn-reset').addEventListener('click', initFromSample);
+
+      initFromSample();
+    })();
+  </script>
+</body>
+</html>

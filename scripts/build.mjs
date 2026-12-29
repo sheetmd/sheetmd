@@ -115,8 +115,15 @@ const tpl = read('./viewer-template.html')
   .replace('<!--BRAND_ICON-->', () => `<img src="${iconUri}" alt="SheetMD" width="26" height="26" style="display:block;" />`);
 const builtViewer = tpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBundle}\nglobalThis.SHEETMD_SAMPLE = "${sampleB64}";\n</script>`);
 
+const demoTpl = read('./demo-template.html')
+  .replace('<!--FAVICON-->', () => `<link rel="icon" type="image/svg+xml" href="${iconUri}" />`)
+  .replace('<!--BRAND_ICON-->', () => `<img src="${iconUri}" alt="SheetMD" width="28" height="28" style="display:block;" />`);
+const builtDemo = demoTpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBundle}\nglobalThis.SHEETMD_SAMPLE = "${sampleB64}";\n</script>`);
+
 mkdirSync(at('../site/view/'), { recursive: true });
+mkdirSync(at('../site/demo/'), { recursive: true });
 mkdirSync(at('../site/dist/'), { recursive: true });
 writeFileSync(at('../site/view/index.html'), builtViewer);
+writeFileSync(at('../site/demo/index.html'), builtDemo);
 writeFileSync(at('../site/dist/SheetMD-Viewer.html'), builtViewer);
-console.log(`Built examples/project/Plan.md.xlsx (${sample.bytes.length} bytes) and SheetMD-Viewer.html (${builtViewer.length} bytes).`);
+console.log(`Built examples/project/Plan.md.xlsx (${sample.bytes.length} bytes), site/demo/index.html (${builtDemo.length} bytes), and SheetMD-Viewer.html (${builtViewer.length} bytes).`);
