@@ -26,12 +26,12 @@
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
     code, pre { font-family: var(--font-mono); }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 18px; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding-inline: 18px; }
     header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--fg); }
     .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
-    .pill-ok { background: var(--green-tint); border-color: color-mix(in srgb, var(--green) 40%, transparent); color: var(--green); }
+    .pill-ok { background: var(--green-tint); border-color: color-mix(in srgb, var(--green) 40%, transparent); color: color-mix(in srgb, var(--green) 80%, var(--fg)); }
     .pill-warn { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber); }
     .pill-err { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
     .btn {
@@ -41,7 +41,7 @@
     }
     .btn:hover { border-color: var(--primary); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    main { padding: 26px 0 60px; display: flex; flex-direction: column; gap: 20px; }
+    main { padding-block: 26px 60px; display: flex; flex-direction: column; gap: 20px; }
 
     .drop {
       border: 2px dashed var(--border); border-radius: 14px; background: var(--surface);
@@ -96,7 +96,7 @@
       <div class="brand">
         <!--BRAND_ICON-->
         <span>SheetMD Viewer</span>
-        <span class="pill pill-ok">100% Local · Zero Uploads (CSP connect-src 'none')</span>
+        <span class="pill pill-ok">Your file never leaves this computer</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button id="btn-save-offline" class="btn" type="button" title="Save this viewer as a single offline .html file">Save Offline Viewer (.html)</button>
@@ -111,7 +111,7 @@
     <!-- Drop Zone -->
     <div id="drop" class="drop" tabindex="0">
       <h1>Drop a <code>.md.xlsx</code> (or plain <code>.xlsx</code>) workbook here</h1>
-      <p>Everything runs locally inside your browser — unplug your Wi-Fi to verify. Extract clean Markdown, read formatted documents, and verify hash-chained audit history with nothing installed.</p>
+      <p>Your browser opens the file on this computer and nothing is uploaded. To check for yourself, turn off your Wi-Fi first. You can read the document, see its change history and save a Markdown copy.</p>
       <div class="drop-actions">
         <button id="btn-pick" class="btn btn-primary" type="button">Choose Workbook…</button>
         <button id="btn-sample" class="btn" type="button">Load Sample Plan.md.xlsx</button>
@@ -160,18 +160,21 @@
         <li>Double-click the <code>.zip</code> file and open the <code>customXml/</code> folder.</li>
         <li>Open <code>item*.xml</code> in Notepad — look for <code>path="markdown/&lt;sheet&gt;.md"</code> and copy the plain Markdown between <code>&lt;![CDATA[</code> and <code>]]&gt;</code>.</li>
       </ol>
-      <p style="margin:6px 0 0;color:var(--muted);">You can also drop any <code>.md.xlsx</code> file into <strong>Microsoft Copilot, Claude, or ChatGPT</strong> and ask: <em>"Extract the embedded SheetMD Markdown and change history from this workbook."</em></p>
+      <p style="margin:6px 0 0;color:var(--muted);">You can also give the file to <strong>Microsoft Copilot, Claude, or ChatGPT</strong> and ask: <em>"Extract the embedded SheetMD Markdown and change history from this workbook."</em></p>
+      <p style="margin:6px 0 0;"><strong>That sends your file to their service.</strong> Don't do it with a confidential workbook. This viewer and the unzip steps above keep the file on your computer.</p>
     </details>
 
     <footer>
       <div><strong>SheetMD</strong> (Apache-2.0) · An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></div>
-      <div><a href="https://sheetmd.org" rel="noopener">sheetmd.org</a> · <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a> · Live Excel studio: <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></div>
+      <div><a href="https://sheetmd.org" rel="noopener">sheetmd.org</a> · <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a> · Excel add-in in development: <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></div>
     </footer>
   </main>
 
   <!--CORE_BUNDLE-->
   <script>
     (function() {
+      /* Taken before any file is opened or theme applied, so a saved copy can never contain someone's document. */
+      const CLEAN_PAGE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const saved = (() => { try { return localStorage.getItem('sheetmd.theme'); } catch { return null; } })();
       if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
       document.getElementById('btn-theme').addEventListener('click', () => {
@@ -309,8 +312,7 @@
         downloadBlob(new Blob([await z.write()], { type: 'application/zip' }), state.filename.replace(/(\.md)?\.xls[xm]$/i, '') + '-markdown.zip');
       });
       $('btn-save-offline').addEventListener('click', () => {
-        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'SheetMD-Viewer.html');
+        downloadBlob(new Blob([CLEAN_PAGE], { type: 'text/html;charset=utf-8' }), 'SheetMD-Viewer.html');
       });
       $('btn-sample').addEventListener('click', () => {
         if (!globalThis.SHEETMD_SAMPLE) return;

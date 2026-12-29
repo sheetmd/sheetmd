@@ -30,6 +30,7 @@
       --red: #b91c1c;
       --red-tint: rgba(185, 28, 28, 0.09);
       --code: #1e293b;
+      --xl: #107c41; /* Excel title bar and header row: same in both themes so white text stays readable */
       --shadow: 0 1px 2px rgba(16, 24, 32, 0.05), 0 8px 24px rgba(16, 24, 32, 0.04);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -76,7 +77,7 @@
       background: var(--bg); border: 1px solid var(--border);
       overflow-x: auto; font-size: 12.8px; line-height: 1.58; color: var(--code);
     }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding-inline: 22px; }
     .hidden { display: none !important; }
 
     /* HEADER */
@@ -86,7 +87,7 @@
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-s);
     }
-    .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+    .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
     .brand { display: flex; align-items: center; gap: 12px; color: var(--fg); font-weight: 800; font-size: 19px; letter-spacing: -0.025em; }
     .brand:hover { text-decoration: none; }
     .brand img { width: 42px; height: 42px; display: block; border-radius: 9px; }
@@ -104,7 +105,7 @@
     .nav-icon-btn.sq { width: 36px; padding: 0; }
 
     /* LAYOUT & TYPE */
-    main { padding: 48px 0 84px; display: flex; flex-direction: column; gap: 84px; }
+    main { padding-block: 48px 84px; display: flex; flex-direction: column; gap: 84px; }
     section { scroll-margin-top: 80px; }
     .sec-head { max-width: 720px; margin-bottom: 24px; }
     .sec-num {
@@ -126,7 +127,7 @@
     }
     .pill-p { background: var(--primary-tint); border-color: var(--primary-ring); color: var(--primary); }
     .pill-g { background: var(--green-tint); border-color: var(--green-ring); color: var(--green); }
-    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 36%, transparent); color: var(--amber); }
+    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 36%, transparent); color: color-mix(in srgb, var(--amber) 80%, var(--fg)); }
     .pill-r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 36%, transparent); color: var(--red); }
 
     .btn {
@@ -257,14 +258,14 @@
 
     /* Realistic Excel Window */
     .xl-bar {
-      padding: 9px 14px; background: var(--green); color: #ffffff;
+      padding: 9px 14px; background: var(--xl); color: #ffffff;
       display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700;
     }
     table.xl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--bg); }
     table.xl th, table.xl td { border: 1px solid var(--border-s); padding: 7px 10px; text-align: left; }
     table.xl thead th { background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; text-align: center; font-weight: 600; }
     table.xl .rn { width: 28px; text-align: center; background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
-    .xl-head-row td:not(.rn) { background: var(--green); color: #ffffff; font-weight: 700; }
+    .xl-head-row td:not(.rn) { background: var(--xl); color: #ffffff; font-weight: 700; }
     .xl-tabs { padding: 7px 12px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
     .xl-tab-active { color: var(--green); font-weight: 700; border-bottom: 2px solid var(--green); padding-bottom: 2px; }
 
@@ -282,6 +283,9 @@
     .zone.lit { background: var(--primary-tint); border-color: var(--primary); }
     .cell-lit { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-tint) !important; }
     .dimmed { opacity: 0.45; }
+    html.dark .dimmed { opacity: 0.8; }
+    .status-note { margin: 14px 0 0; padding: 11px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); background: var(--amber-tint); font-size: 14px; }
+    .status-note a { color: inherit; text-decoration: underline; }
     .xml-drawer {
       margin: 12px; padding: 11px 13px; border-radius: 9px;
       border: 1.5px dashed var(--border); background: var(--surface); font-size: 12px; transition: 150ms ease; cursor: pointer;
@@ -332,7 +336,7 @@
     .eco-foot strong { color: var(--fg); }
 
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0 48px;
+      border-top: 1px solid var(--border); padding-block: 28px 48px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
       font-size: 13px; color: var(--muted);
     }
@@ -346,10 +350,19 @@
       .story-grid { grid-template-columns: 1fr; }
       .story-arrow { transform: rotate(90deg); height: 22px; }
       .nav-links { display: none; }
+      main { padding-block: 28px 64px; }
       table.compare thead { display: none; }
       table.compare tr, table.compare td { display: block; width: 100% !important; }
       table.compare td { padding: 8px 14px; border-bottom: 0; }
       table.compare tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+    }
+    @media (max-width: 480px) {
+      .nav-bar .gh-label { display: none; }
+    }
+    @media (max-width: 340px) {
+      .nav-bar, .nav-bar .brand { gap: 8px; }
+      .nav-actions { gap: 4px; }
+      .nav-icon-btn:not(.sq) { padding: 0 8px; }
     }
   </style>
   <script>
@@ -386,7 +399,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/>
           </svg>
-          <span>GitHub</span>
+          <span class="gh-label">GitHub</span>
         </a>
         <button id="theme-btn" class="nav-icon-btn sq" type="button" aria-label="Switch light or dark theme" title="Switch theme">
           <svg id="ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
@@ -489,15 +502,15 @@
         <div class="manifest-steps">
           <div class="m-card">
             <h3><span class="pill pill-p">Step 1 · Create</span> Link any sheet in 1 command</h3>
-            <p>Run <code>npx sheetmd link Budget.xlsx Risks</code> (or try our <a href="demo/">live browser demo</a> to generate and download a real <code>.md.xlsx</code> + <code>.md</code> pair right now).</p>
+            <p>Make and download a real <code>.md.xlsx</code> + <code>.md</code> pair now in the <a href="demo/">live browser demo</a>. For your own workbook, the command is <code>npx sheetmd link Budget.xlsx Risks</code>. The npm package <a href="#tools">isn't published yet</a>.</p>
           </div>
           <div class="m-card">
             <h3><span class="pill pill-g">Step 2 · Collaborate</span> Excel, Git &amp; AI stay matched</h3>
             <p>Anyone opens <code>Budget.md.xlsx</code> in normal Excel. AI agents (Claude, Cursor, Codex, Copilot Studio) propose validated edits through the open CLI, Skill, or MCP server — always waiting for human approval.</p>
           </div>
           <div class="m-card">
-            <h3><span class="pill">Optional · Inside Excel</span> Live split-screen add-in</h3>
-            <p>Excel doesn't render Markdown natively. To edit Markdown live beside your cells, design visual templates, and click Accept/Reject inside Excel, use a SheetMD-compatible Excel add-in such as <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
+            <h3><span class="pill pill-w">In development</span> Optional Excel add-in</h3>
+            <p>Excel doesn't render Markdown natively. Editing Markdown beside your cells, and accepting or rejecting changes inside Excel, will need an optional add-in. The first one, from <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>, is still being built.</p>
           </div>
         </div>
       </div>
@@ -780,6 +793,8 @@
           </div>
         </div>
 
+        <p class="status-note"><strong>What works today:</strong> the open tools check, block and queue changes. You can accept and reject them in the <a href="demo/">live demo</a>. Doing that inside Excel needs an add-in that is still in development.</p>
+
         <details class="dev-log">
           <summary>Show technical protocol log</summary>
           <pre id="st-log"></pre>
@@ -793,6 +808,8 @@
         <span class="sec-num">05 · Tools, AI Agents &amp; Zero-Tool Access</span>
         <h2>Plug in any AI assistant — or extract with zero tools at all</h2>
         <p class="sub">SheetMD ships with an open CLI, Agent Skill, MCP server, and Git CI check — plus plain-text fallbacks for anyone who just wants to read the file.</p>
+        <!-- Remove this note, and the "Not on npm yet" labels below, once the npm package is published -->
+        <p class="status-note"><strong>Not on npm yet:</strong> the <code>npx sheetmd</code> commands below won't run until the package is published. Until then, download the code from <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a> and use <code>node cli/sheetmd.mjs</code> in place of <code>npx sheetmd</code>.</p>
       </div>
 
       <div class="card" style="padding:0;overflow:hidden;">
@@ -834,7 +851,7 @@
           <div>
             <span class="pill pill-g">Everyday Recipients</span>
             <h3 style="margin-top:10px;">Just open the file</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Received a <code>.md.xlsx</code>? Open it in plain Excel, read it in the <a href="view/">zero-upload browser viewer</a>, unzip it, or ask Copilot to extract the Markdown.</p>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Received a <code>.md.xlsx</code>? Open it in plain Excel, read it in the <a href="view/">zero-upload browser viewer</a>, or unzip a copy. All three keep the file on your computer.</p>
           </div>
           <div class="eco-foot"><strong>Needs:</strong> Nothing installed · <strong>Free</strong></div>
         </div>
@@ -845,7 +862,7 @@
             <h3 style="margin-top:10px;">Safe AI automation</h3>
             <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Connect Claude, Cursor, Codex, Copilot Studio, or GitHub Actions via the open CLI, Agent Skill, and MCP server so AI edits stay validated and auditable.</p>
           </div>
-          <div class="eco-foot"><strong>Needs:</strong> <code>npx sheetmd</code> · <strong>Apache-2.0</strong></div>
+          <div class="eco-foot"><strong>Needs:</strong> <code>npx sheetmd</code> · <strong>Not on npm yet</strong></div>
         </div>
 
         <div class="card eco-card">
@@ -854,16 +871,16 @@
             <h3 style="margin-top:10px;">Build your own host</h3>
             <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Import the zero-dependency engine into Obsidian plugins, VS Code extensions, Python tools, Google Sheets, or LibreOffice connectors.</p>
           </div>
-          <div class="eco-foot"><strong>Needs:</strong> <code>npm i sheetmd</code> · <strong>Apache-2.0</strong></div>
+          <div class="eco-foot"><strong>Needs:</strong> <code>npm i sheetmd</code> · <strong>Not on npm yet</strong></div>
         </div>
 
         <div class="card eco-card">
           <div>
             <span class="pill">Excel Power Users &amp; Teams</span>
             <h3 style="margin-top:10px;">Live Excel Studios</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Commercial add-ins like <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a> add live split-screen writing, visual templates, in-sheet diff radar, Word/PDF publishing, and team backups inside Excel.</p>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">A commercial add-in from <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a> is being built to add approvals, live split-screen writing, visual templates, in-sheet diff radar, Word/PDF publishing, and team backups inside Excel.</p>
           </div>
-          <div class="eco-foot"><strong>Optional add-in</strong> · Funds ongoing spec work</div>
+          <div class="eco-foot"><strong>Optional add-in</strong> · <strong>In development</strong></div>
         </div>
       </div>
     </section>
@@ -988,9 +1005,9 @@
         title: 'Valid AI proposal waits for a human',
         why: 'The Atomic Gate verified "Done" is in the allowed dropdown list and no formulas were touched. The edit is stamped with the agent\'s name and held for approval.',
         stamp: 'Stamp: valid (by claude)',
-        outXl: '<strong>Untouched</strong> until you click Accept.',
+        outXl: '<strong>Untouched</strong> until a person accepts.',
         outMd: 'Holds the staged proposal marked <code>by claude</code>.',
-        next: 'Review in Excel and click <strong>Accept</strong> or <strong>Reject</strong>.',
+        next: '<strong>Accept</strong> or <strong>reject</strong> the change.',
         log: '→ Proposal staged in Risks.md by claude (passed Atomic Gate)\n→ Plan.md.xlsx unchanged until human approval\n→ Diff ready: R-02.Status "On track" → "Done"'
       },
       conflict: {
@@ -1003,7 +1020,7 @@
         stamp: 'Stamp: valid (awaiting choice)',
         outXl: 'Keeps <strong>Priya</strong> for now; other rows still sync.',
         outMd: 'Keeps <strong>Marcus</strong> flagged for decision.',
-        next: 'Pick <strong>Priya</strong> or <strong>Marcus</strong> in Review.',
+        next: 'Pick <strong>Priya</strong> or <strong>Marcus</strong> as the agreed value.',
         log: '! Conflict on R-01 → Owner\n    Base:     "Daniel"\n    Excel:    "Priya"\n    Markdown: "Marcus"\n  Action: Neither applied automatically.'
       },
       rogue: {
@@ -1016,7 +1033,7 @@
         stamp: 'Stamp: BROKEN (edited)',
         outXl: '<strong>100% untouched</strong> on Last Agreed Copy.',
         outMd: 'Flagged as held with exact line numbers to fix.',
-        next: 'Fix the listed lines, or click <strong>Restore agreed text</strong>.',
+        next: 'Fix the listed lines, or run <code>sheetmd restore</code> to bring back the agreed text.',
         log: '✋ Risks.md: held back. 3 problems. Sheet stays on last accepted version.\n  line 4: Stamp broken — file edited directly without SheetMD.\n  line 9: "PANIC" isn\'t allowed in "Status". Use: On track, Late, Done. [not-in-list]\n  line 9: "Score" is worked out by a formula. [formula-cell]\n  line 7: R-02 was removed. Delete rows in Excel. [row-missing]'
       },
       formula: {
@@ -1027,10 +1044,10 @@
         title: 'Markdown text can never run as a formula',
         why: 'Even if an untrusted edit starts with =, +, -, or @, SheetMD forces connectors to write it strictly as literal text. Formulas can only be authored inside Excel.',
         stamp: 'Stamp: valid',
-        outXl: 'Stored as harmless plain text <code>\'=WEBSERVICE(...)</code>.',
+        outXl: '<strong>Untouched</strong> until a person accepts. Then stored as plain text, never as a formula.',
         outMd: 'Preserves the literal characters safely.',
-        next: 'No risk of formula execution.',
-        log: '✓ Neutralised leading "=" on R-03.Notes\n✓ Written strictly as non-executable string literal'
+        next: '<strong>Accept</strong> or <strong>reject</strong> it, like any other change.',
+        log: '✓ Neutralised leading "=" on R-03.Notes\n→ Waiting for a person to accept'
       }
     };
 
@@ -1116,7 +1133,7 @@ jobs:
         desc: 'Every .md.xlsx workbook is a standard ZIP archive containing plain, unescaped Markdown and a self-describing README inside Excel Custom XML Parts — so your text is never trapped.',
         list: [
           'Manual unzip: rename a copy to .zip, open customXml/, and copy the plain Markdown block in Notepad',
-          'Desktop AI assistants: drop Plan.md.xlsx into Microsoft Copilot, Claude, or ChatGPT and ask it to extract the embedded SheetMD Markdown',
+          'AI assistants: Microsoft Copilot, Claude, or ChatGPT can extract the embedded Markdown. <strong>This sends your file to their service, so don\'t use it for confidential workbooks.</strong>',
           'Browser offline: drop the file into sheetmd.org/view or your saved SheetMD-Viewer.html with Wi-Fi turned off'
         ],
         code: `Manual extraction (Windows / macOS / Linux — zero software):
@@ -1127,7 +1144,8 @@ jobs:
        path="sheetmd-readme.txt"  → plain-English guide
        path="markdown/risks.md"   → exact readable Markdown
 
-Or drop Plan.md.xlsx into Microsoft Copilot, Claude, or ChatGPT:
+Or ask Microsoft Copilot, Claude, or ChatGPT
+(this sends the file to their service):
   "Extract the embedded SheetMD Markdown and history from this file."`
       }
     };
