@@ -162,3 +162,7 @@ npm run preview  # Preview site locally at http://localhost:4322/ (or double-cli
 
 Contributions, spec feedback, and third-party connectors are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Ergoswift.
+
+## Support Daniel’s work
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmoriarty)
