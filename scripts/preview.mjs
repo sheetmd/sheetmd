@@ -22,10 +22,19 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
 
-const VIEW_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+/* The same headers as the live site, read from site/_headers. */
+function headersFor(urlPath) {
+  const out = {}; let on = false;
+  for (const line of readFileSync(join(SITE, '_headers'), 'utf8').split(/\r?\n/)) {
+    if (/^\//.test(line)) { const p = line.trim(); on = p.endsWith('*') ? urlPath.startsWith(p.slice(0, -1)) : urlPath === p; continue; }
+    const m = on && /^\s+([\w-]+):\s*(.*)$/.exec(line); if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
 
 function rebuild() {
   try {
@@ -51,8 +60,7 @@ const server = createServer((req, res) => {
   if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
   if (!existsSync(target) || statSync(target).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
 
-  const headers = { 'Content-Type': MIME[extname(target).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' };
-  if (urlPath === '/view' || urlPath.startsWith('/view/')) headers['Content-Security-Policy'] = VIEW_CSP;
+  const headers = { 'Content-Type': MIME[extname(target).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store', ...headersFor(urlPath) };
   res.writeHead(200, headers);
   res.end(readFileSync(target));
 });
@@ -71,6 +79,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\nSheetMD site running at:`);
   console.log(`  Homepage: ${url}`);
   console.log(`  Viewer:   ${url}view/`);
+  console.log(`  Editor:   ${url}editor/`);
   console.log(`  Press Ctrl+C to stop.\n`);
   if (OPEN) {
     if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();

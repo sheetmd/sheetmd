@@ -1,1165 +1,547 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SheetMD — The Open Protocol Between Markdown &amp; Spreadsheets</title>
-  <meta name="description" content="SheetMD is an open, lossless, local-first protocol bridging Markdown, Git, AI agents, and Excel workbooks (.md.xlsx). An initiative of Ergoswift." />
+  <title>SheetMD: the open protocol between Markdown and Excel</title>
+  <meta name="description" content="SheetMD is a free, open protocol for keeping an Excel sheet and a Markdown file matched, so people, Git and AI tools can work on the same information. An initiative of Ergoswift." />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <meta property="og:title" content="SheetMD — The Open Protocol Between Markdown &amp; Spreadsheets" />
-  <meta property="og:description" content="Open, lossless, human-governed sync between .md.xlsx workbooks, Markdown, Git, and AI agents. An initiative of Ergoswift." />
+  <meta property="og:title" content="SheetMD: the open protocol between Markdown and Excel" />
+  <meta property="og:description" content="Agreed rules for keeping an Excel sheet and a Markdown file matched. Free and open source. An initiative of Ergoswift." />
   <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f5f8f9;
-      --surface-2: #eaf0f2;
-      --border: #d5dfe3;
-      --border-s: #e5ecef;
-      --fg: #101820;
-      --muted: #52616b;
-      --primary: #0f766e;
-      --primary-fg: #ffffff;
-      --primary-tint: rgba(15, 118, 110, 0.09);
-      --primary-ring: rgba(15, 118, 110, 0.34);
-      --green: #107c41;
-      --green-tint: rgba(16, 124, 65, 0.10);
-      --green-ring: rgba(16, 124, 65, 0.34);
-      --amber: #b45309;
-      --amber-tint: rgba(180, 83, 9, 0.11);
-      --red: #b91c1c;
-      --red-tint: rgba(185, 28, 28, 0.09);
-      --code: #1e293b;
-      --xl: #107c41; /* Excel title bar and header row: same in both themes so white text stays readable */
-      --shadow: 0 1px 2px rgba(16, 24, 32, 0.05), 0 8px 24px rgba(16, 24, 32, 0.04);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius: 14px;
+      --bg: #ffffff; --surface: #f4f8f7; --line: #d9e3e1; --fg: #0f1b1a; --muted: #4b5f5c;
+      --teal: #0f766e; --green: #107c41; --lit: #e0f3ef; --lit-line: #0f766e; --grid: rgba(15, 118, 110, .07);
+      --btn: #0f766e; --btn-fg: #ffffff; --red: #b42318; --bad: #fdecea; --good: #e6f4ec; --wait: #e0f3ef; --warn: #fdf3dc; --warn-fg: #7a4b00;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     html.dark {
-      --bg: #0b1015;
-      --surface: #121922;
-      --surface-2: #192330;
-      --border: #263342;
-      --border-s: #1d2834;
-      --fg: #eaf0f6;
-      --muted: #93a4b5;
-      --primary: #2dd4bf;
-      --primary-fg: #07211e;
-      --primary-tint: rgba(45, 212, 191, 0.12);
-      --primary-ring: rgba(45, 212, 191, 0.36);
-      --green: #34d399;
-      --green-tint: rgba(52, 211, 153, 0.12);
-      --green-ring: rgba(52, 211, 153, 0.36);
-      --amber: #fbbf24;
-      --amber-tint: rgba(251, 191, 36, 0.14);
-      --red: #f87171;
-      --red-tint: rgba(248, 113, 113, 0.14);
-      --code: #d7e3ef;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+      --bg: #08090b; --surface: #101416; --line: #243032; --fg: #edf4f2; --muted: #9db0ac;
+      --teal: #2dd4bf; --green: #34d399; --lit: #0d322e; --lit-line: #2dd4bf; --grid: rgba(255, 255, 255, .04);
+      --btn: #2dd4bf; --btn-fg: #06201c; --red: #ff8a80; --bad: #35171a; --good: #0f2c1f; --wait: #0d322e; --warn: #33270d; --warn-fg: #f6d58a;
     }
-
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--fg);
-      font: 15px/1.62 var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, pre { font-family: var(--font-mono); }
-    code { font-size: 0.88em; color: var(--code); background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
-    pre code { background: transparent; padding: 0; }
-    pre {
-      margin: 0; padding: 16px 18px; border-radius: 10px;
-      background: var(--bg); border: 1px solid var(--border);
-      overflow-x: auto; font-size: 12.8px; line-height: 1.58; color: var(--code);
-    }
-    .wrap { max-width: 1100px; margin: 0 auto; padding-inline: 22px; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--sans); }
+    a { color: var(--teal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
+    code, pre { font-family: var(--mono); font-size: .88em; }
+    code { overflow-wrap: anywhere; }
+    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1128px; margin: 0 auto; padding-inline: 24px; }
     .hidden { display: none !important; }
 
-    /* HEADER */
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-s);
-    }
-    .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
-    .brand { display: flex; align-items: center; gap: 12px; color: var(--fg); font-weight: 800; font-size: 19px; letter-spacing: -0.025em; }
-    .brand:hover { text-decoration: none; }
-    .brand img { width: 42px; height: 42px; display: block; border-radius: 9px; }
-    .nav-links { display: flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 500; }
-    .nav-links a { padding: 6px 11px; border-radius: 8px; color: var(--muted); transition: 120ms ease; }
-    .nav-links a:hover { color: var(--fg); background: var(--surface); text-decoration: none; }
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
-    .nav-icon-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      height: 36px; padding: 0 12px; border-radius: 9px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--fg);
-      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: 120ms ease;
-    }
-    .nav-icon-btn:hover { border-color: var(--primary); text-decoration: none; }
-    .nav-icon-btn.sq { width: 36px; padding: 0; }
+    header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 20px; letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
+    .brand img { width: 36px; height: 36px; }
+    nav { display: flex; gap: 22px; font-size: 15px; }
+    nav a { color: var(--muted); text-decoration: none; padding: 8px 0; white-space: nowrap; }
+    nav a:hover { color: var(--fg); text-decoration: underline; }
+    .ed { font-size: 15px; font-weight: 600; padding: 8px 0; }
+    .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
+    .icon:hover { background: var(--surface); }
+    .icons { display: flex; margin-right: -10px; }
 
-    /* LAYOUT & TYPE */
-    main { padding-block: 48px 84px; display: flex; flex-direction: column; gap: 84px; }
-    section { scroll-margin-top: 80px; }
-    .sec-head { max-width: 720px; margin-bottom: 24px; }
-    .sec-num {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--primary); margin-bottom: 8px;
+    .hero { position: relative; }
+    .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 96px 100%; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; padding-block: 60px 44px; }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
+    .t { color: var(--teal); } .g { color: var(--green); }
+    .lead { margin-top: 20px; font-size: 20px; line-height: 1.55; max-width: 36em; }
+    .facts { margin-top: 26px; font-size: 15px; color: var(--muted); }
+    .go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 28px; }
+    .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; }
+    .btn:hover { text-decoration: underline; }
+    .logo { width: 100%; height: auto; display: block; }
+    .run { stroke: #7ff0dc; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 9 80; stroke-dashoffset: 10; opacity: 0; }
+    .cell { fill: #a7f3c9; opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .run { animation: run 8s ease-in-out 1.5s infinite; } .cell { animation: cell 8s ease-out 1.5s infinite; }
+      @keyframes run { 0% { stroke-dashoffset: 10; opacity: 0; } 2% { opacity: 1; } 14% { stroke-dashoffset: -26; opacity: 1; } 17%, 100% { stroke-dashoffset: -30; opacity: 0; } }
+      @keyframes cell { 0%, 15% { opacity: 0; } 20% { opacity: 1; } 42%, 100% { opacity: 0; } }
     }
-    h1 { margin: 0; font-size: clamp(32px, 4.6vw, 48px); line-height: 1.1; letter-spacing: -0.03em; }
-    h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; letter-spacing: -0.025em; }
-    h3 { margin: 0; font-size: 16.5px; line-height: 1.35; letter-spacing: -0.01em; }
-    .sub { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
-    .accent { color: var(--primary); }
-    .accent-g { color: var(--green); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-    .pill {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
-      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--muted); white-space: nowrap;
-    }
-    .pill-p { background: var(--primary-tint); border-color: var(--primary-ring); color: var(--primary); }
-    .pill-g { background: var(--green-tint); border-color: var(--green-ring); color: var(--green); }
-    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 36%, transparent); color: color-mix(in srgb, var(--amber) 80%, var(--fg)); }
-    .pill-r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 36%, transparent); color: var(--red); }
+    section { padding-block: 60px; scroll-margin-top: 64px; }
+    section + section > .wrap::before { content: ""; display: block; border-top: 1px solid var(--line); margin-bottom: 60px; }
+    section + section { padding-top: 0; }
+    .num { font-size: 15px; font-weight: 600; color: var(--teal); }
+    h2 { font-size: clamp(27px, 3.3vw, 38px); line-height: 1.16; letter-spacing: -.022em; margin-top: 6px; max-width: 22em; text-wrap: balance; }
+    h3 { text-wrap: balance; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; }
+    .intro { margin-top: 14px; max-width: 42em; color: var(--muted); font-size: 18px; }
+    .muted { color: var(--muted); } .small { font-size: 15px; }
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; margin-top: 36px; }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 36px; }
+    .stack > * + * { margin-top: 14px; }
+    .pts li + li { margin-top: 18px; }
+    .pts strong { display: block; }
 
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
-      border-radius: 10px; font-size: 14px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
-      cursor: pointer; text-decoration: none; transition: 130ms ease;
-    }
-    .btn:hover { border-color: var(--primary); text-decoration: none; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .btn-primary:hover { opacity: 0.92; }
+    table { border-collapse: collapse; width: 100%; }
+    .cmp { margin-top: 48px; font-size: 16px; }
+    .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); }
+    .cmp thead th { color: var(--muted); font-size: 15px; font-weight: 600; padding-block: 0 10px; }
+    .cmp th[scope=row] { width: 27%; font-weight: 600; }
+    .cmp td { width: 36.5%; }
+    .mk { display: grid; grid-template-columns: 24px 1fr; }
+    .mk b { font-weight: 700; } .no { color: var(--red); } .yes { color: var(--green); }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .files { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 34px; }
+    .file { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 17px; font-weight: 600; }
+    .file svg { width: 34px; height: 40px; flex: none; }
+    .arrow { color: var(--muted); font-size: 15px; }
+    .look { padding-bottom: 60px; }
+    .look a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 40px -18px rgba(15, 27, 26, .35); }
+    .look img { width: 100%; } .look .dark, html.dark .look .light { display: none; } html.dark .look .dark { display: block; }
+    .look figcaption { display: grid; grid-template-columns: 19.6% 44.4% 36%; margin-top: 18px; font-size: 15px; color: var(--muted); }
+    .look figcaption p { padding-right: 24px; }
+    .look strong { display: block; color: var(--fg); }
+    .facts4 { gap: 30px 56px; } .facts4 p { margin-top: 6px; color: var(--muted); max-width: 34em; }
 
-    /* HERO */
-    .hero {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 36px; align-items: center;
-      padding: 12px 0 8px;
-    }
-    .hero-emblem {
-      width: 176px; height: 176px; border-radius: 26px; padding: 14px;
-      background: #ffffff; border: 1px solid var(--border); box-shadow: var(--shadow);
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .hero-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 14px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .proof-bar {
-      display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 24px;
-      padding-top: 18px; border-top: 1px solid var(--border-s);
-      font-size: 13px; color: var(--muted);
-    }
-    .proof-bar strong { color: var(--fg); }
+    .rules { counter-reset: r; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 40px; }
+    .rules li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; }
+    .rules li::before { content: counter(r); font-size: 26px; line-height: 1; font-weight: 700; color: var(--teal); }
+    .rules li:last-child { grid-column: 1 / -1; }
+    .rules p { max-width: 46em; margin-top: 4px; color: var(--muted); font-size: 16px; }
 
-    /* SECTION 01: FILE EXPLORER VISUAL + PLAIN-ENGLISH PROBLEM/SOLUTION */
-    .explorer-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: stretch; }
-    .win {
-      border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--bg); overflow: hidden; box-shadow: var(--shadow);
-      display: flex; flex-direction: column;
-    }
-    .win-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-      font-size: 12.5px; color: var(--muted);
-    }
-    .win-dots { display: flex; gap: 6px; }
-    .win-dots span { width: 10px; height: 10px; border-radius: 999px; background: var(--border); }
-    .win-path {
-      flex: 1; background: var(--bg); border: 1px solid var(--border-s);
-      border-radius: 6px; padding: 3px 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg);
-    }
-    .fe-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
-    .fe-row {
-      display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 9px; border: 1px solid transparent; transition: 130ms ease;
-    }
-    .fe-row.highlight { background: var(--surface); border-color: var(--border-s); }
-    .fe-name { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--fg); }
-    .fe-desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-    .fe-ico {
-      width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 800;
-    }
-    .fe-ico.xl { background: var(--green-tint); color: var(--green); border: 1px solid var(--green-ring); }
-    .fe-ico.md { background: var(--primary-tint); color: var(--primary); border: 1px solid var(--primary-ring); }
-    .fe-ico.ag { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opts button { min-height: 44px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--fg); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+    .opts button:hover { border-color: var(--teal); }
+    .opts button[aria-pressed=true] { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); font-weight: 600; }
+    .say { margin: 18px 0 20px; min-height: 4.8em; max-width: 46em; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .pane { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+    .pane-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; min-height: 48px; padding: 4px 14px; font-weight: 600; font-size: 15px; border-bottom: 1px solid var(--line); }
+    .pane-h.x { background: #107c41; color: #fff; border: 0; }
+    .sw { display: flex; gap: 14px; }
+    .sw button { min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+    .sw button[aria-pressed=true] { color: var(--fg); border-color: var(--teal); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .xl { font-size: 14px; background: #fff; color: #111; }
+    .xl th, .xl td { border: 1px solid #d6d9dd; padding: 7px 8px; text-align: left; white-space: nowrap; }
+    .xl thead th { background: #107c41; color: #fff; }
+    .xl .n { text-align: right; }
+    .xl .area { background: #e6f3ea; font-weight: 700; text-align: center; }
+    .xl .late { background: #ffc7ce; color: #9c0006; } .xl .done { background: #c6efce; color: #006100; }
+    .xl td.lit:not(.late, .done, .area) { background: #d3f1ea; }
+    .xl td.lit:is(.late, .done, .area) { box-shadow: inset 0 0 0 2px #0f766e; }
+    .chart { background: #fff; color: #111; padding: 14px 16px 16px; font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+    .chart b { grid-column: 1 / -1; }
+    .chart i { display: flex; align-items: center; gap: 6px; font-style: normal; }
+    .chart i::before { content: ""; height: 15px; width: var(--w); background: #0f766e; }
+    .chart.lit { background: #d3f1ea; }
+    .inside { padding: 14px 16px; font-size: 15px; border-top: 1px solid var(--line); }
+    .inside.lit, .pane-h.lit { box-shadow: inset 0 0 0 2px var(--lit-line); } .inside.lit { background: var(--lit); }
+    .pane-h.x.lit { box-shadow: inset 0 0 0 3px #a7f3c9; }
+    .md { margin: 0; padding: 12px 0; font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
+    .md > div { min-width: max-content; }
+    .md span { display: block; padding: 0 16px; border-left: 3px solid transparent; white-space: pre; min-height: 1.6em; }
+    .md span.lit { background: var(--lit); border-color: var(--lit-line); }
 
-    .manifest-steps { display: flex; flex-direction: column; gap: 12px; }
-    .m-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
-    }
-    .m-card h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .m-card p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+    pre.out { margin: 0; padding: 16px 18px; background: var(--surface); border-radius: 8px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { margin-top: 28px; max-width: 46em; }
 
-    /* Before/After Table (Clean, Scannable) */
-    .compare-wrap {
-      margin-top: 22px; border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; background: var(--bg);
-    }
-    table.compare { width: 100%; border-collapse: collapse; font-size: 13.8px; }
-    table.compare th, table.compare td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-s); }
-    table.compare tr:last-child td { border-bottom: 0; }
-    table.compare thead th { background: var(--surface); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .c-sit { font-weight: 700; color: var(--fg); width: 22%; }
-    .c-bad { color: var(--muted); width: 38%; }
-    .c-good { color: var(--fg); width: 40%; background: color-mix(in srgb, var(--green) 4%, transparent); }
-    .mark-x { color: var(--red); font-weight: 800; margin-right: 6px; }
-    .mark-ok { color: var(--green); font-weight: 800; margin-right: 6px; }
+    .st li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .st h3 { padding-bottom: 8px; border-bottom: 2px solid var(--green); } .st.not h3 { border-color: var(--muted); }
+    .links li { margin-top: 10px; }
+    .run-in th[scope=row] { width: 25%; } .run-in td { width: auto; } .run-in td:last-child { width: 19%; padding-right: 0; }
+    .run-in .grp th { padding: 34px 0 8px; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; border-bottom: 2px solid var(--muted); }
+    .run-in .grp.now th { border-color: var(--green); } .run-in tbody:first-of-type .grp th { padding-top: 0; }
+    .run-in thead th { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+    #setup .body { display: grid; min-height: 236px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 48px; margin-top: 24px; align-items: start; }
+    #setup .body p + p { margin-top: 14px; }
+    .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 14px; }
 
-    /* SECTION 02: 7 RULES */
-    .rule-card { display: flex; flex-direction: column; gap: 8px; }
-    .rule-top { display: flex; align-items: center; justify-content: space-between; }
-    .rule-num { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--primary); }
-    .rule-wide {
-      margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      background: var(--primary-tint); border: 1px solid var(--primary-ring);
-    }
+    footer { border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 15px; color: var(--muted); }
+    footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; justify-content: space-between; }
+    footer ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    footer .coffee { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #151515; border-radius: 9px; background: #ffdd00; color: #000; font-weight: 700; line-height: 1.35; text-decoration: none; white-space: nowrap; }
 
-    /* SECTION 03: CLEAN SPOTLIGHT ANATOMY */
-    .spot-controls {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      margin-bottom: 14px;
+    @media (max-width: 1060px) { nav { gap: 14px; } }
+    @media (max-width: 1000px) { nav { display: none; } }
+    @media (max-width: 860px) {
+      .two, .three, .rules, .pair, .spec, #setup .body { grid-template-columns: minmax(0, 1fr); }
+      .rules { gap: 26px; }
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 36px 44px; }
+      .hero .logo { width: 150px; order: -1; margin-left: -12px; }
+      section { padding-block: 52px; } section + section > .wrap::before { margin-bottom: 52px; }
+      #setup .body { min-height: 0; gap: 20px; }
     }
-    .spot-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .spot-btn {
-      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 120ms ease;
-    }
-    .spot-btn:hover { color: var(--fg); border-color: var(--primary); }
-    .spot-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-
-    .seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); gap: 3px; }
-    .seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .seg button.active { background: var(--fg); color: var(--bg); }
-
-    .spot-banner {
-      padding: 14px 18px; border-radius: 12px; margin-bottom: 16px;
-      background: var(--primary-tint); border: 1px solid var(--primary-ring);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .spot-banner p { margin: 4px 0 0; font-size: 13.5px; color: var(--fg); }
-
-    /* Realistic Excel Window */
-    .xl-bar {
-      padding: 9px 14px; background: var(--xl); color: #ffffff;
-      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700;
-    }
-    table.xl { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--bg); }
-    table.xl th, table.xl td { border: 1px solid var(--border-s); padding: 7px 10px; text-align: left; }
-    table.xl thead th { background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; text-align: center; font-weight: 600; }
-    table.xl .rn { width: 28px; text-align: center; background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
-    .xl-head-row td:not(.rn) { background: var(--xl); color: #ffffff; font-weight: 700; }
-    .xl-tabs { padding: 7px 12px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
-    .xl-tab-active { color: var(--green); font-weight: 700; border-bottom: 2px solid var(--green); padding-bottom: 2px; }
-
-    /* Realistic Markdown Editor Window */
-    .md-bar {
-      padding: 9px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-family: var(--font-mono); font-weight: 700;
-    }
-    .md-code { padding: 12px 14px; font-family: var(--font-mono); font-size: 12.2px; line-height: 1.65; overflow-x: auto; background: var(--bg); }
-    .zone {
-      padding: 8px 10px; border-radius: 8px; border: 1.5px solid transparent;
-      transition: 150ms ease; cursor: pointer; margin-bottom: 4px;
-    }
-    .zone:hover { background: var(--surface); }
-    .zone.lit { background: var(--primary-tint); border-color: var(--primary); }
-    .cell-lit { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-tint) !important; }
-    .dimmed { opacity: 0.45; }
-    html.dark .dimmed { opacity: 0.8; }
-    .status-note { margin: 14px 0 0; padding: 11px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); background: var(--amber-tint); font-size: 14px; }
-    .status-note a { color: inherit; text-decoration: underline; }
-    .xml-drawer {
-      margin: 12px; padding: 11px 13px; border-radius: 9px;
-      border: 1.5px dashed var(--border); background: var(--surface); font-size: 12px; transition: 150ms ease; cursor: pointer;
-    }
-    .xml-drawer.lit { border-style: solid; border-color: var(--primary); background: var(--primary-tint); }
-
-    /* SECTION 04: VISUAL 3-STAGE SYNC STORYBOARD */
-    .story-grid {
-      display: grid; grid-template-columns: 1fr 24px 0.95fr 24px 1fr; gap: 10px; align-items: stretch;
-      margin-top: 16px;
-    }
-    .story-arrow { display: grid; place-items: center; color: var(--muted); font-size: 18px; font-weight: 700; }
-    .stage {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .stage-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
-    .diff-chip {
-      padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-s);
-      background: var(--surface); font-size: 12.5px;
-    }
-    .diff-chip .k { font-size: 11.5px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 2px; }
-    .shield {
-      border-radius: 12px; padding: 18px 16px; border: 1.5px solid var(--border);
-      display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: left;
-    }
-    .shield.ok { background: var(--green-tint); border-color: var(--green-ring); }
-    .shield.p { background: var(--primary-tint); border-color: var(--primary-ring); }
-    .shield.w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
-    .shield.r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
-    details.dev-log { margin-top: 14px; font-size: 12.5px; }
-    details.dev-log summary { cursor: pointer; color: var(--muted); font-weight: 600; }
-    details.dev-log pre { margin-top: 8px; }
-
-    /* SECTION 05: AGENTS & ZERO-TOOL UNZIP */
-    .split-5 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
-
-    /* SECTION 06: ECOSYSTEM HUB & SPOKES */
-    .eco-hub {
-      text-align: center; padding: 24px 22px; border-radius: var(--radius);
-      background: linear-gradient(135deg, var(--primary-tint), var(--green-tint));
-      border: 2px solid var(--primary); margin-bottom: 18px;
-    }
-    .eco-hub h3 { font-size: 19px; margin-top: 8px; }
-    .eco-hub p { margin: 6px auto 0; max-width: 64ch; font-size: 14px; color: var(--muted); }
-    .eco-card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .eco-foot { padding-top: 12px; border-top: 1px solid var(--border-s); font-size: 12px; color: var(--muted); }
-    .eco-foot strong { color: var(--fg); }
-
-    footer {
-      border-top: 1px solid var(--border); padding-block: 28px 48px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-      font-size: 13px; color: var(--muted);
-    }
-    .foot-brand { display: flex; align-items: center; gap: 10px; }
-    .foot-brand img { width: 28px; height: 28px; border-radius: 6px; }
-
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; gap: 22px; }
-      .hero-emblem { width: 112px; height: 112px; order: -1; padding: 10px; }
-      .explorer-grid, .grid-2, .grid-3, .grid-4, .split-5 { grid-template-columns: 1fr; }
-      .story-grid { grid-template-columns: 1fr; }
-      .story-arrow { transform: rotate(90deg); height: 22px; }
-      .nav-links { display: none; }
-      main { padding-block: 28px 64px; }
-      table.compare thead { display: none; }
-      table.compare tr, table.compare td { display: block; width: 100% !important; }
-      table.compare td { padding: 8px 14px; border-bottom: 0; }
-      table.compare tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
-    }
-    @media (max-width: 480px) {
-      .nav-bar .gh-label { display: none; }
-    }
-    @media (max-width: 340px) {
-      .nav-bar, .nav-bar .brand { gap: 8px; }
-      .nav-actions { gap: 4px; }
-      .nav-icon-btn:not(.sq) { padding: 0 8px; }
+    @media (max-width: 640px) {
+      .wrap { padding-inline: 20px; }
+      .lead { font-size: 18px; }
+      .cmp thead { display: none; } .cmp tr { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
+      .cmp th[scope=row], .cmp td { display: block; width: auto; padding: 0 0 8px; border: 0; }
+      .cmp .grp { padding: 0; border: 0; } .run-in .grp th { display: block; } .run-in td:last-child { width: auto; }
+      .look { padding-bottom: 52px; } .look figcaption { grid-template-columns: 1fr; gap: 12px; }
+      .files { flex-direction: column; align-items: flex-start; }
+      .xl th, .xl td { padding: 6px; font-size: 13px; }
     }
   </style>
   <script>
-    (function() {
-      const saved = localStorage.getItem('sheetmd.theme');
-      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      if (dark) document.documentElement.classList.add('dark');
+    (function () {
+      let saved = null; try { saved = localStorage.getItem('sheetmd.theme'); } catch {}
+      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
     })();
   </script>
 </head>
 <body>
 
-  <!-- STICKY NAVBAR -->
   <header>
-    <div class="wrap nav-bar">
-      <a class="brand" href="#top">
-        <img src="icon.svg" alt="SheetMD logo" />
-        <span>SheetMD</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#how">How It Works</a>
-        <a href="#rules">7 Rules</a>
-        <a href="#anatomy">File Anatomy</a>
-        <a href="#sync">Sync Lab</a>
-        <a href="#tools">Agents &amp; Unzip</a>
-        <a href="#ecosystem">Ecosystem</a>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36" />SheetMD</a>
+      <nav aria-label="Main">
+        <a href="#why">Why</a>
+        <a href="#how">How it works</a>
+        <a href="#rules">Seven rules</a>
+        <a href="#start">Get started</a>
+        <a href="#tools">Where it runs</a>
+        <a href="#format">The format</a>
+        <a href="#status">Status</a>
+        <a href="#join">Contribute</a>
       </nav>
-
-      <div class="nav-actions">
-        <a class="nav-icon-btn" href="demo/">Live Demo</a>
-        <a class="nav-icon-btn" href="https://github.com/sheetmd/sheetmd" rel="noopener" aria-label="SheetMD on GitHub">
-          <!-- GitHub Octocat -->
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/>
-          </svg>
-          <span class="gh-label">GitHub</span>
-        </a>
-        <button id="theme-btn" class="nav-icon-btn sq" type="button" aria-label="Switch light or dark theme" title="Switch theme">
-          <svg id="ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg id="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
+      <a class="ed" href="editor/">Editor</a>
+      <div class="icons">
+        <a class="icon" href="https://github.com/sheetmd/sheetmd" rel="noopener" aria-label="SheetMD on GitHub"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a>
+        <button id="theme" class="icon" type="button" aria-label="Switch between light and dark">
+          <svg id="sun" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <main id="top" class="wrap">
+  <main id="top">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <span class="pill pill-p">Open Protocol · v0.2</span>
-          <span class="pill">Apache-2.0</span>
-          <span class="pill">An initiative of Ergoswift</span>
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <h1>The open bridge between <span class="t">Markdown</span> and <span class="g">Excel</span></h1>
+          <p class="lead">SheetMD is a free, open protocol for keeping an Excel sheet and a Markdown text file matched. People keep working in Excel, AI tools and developers keep working in text, and neither quietly overwrites the other.</p>
+          <div class="go">
+            <a class="btn" href="editor/#guide">Try it in your browser</a>
+            <a href="demo/">See how it works, step by step</a>
+            <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a>
+          </div>
+          <p class="facts">Free and open source, Apache-2.0 licence. Working draft, version 0.2. An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
+          <p class="facts" style="margin-top:8px"><strong>Contributors welcome.</strong> You don’t need to write code. <a href="#join">See how you can help</a>.</p>
         </div>
-        <h1>The open bridge between <span class="accent">Markdown</span> and <span class="accent-g">Excel</span>.</h1>
-        <p class="sub" style="font-size:17.5px;max-width:58ch;">
-          AI assistants and developers work best in plain-text Markdown. Almost every business runs on Excel. <strong>SheetMD</strong> is a free, open set of file rules and tools that keeps an Excel workbook and its Markdown files safely matched — without losing colours, formulas, charts, or human approval.
-        </p>
-
-        <div class="cta-row">
-          <a class="btn btn-primary" href="demo/">Try Live Sync Demo →</a>
-          <a class="btn" href="#how">How to Link Your File</a>
-          <a class="btn" href="https://github.com/sheetmd/sheetmd" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg>
-            Spec &amp; Code
-          </a>
-        </div>
-
-        <div class="proof-bar">
-          <span><strong>0 cloud servers</strong> — 100% local files</span>
-          <span><strong>100% normal .xlsx</strong> — opens in plain Excel</span>
-          <span><strong>Zero dependencies</strong> — open JS engine, CLI &amp; MCP</span>
-        </div>
+        <svg class="logo" viewBox="6 4 118 120" fill="none" role="img" aria-label="SheetMD logo: one page, half Markdown lines and half Excel cells">
+          <defs>
+            <clipPath id="doc">
+              <path d="M22 18a10 10 0 0 1 10-10h54l26 26v72a10 10 0 0 1-10 10H32a10 10 0 0 1-10-10V18Z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#doc)">
+            <polygon points="0,0 82,0 44,128 0,128" fill="#0F766E"/>
+            <polygon points="82,0 128,0 128,128 44,128" fill="#107C41"/>
+            <path d="M86 8v18a8 8 0 0 0 8 8h18Z" fill="#16A34A"/>
+            <line x1="82" y1="0" x2="44" y2="128" stroke="#FFFFFF" stroke-width="4"/>
+            <!-- Left Markdown lines -->
+            <g stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
+              <line x1="34" y1="48" x2="66" y2="48"/>
+              <line x1="34" y1="60" x2="62" y2="60"/>
+              <line x1="34" y1="72" x2="58" y2="72"/>
+              <line x1="34" y1="84" x2="54" y2="84"/>
+            </g>
+            <!-- Right Excel grid -->
+            <g stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
+              <path d="M67 48h31v36H56"/>
+              <line x1="63" y1="60" x2="98" y2="60"/>
+              <line x1="59" y1="72" x2="98" y2="72"/>
+              <line x1="74" y1="48" x2="74" y2="84"/>
+              <line x1="86" y1="48" x2="86" y2="84"/>
+            </g>
+            <!-- An edit crossing from the text to a cell -->
+            <rect class="cell" x="76" y="62" width="8" height="8"/>
+            <line class="run" x1="34" y1="66" x2="74" y2="66"/>
+          </g>
+          <!-- Bottom badges -->
+          <rect x="10" y="96" width="48" height="24" rx="12" fill="#0D9488" stroke="#FFFFFF" stroke-width="3"/>
+          <text x="34" y="112.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800">.MD</text>
+          <rect x="64" y="96" width="56" height="24" rx="12" fill="#107C41" stroke="#FFFFFF" stroke-width="3"/>
+          <text x="92" y="112.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="800">.XLSX</text>
+        </svg>
       </div>
+    </div>
 
-      <div class="hero-emblem" aria-hidden="true">
-        <img src="logo.jpg" alt="SheetMD Logo" />
-      </div>
-    </section>
+    <div class="wrap">
+      <figure class="look">
+        <a href="editor/#sample" aria-label="Open this sample in the browser editor"><picture class="light"><source media="(max-width: 640px)" srcset="img/editor-small-light.webp" width="780" height="1240"><img src="img/editor-light.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture><picture class="dark"><source media="(max-width: 640px)" srcset="img/editor-small-dark.webp" width="780" height="1240"><img src="img/editor-dark.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture></a>
+        <figcaption>
+          <p><strong>Who changed what</strong>Each suggestion has a name on it. It waits until a person accepts it.</p>
+          <p><strong>The workbook</strong>An ordinary Excel file. Formulas, colours and charts stay in it.</p>
+          <p><strong>The same sheet as text</strong>A Markdown file that Git, AI tools and text editors can read.</p>
+        </figcaption>
+      </figure>
+    </div>
 
-    <!-- SECTION 01: WHAT IS IT & HOW IT SHOWS UP ON YOUR COMPUTER -->
-    <section id="how">
-      <div class="sec-head">
-        <span class="sec-num">01 · What It Is &amp; How It Works</span>
-        <h2>Lightweight by design: from your existing file to SheetMD</h2>
-        <p class="sub">No databases, no mandatory folder templates, and no extra config files required. Start with any ordinary Excel workbook — choose one sheet to link — and you're done.</p>
-      </div>
-
-      <!-- Clean FROM THIS -> OPTION A or OPTION B Visual -->
-      <div class="explorer-grid">
-        <div class="win" role="img" aria-label="Lightweight transformation from Budget.xlsx to either a paired Budget.md.xlsx plus Risks.md or a single portable Budget.md.xlsx">
-          <div class="win-bar">
-            <div class="win-dots"><span></span><span></span><span></span></div>
-            <div class="win-path">From This → To This (Option A) or This (Option B)</div>
+    <section id="why">
+      <div class="wrap">
+        <p class="num">01</p>
+        <h2>Why this exists, and why it’s open</h2>
+        <div class="two">
+          <div class="stack">
+            <h3>Businesses work in Excel. AI tools and developers work in text.</h3>
+            <p>Often the same information is needed in both, and keeping the two matched by hand doesn’t last.</p>
+            <p>SheetMD is a set of agreed rules for doing it properly: how a sheet is written as text, how changes are compared, and when a person has to decide. The editor and tools here are a working example of those rules.</p>
           </div>
-          <div class="fe-list" style="padding:14px;gap:10px;">
-            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">From this (what you already have)</div>
-            <div class="fe-row highlight">
-              <div class="fe-ico xl">XLS</div>
-              <div>
-                <div class="fe-name">Budget.xlsx</div>
-                <div class="fe-desc">Any ordinary Excel workbook (say, with a sheet named <code>Risks</code>).</div>
-              </div>
-              <span class="pill">Before</span>
-            </div>
-
-            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--primary);margin-top:4px;">Option A — Paired in a folder (for Git, Obsidian &amp; AI agents)</div>
-            <div class="fe-row highlight" style="border-color:var(--primary-ring);">
-              <div class="fe-ico xl">XLS</div>
-              <div>
-                <div class="fe-name">Budget.md.xlsx  ⇄  Risks.md</div>
-                <div class="fe-desc">One workbook + one <code>.md</code> file for each sheet you choose to link. Nothing else mandatory.</div>
-              </div>
-              <span class="pill pill-p">Live 2-way pair</span>
-            </div>
-
-            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);margin-top:4px;">Option B — Single portable file (for email or sharing)</div>
-            <div class="fe-row highlight" style="border-color:var(--green-ring);">
-              <div class="fe-ico xl">XLS</div>
-              <div>
-                <div class="fe-name">Budget.md.xlsx</div>
-                <div class="fe-desc">Just 1 file. Opens in plain Excel anywhere, with its linked Markdown &amp; history safely inside.</div>
-              </div>
-              <span class="pill pill-g">1 file total</span>
-            </div>
-          </div>
+          <ul class="pts">
+            <li><strong>It’s a shared problem.</strong> One set of rules is better than everyone writing their own converter.</li>
+            <li><strong>Your files shouldn’t depend on one company.</strong> Both are ordinary files. If SheetMD disappeared tomorrow, you could still open them.</li>
+            <li><strong>Where Ergoswift fits.</strong> Ergoswift started SheetMD and is building a paid Excel add-in that uses it. You don’t need the add-in, and anyone can build their own.</li>
+          </ul>
         </div>
 
-        <!-- How to create & use it -->
-        <div class="manifest-steps">
-          <div class="m-card">
-            <h3><span class="pill pill-p">Step 1 · Create</span> Link any sheet in 1 command</h3>
-            <p>Make and download a real <code>.md.xlsx</code> + <code>.md</code> pair now in the <a href="demo/">live browser demo</a>. For your own workbook, the command is <code>npx sheetmd link Budget.xlsx Risks</code>. The npm package <a href="#tools">isn't published yet</a>.</p>
-          </div>
-          <div class="m-card">
-            <h3><span class="pill pill-g">Step 2 · Collaborate</span> Excel, Git &amp; AI stay matched</h3>
-            <p>Anyone opens <code>Budget.md.xlsx</code> in normal Excel. AI agents (Claude, Cursor, Codex, Copilot Studio) propose validated edits through the open CLI, Skill, or MCP server — always waiting for human approval.</p>
-          </div>
-          <div class="m-card">
-            <h3><span class="pill pill-w">In development</span> Optional Excel add-in</h3>
-            <p>Excel doesn't render Markdown natively. Editing Markdown beside your cells, and accepting or rejecting changes inside Excel, will need an optional add-in. The first one, from <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>, is still being built.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Purposeful Before vs After Problem Matrix -->
-      <div class="compare-wrap">
-        <table class="compare">
-          <thead>
-            <tr>
-              <th>Everyday Situation</th>
-              <th>Without SheetMD</th>
-              <th>With SheetMD</th>
-            </tr>
-          </thead>
+        <table class="cmp">
+          <thead><tr><th scope="col">When this happens</th><th scope="col">Without shared rules</th><th scope="col">With SheetMD</th></tr></thead>
           <tbody>
-            <tr>
-              <td class="c-sit">Pasting Markdown into Excel</td>
-              <td class="c-bad"><span class="mark-x">✕</span>Cells fill with raw <code>**bold**</code> symbols and broken paragraphs; edits drift apart immediately.</td>
-              <td class="c-good"><span class="mark-ok">✓</span>Formatting translates cleanly both ways while keeping one agreed record.</td>
-            </tr>
-            <tr>
-              <td class="c-sit">Letting an AI update a tracker</td>
-              <td class="c-bad"><span class="mark-x">✕</span>Python scripts rewrite the workbook, silently wiping out charts, colours, dropdowns, and formulas.</td>
-              <td class="c-good"><span class="mark-ok">✓</span>AI proposes edits through validated rules; broken changes are blocked whole and good edits wait for human approval.</td>
-            </tr>
-            <tr>
-              <td class="c-sit">Two people editing at once</td>
-              <td class="c-bad"><span class="mark-x">✕</span>"Last saved wins" quietly overwrites a teammate's work without warning.</td>
-              <td class="c-good"><span class="mark-ok">✓</span>Three-way field comparison catches clashes and shows both values side by side.</td>
-            </tr>
-            <tr>
-              <td class="c-sit">Sharing with non-technical teams</td>
-              <td class="c-bad"><span class="mark-x">✕</span>Moving into a proprietary web tool locks your data away behind logins and subscriptions.</td>
-              <td class="c-good"><span class="mark-ok">✓</span><code>Plan.md.xlsx</code> stays a standard Excel file forever — zero lock-in, zero cloud upload.</td>
-            </tr>
+            <tr><th scope="row">An AI tool updates your tracker</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script can rebuild the whole workbook and lose its charts, colours, dropdowns and formulas.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit waits for a person. When it’s accepted, only the changed cells are written.</span></div></td></tr>
+            <tr><th scope="row">Two people change the same cell</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>The last save wins, and the other change is gone.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>Both values are kept, and neither is used until a person picks one.</span></div></td></tr>
+            <tr><th scope="row">An edit uses a status that isn’t in the dropdown</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script or a paste gets past the dropdown, and nobody notices until a report misses the row.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit is held back, with the line to fix and the values that are allowed.</span></div></td></tr>
+            <tr><th scope="row">You copy a sheet into a text file</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>It’s out of date as soon as either one changes, and the formulas and colours are left behind.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The two can be compared and matched again at any time, and the formulas and colours are written down too.</span></div></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- SECTION 02: THE 7 RULES MANIFESTO -->
+    <section id="how">
+      <div class="wrap">
+        <p class="num">02</p>
+        <h2>One workbook and one text file</h2>
+        <p class="intro">Start with a workbook you already have and choose a sheet to link.</p>
+        <div class="files">
+          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#107c41"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2"/></svg>Budget.xlsx</span>
+          <span class="arrow">becomes</span>
+          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#107c41"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2"/></svg>Budget.md.xlsx</span>
+          <span class="arrow">matched with</span>
+          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#0f766e"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 19h20M7 25h20M7 31h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Budget.md</span>
+        </div>
+        <div class="two facts4">
+          <div><h3>It’s still an Excel file</h3><p>The new name, <code>.md.xlsx</code>, only tells people it has a linked Markdown file. It opens in Excel with nothing to install.</p></div>
+          <div><h3>You choose what to link</h3><p>Each linked sheet gets its own <code>.md</code> file, and the sheet needs a column of unique IDs. Leave the other sheets alone if you like.</p></div>
+          <div id="sync"><h3>It knows which side changed</h3><p>SheetMD compares the sheet, the Markdown, and the last copy both sides agreed on. If only one side moved, the other can follow. If both did, a person picks.</p></div>
+          <div><h3>You can send just the workbook</h3><p>A copy of the Markdown and the history of changes travel inside it.</p></div>
+        </div>
+        <p class="note">The <a href="demo/">walkthrough</a> shows each of these with pictures. To look at the files yourself, download <a href="sample/Budget.md.xlsx" download>Budget.md.xlsx</a> and <a href="sample/Budget.md" download>Budget.md</a>.</p>
+      </div>
+    </section>
+
     <section id="rules">
-      <div class="sec-head">
-        <span class="sec-num">02 · The SheetMD Manifesto</span>
-        <h2>Seven rules the protocol will never break</h2>
-        <p class="sub">Every tool built on SheetMD — whether a command-line script, an AI connector, or a full Excel studio — obeys these seven guarantees.</p>
+      <div class="wrap">
+        <p class="num">03</p>
+        <h2>Seven rules SheetMD will never break</h2>
+        <p class="intro">These hold for anything built on the protocol. The full wording is in the <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/MANIFESTO.md" rel="noopener">manifesto</a>.</p>
+        <ol class="rules">
+          <li><div><h3>Nothing is dropped silently</h3><p>Values and merges go in the Markdown. Colours, formulas, lists and charts go in a hidden note at the end of it. Pivots, slicers and macros stay in the workbook.</p></div></li>
+          <li><div><h3>Files stay standard</h3><p>The workbook opens in ordinary Excel. The Markdown opens in GitHub, Obsidian, VS Code or Notepad.</p></div></li>
+          <li><div><h3>No server and no second master</h3><p>The workbook is the one agreed record. The matching state and history travel inside it.</p></div></li>
+          <li><div><h3>The newest edit doesn’t automatically win</h3><p>Each check compares the sheet, the Markdown and the last agreed copy, one field at a time. If both sides changed, both values are shown.</p></div></li>
+          <li><div><h3>An edit that breaks a rule is held back whole</h3><p>A deleted row, a changed formula or a value that isn’t in the dropdown stops the entire edit, and the reply gives the line to fix.</p></div></li>
+          <li><div><h3>Agents propose. Humans dispose.</h3><p>AI tools put their name on each suggestion. A text edit can’t delete an agreed row.</p></div></li>
+          <li><div><h3>Compare meaning, not punctuation</h3><p><code>*word*</code> and <code>_word_</code> are the same italics. Text that starts with <code>=</code> stays text and never runs as a formula.</p></div></li>
+        </ol>
       </div>
-
-      <div class="grid-3">
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 01</span><span class="pill">Lossless</span></div>
-          <h3>Nothing is dropped silently</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Text &amp; merges live in Markdown; colours, rules, formulas &amp; charts live in a hidden block; pivots &amp; macros stay anchored untouched in the workbook.</p>
-        </article>
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 02</span><span class="pill">Zero Lock-In</span></div>
-          <h3>Files stay 100% standard</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;"><code>Plan.md.xlsx</code> opens in ordinary Excel anywhere. Its Markdown renders cleanly in GitHub, Obsidian, VS Code, or plain Notepad.</p>
-        </article>
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 03</span><span class="pill">Local-First</span></div>
-          <h3>No server, no second master</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">The workbook is the single agreed record. Sync state and hash-chained history travel inside it (or unpack to <code>.req/</code> for Git).</p>
-        </article>
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 04</span><span class="pill">3-Way Truth</span></div>
-          <h3>Never "newest wins"</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">Every sync compares Sheet, Markdown, and the Last Agreed Base field by field. Disagreements show both values — neither is dropped silently.</p>
-        </article>
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 05</span><span class="pill">Atomic Gate</span></div>
-          <h3>Broken external edits stop whole</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">If an agent or script breaks one rule (deleted row, edited formula, invalid dropdown), the entire edit is held back with exact line numbers.</p>
-        </article>
-        <article class="card rule-card">
-          <div class="rule-top"><span class="rule-num">RULE 06</span><span class="pill">Human Control</span></div>
-          <h3>Agents propose. Humans dispose.</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0;">AI tools validate edits, sign their name on the tamper-evident stamp, and wait in a review queue. Text edits can never delete an agreed row.</p>
-        </article>
-      </div>
-
-      <article class="card rule-wide">
-        <div>
-          <span class="rule-num" style="margin-right:10px;">RULE 07</span>
-          <strong style="font-size:16px;">Compare meaning, not punctuation — and never execute text as formulas.</strong>
-          <p style="font-size:13.5px;color:var(--muted);margin:4px 0 0;"><code>*word*</code> and <code>_word_</code> mean the same italic so formatting noise never triggers false edits, and Markdown text starting with <code>=</code> is always written strictly as literal text.</p>
-        </div>
-        <span class="pill pill-p">Injection-Safe</span>
-      </article>
     </section>
 
-    <!-- SECTION 03: CLEAN SPOTLIGHT FILE ANATOMY -->
-    <section id="anatomy">
-      <div class="sec-head">
-        <span class="sec-num">03 · Interactive File Anatomy</span>
-        <h2>How one Excel sheet maps to one Markdown file</h2>
-        <p class="sub">Pick one part at a time below. Only that matching piece lights up across both <code>Plan.md.xlsx</code> and <code>Risks.md</code> so you can see exactly where everything lives.</p>
-      </div>
-
-      <!-- Focused Step Selector + Layout Switch -->
-      <div class="spot-controls">
-        <div class="spot-tabs" role="tablist" aria-label="Anatomy Spotlight">
-          <button class="spot-btn active" data-spot="stamp" type="button">1. Link &amp; Stamp</button>
-          <button class="spot-btn" data-spot="data" type="button">2. Cell Values</button>
-          <button class="spot-btn" data-spot="merge" type="button">3. Merged Cells</button>
-          <button class="spot-btn" data-spot="style" type="button">4. Colours, Formulas &amp; Charts</button>
-          <button class="spot-btn" data-spot="xml" type="button">5. Hidden .md.xlsx State</button>
+    <section id="start">
+      <div class="wrap">
+        <p class="num">04</p>
+        <h2>Start with what you already use</h2>
+        <p class="intro">You don’t need to install anything to read or edit the two files. To keep them matched, something has to compare them. That’s the engine, a small open source program, and you can run it in any of these ways.</p>
+        <div id="setup" style="scroll-margin-top:88px">
+          <div class="opts" id="setups" role="group" aria-label="Ways to use SheetMD" style="margin-top:28px">
+            <button type="button" data-set="web">In your browser</button>
+            <button type="button" data-set="link">Command line</button>
+            <button type="button" data-set="mcp">AI tools (MCP)</button>
+            <button type="button" data-set="git">Skills and Git</button>
+            <button type="button" data-set="unzip">Zero-Tool Unzip</button>
+          </div>
+          <div class="body"><div id="s-text" aria-live="polite"></div><pre class="out" id="s-code" tabindex="0" aria-label="Steps or commands"></pre></div>
         </div>
-        <div class="seg" role="tablist" aria-label="Markdown Layout Style">
-          <button id="btn-table" class="active" type="button">Table Layout</button>
-          <button id="btn-items" type="button">Document Layout</button>
-        </div>
-      </div>
-
-      <!-- Active Plain-English Explainer Banner -->
-      <div class="spot-banner">
-        <div>
-          <strong id="spot-title" style="font-size:15.5px;"></strong>
-          <p id="spot-desc"></p>
-        </div>
-        <span id="spot-where" class="pill pill-p"></span>
-      </div>
-
-      <!-- Side-by-side Realistic Excel vs Markdown Windows -->
-      <div class="grid-2" style="align-items:start;">
-        <!-- Left: Realistic Excel Window -->
-        <div class="win">
-          <div class="xl-bar">
-            <span>Plan.md.xlsx — Microsoft Excel</span>
-            <span style="font-weight:500;opacity:0.9;">Agreed Record</span>
-          </div>
-          <div style="overflow-x:auto;">
-            <table class="xl">
-              <thead>
-                <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
-              </thead>
-              <tbody>
-                <tr class="xl-head-row">
-                  <td class="rn">1</td><td>ID</td><td>Area</td><td>Status</td><td>Score</td>
-                </tr>
-                <tr>
-                  <td class="rn">2</td>
-                  <td data-xl="data"><code>R-01</code></td>
-                  <td data-xl="merge" rowspan="2" style="vertical-align:middle;"><strong>Filters</strong><br><span style="font-size:11.5px;color:var(--muted);">(merged B2:B3)</span></td>
-                  <td data-xl="style" style="background:var(--red-tint);color:var(--red);font-weight:700;">Late</td>
-                  <td data-xl="style" style="font-family:var(--font-mono);">20 <span style="font-size:11px;color:var(--muted);">fx</span></td>
-                </tr>
-                <tr>
-                  <td class="rn">3</td>
-                  <td data-xl="data"><code>R-02</code></td>
-                  <td data-xl="data" style="color:var(--green);font-weight:600;">On track</td>
-                  <td data-xl="style" style="font-family:var(--font-mono);">8 <span style="font-size:11px;color:var(--muted);">fx</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <!-- Workbook Objects Note -->
-          <div data-xl-box="style" style="margin:12px 12px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--border-s);background:var(--surface);font-size:12px;cursor:pointer;">
-            <strong>On this sheet:</strong> Column Chart ("Score by risk") &amp; PivotTable ("Risks by owner" at K2) — <em>never rebuilt or deleted on sync.</em>
-          </div>
-          <!-- Hidden Inside .md.xlsx ZIP -->
-          <div id="xl-xml-box" class="xml-drawer" data-xl-box="xml">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-              <strong>Hidden inside the <code>.md.xlsx</code> ZIP (Excel Custom XML Parts)</strong>
-              <span class="pill">Saved with Excel</span>
-            </div>
-            <div style="color:var(--muted);font-family:var(--font-mono);font-size:11.8px;">
-              sheetmd-readme.txt · markdown/risks.md · accepted/risks.json · history/*.jsonl
-            </div>
-          </div>
-          <div class="xl-tabs">
-            <span class="xl-tab-active">Risks</span>
-            <span>Requirements</span>
-            <span>Actions</span>
-          </div>
-        </div>
-
-        <!-- Right: Realistic Markdown Editor Window -->
-        <div class="win">
-          <div class="md-bar">
-            <span>Risks.md</span>
-            <span id="layout-pill" class="pill">Table Layout</span>
-          </div>
-          <div class="md-code">
-            <!-- Zone 1: Front-Matter Stamp -->
-            <div class="zone" data-md="stamp">
-              <div style="color:var(--muted);">---</div>
-              <div><span style="color:var(--primary);">excel:</span> Plan.md.xlsx <span style="color:var(--muted);"># Agents: don't edit directly.</span></div>
-              <div><span style="color:var(--primary);">sheet:</span> Risks</div>
-              <div><span style="color:var(--primary);">id:</span> ID <span style="color:var(--green);"># stamp 4f2a9c81d0e3 by claude</span></div>
-              <div style="color:var(--muted);">---</div>
-            </div>
-
-            <!-- Zone 2+3: Table Layout -->
-            <div id="view-table">
-              <div class="zone" data-md="data">
-                <div style="color:var(--muted);"># Risks</div>
-                <div>| ID   | Area    | Status   | Score |</div>
-                <div>| ---- | ------- | -------- | ----- |</div>
-                <div>| R-01 | Filters | Late     | 20    |</div>
-              </div>
-              <div class="zone" data-md="merge">
-                <div>| R-02 | <strong style="color:var(--primary);">↑</strong>       | On track | 8     | <span style="color:var(--muted);"># ↑ merges with cell above</span></div>
-              </div>
-            </div>
-
-            <!-- Zone 2: Document Layout -->
-            <div id="view-items" class="hidden">
-              <div class="zone" data-md="data">
-                <div><strong>## R-01 — Slow filters on large sheets</strong></div>
-                <div>- **Area:** Filters · **Status:** Late · **Score:** 20</div>
-                <div style="color:var(--muted);margin-top:4px;">Show results within 200 ms even with merged cells.</div>
-                <div style="color:var(--primary);margin-top:4px;">&lt;!-- end R-01 --&gt;</div>
-              </div>
-              <div class="zone" data-md="merge">
-                <div style="color:var(--muted);font-style:italic;">(Merged cell arrows apply in Table Layout; Document Layout renders each row as a full section.)</div>
-              </div>
-            </div>
-
-            <!-- Zone 4: Hidden Excel Formatting Block -->
-            <div class="zone" data-md="style">
-              <div style="color:var(--muted);">&lt;!-- excel  (hidden when rendered on GitHub / Obsidian)</div>
-              <div><span style="color:var(--green);">style late:</span> fill #FDE2E1, text #9B1C1C, bold</div>
-              <div><span style="color:var(--green);">rule late:</span> Status is Late</div>
-              <div><span style="color:var(--green);">formula:</span> Score = [@Chance]*[@Impact]</div>
-              <div><span style="color:var(--green);">list:</span> Status = On track, Late, Done</div>
-              <div><span style="color:var(--green);">chart score:</span> column, categories ID, values Score</div>
-              <div><span style="color:var(--green);">keep owners:</span> pivot, title Risks by owner, at K2</div>
-              <div style="color:var(--muted);">--&gt;</div>
-            </div>
-          </div>
+        <div class="three" id="engine">
+          <div class="stack"><h3>When does it run?</h3><p class="muted">When you open the editor or run a command, and not in between unless you ask it to watch a folder. Each time, it finds everything that changed since the last time.</p></div>
+          <div class="stack"><h3>What if nobody runs it?</h3><p class="muted">Both files still open and can be edited as usual. Nothing warns you when they stop matching, until someone’s engine next looks.</p></div>
+          <div class="stack"><h3>Can it run inside Excel?</h3><p class="muted">Not yet. An Excel add-in is <a href="#tools">on the way</a>, and anyone can put the engine in their own editor or app. <a href="demo/#install">See what that could look like</a>.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 04: RE-CONCEPTUALISED VISUAL SYNC STORYBOARD -->
-    <section id="sync">
-      <div class="sec-head">
-        <span class="sec-num">04 · How Sync &amp; Safety Work</span>
-        <h2>What happens when someone — or an AI — edits a file?</h2>
-        <p class="sub">Pick a real scenario below to trace how SheetMD decides what is safe, what waits for a human, and what gets blocked.</p>
-      </div>
-
-      <div class="spot-tabs" role="tablist" aria-label="Sync Scenarios">
-        <button class="spot-btn lab-btn" data-case="sheet" type="button">1. You edit Excel</button>
-        <button class="spot-btn lab-btn" data-case="agent" type="button">2. AI proposes a change</button>
-        <button class="spot-btn lab-btn" data-case="conflict" type="button">3. Two people clash</button>
-        <button class="spot-btn lab-btn" data-case="rogue" type="button">4. Rogue script breaks rules</button>
-        <button class="spot-btn lab-btn" data-case="formula" type="button">5. Formula pasted as text</button>
-      </div>
-
-      <div class="card" style="margin-top:14px;">
-        <div class="story-grid">
-          <!-- Stage 1: What Happened -->
-          <div class="stage">
-            <span class="stage-label">1. What Changed</span>
-            <div class="diff-chip"><span class="k">Last Agreed Copy (Base)</span><span id="st-base"></span></div>
-            <div class="diff-chip"><span class="k">In Excel (Plan.md.xlsx)</span><span id="st-xl"></span></div>
-            <div class="diff-chip"><span class="k">In Markdown (Risks.md)</span><span id="st-md"></span></div>
-          </div>
-
-          <div class="story-arrow" aria-hidden="true">→</div>
-
-          <!-- Stage 2: SheetMD Decision Shield -->
-          <div id="st-shield" class="shield p">
-            <span id="st-badge" class="pill pill-p" style="align-self:flex-start;"></span>
-            <h3 id="st-title" style="font-size:17px;"></h3>
-            <p id="st-why" style="font-size:13.5px;margin:0;color:var(--fg);"></p>
-            <div id="st-stamp" style="font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:4px;"></div>
-          </div>
-
-          <div class="story-arrow" aria-hidden="true">→</div>
-
-          <!-- Stage 3: Outcome in Your Files -->
-          <div class="stage">
-            <span class="stage-label">3. Result in Your Files</span>
-            <div class="diff-chip"><span class="k">Plan.md.xlsx</span><span id="st-out-xl"></span></div>
-            <div class="diff-chip"><span class="k">Risks.md</span><span id="st-out-md"></span></div>
-            <div class="diff-chip"><span class="k">Next step for the human</span><span id="st-next"></span></div>
-          </div>
-        </div>
-
-        <p class="status-note"><strong>What works today:</strong> the open tools check, block and queue changes. You can accept and reject them in the <a href="demo/">live demo</a>. Doing that inside Excel needs an add-in that is still in development.</p>
-
-        <details class="dev-log">
-          <summary>Show technical protocol log</summary>
-          <pre id="st-log"></pre>
-        </details>
-      </div>
-    </section>
-
-    <!-- SECTION 05: AGENTS, CLI, MCP & ZERO-TOOL UNZIP -->
     <section id="tools">
-      <div class="sec-head">
-        <span class="sec-num">05 · Tools, AI Agents &amp; Zero-Tool Access</span>
-        <h2>Plug in any AI assistant — or extract with zero tools at all</h2>
-        <p class="sub">SheetMD ships with an open CLI, Agent Skill, MCP server, and Git CI check — plus plain-text fallbacks for anyone who just wants to read the file.</p>
-        <!-- Remove this note, and the "Not on npm yet" labels below, once the npm package is published -->
-        <p class="status-note"><strong>Not on npm yet:</strong> the <code>npx sheetmd</code> commands below won't run until the package is published. Until then, download the code from <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a> and use <code>node cli/sheetmd.mjs</code> in place of <code>npx sheetmd</code>.</p>
+      <div class="wrap">
+        <p class="num">05</p>
+        <h2>Where you can run it</h2>
+        <p class="intro">Everywhere the SheetMD engine works now, and what’s on the way.</p>
+        <table class="cmp run-in" style="margin-top:36px">
+          <thead><tr><th scope="col">Where</th><th scope="col">What it’s for</th><th scope="col">Get it</th></tr></thead>
+          <tbody>
+            <tr class="grp now"><th colspan="3" scope="rowgroup">Ready to use</th></tr>
+            <tr><th scope="row">Web browser</th><td>Open both files side by side, link a sheet, edit either one, and accept or reject suggestions. Nothing to install.</td><td><a href="editor/">Open the editor</a></td></tr>
+            <tr><th scope="row">Command line (npm)</th><td>Link a sheet, match the files, watch a folder, or check files before a Git commit.</td><td><a href="#setup" data-go="link">Set up the command line</a></td></tr>
+            <tr><th scope="row">AI apps (MCP)</th><td>Let Claude Desktop, Cursor and other apps that support MCP read a linked sheet and suggest edits.</td><td><a href="#setup" data-go="mcp">Connect an AI app</a></td></tr>
+            <tr><th scope="row">Agent skills</th><td>Teach coding agents such as Claude Code and Cursor how to edit linked files properly.</td><td><a href="#setup" data-go="git">Add the skills</a></td></tr>
+            <tr><th scope="row">Your own app (JavaScript)</th><td>Use the engine in your own code, from the same npm package. It has no dependencies.</td><td><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">See the engine</a></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="grp"><th colspan="3" scope="rowgroup">Coming soon</th></tr>
+            <tr><th scope="row">Ergoswift add-in for Excel</th><td>Work on the sheet and its Markdown without leaving Excel. This one will be a paid product.</td><td><a href="https://ergoswift.tools" rel="noopener">Visit Ergoswift</a></td></tr>
+            <tr><th scope="row">VS Code extension</th><td>Edit and match linked files inside VS Code. We’d like help with this one.</td><td><a href="#join">Help build it</a></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="grp"><th colspan="3" scope="rowgroup">Looking for someone to build it</th></tr>
+            <tr><th scope="row">Google Sheets, LibreOffice, Obsidian, Python</th><td>We haven’t started these. The rules and the engine are free to use, so you can build one without asking.</td><td><a href="#join">Take one on</a></td></tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <div class="card" style="padding:0;overflow:hidden;">
-        <div style="padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg);" class="spot-tabs">
-          <button class="spot-btn ag-tab" data-ag="mcp" type="button">MCP Server</button>
-          <button class="spot-btn ag-tab" data-ag="skill" type="button">Agent Skill &amp; CLI</button>
-          <button class="spot-btn ag-tab" data-ag="ci" type="button">Git &amp; CI Gate</button>
-          <button class="spot-btn ag-tab" data-ag="unzip" type="button">Zero-Tool Unzip</button>
+    <section id="format">
+      <div class="wrap">
+        <p class="num">06</p>
+        <h2>How a sheet is written as text</h2>
+        <p class="intro">For anyone building on SheetMD, or curious about what’s in the file. Pick a part to see where it lives on each side.</p>
+        <div class="opts" id="parts" role="group" aria-label="Part of the file" style="margin-top:28px">
+          <button type="button" data-part="data">Values</button>
+          <button type="button" data-part="merge">Merged cells</button>
+          <button type="button" data-part="look">Colours, formulas and charts</button>
+          <button type="button" data-part="link">The link</button>
+          <button type="button" data-part="inside">Inside the workbook</button>
         </div>
-        <div class="split-5" style="padding:22px;">
-          <div>
-            <h3 id="ag-title" style="font-size:18px;"></h3>
-            <p id="ag-desc" style="font-size:14px;color:var(--muted);margin:10px 0 14px;"></p>
-            <ul id="ag-list" style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:7px;"></ul>
+        <p class="say" id="part-say" aria-live="polite"></p>
+        <div class="pair">
+          <div class="pane">
+            <div class="pane-h x" data-x="link">Budget.md.xlsx</div>
+            <div class="scroll" tabindex="0" role="group" aria-label="The Budget sheet">
+              <table class="xl">
+                <thead><tr><th scope="col">ID</th><th scope="col">Area</th><th scope="col">Item</th><th scope="col" class="n">Quote</th><th scope="col" class="n">Paid</th><th scope="col" class="n">Left to pay</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <tr><td data-x="data">B-01</td><td class="area" rowspan="2" data-x="merge">Kitchen</td><td data-x="data">Espresso machine</td><td class="n" data-x="data">$14,200</td><td class="n" data-x="data">$7,100</td><td class="n" data-x="look">$7,100</td><td class="" data-x="look">On track</td></tr>
+                  <tr><td data-x="data">B-02</td><td data-x="data">Cool room</td><td class="n" data-x="data">$11,800</td><td class="n" data-x="data">$2,950</td><td class="n" data-x="look">$8,850</td><td class="late" data-x="look">Late</td></tr>
+                  <tr><td data-x="data">B-03</td><td class="area" rowspan="2" data-x="merge">Front</td><td data-x="data">Counter</td><td class="n" data-x="data">$18,500</td><td class="n" data-x="data">$9,250</td><td class="n" data-x="look">$9,250</td><td class="" data-x="look">On track</td></tr>
+                  <tr><td data-x="data">B-04</td><td data-x="data">Signage</td><td class="n" data-x="data">$3,200</td><td class="n" data-x="data">$3,200</td><td class="n" data-x="look">$0</td><td class="done" data-x="look">Done</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="chart" data-x="look" role="img" aria-label="Bar chart of Left to pay: espresso machine $7,100, cool room $8,850, counter $9,250, signage $0"><b>Left to pay</b><span>Espresso machine</span><i style="--w:58%">$7,100</i><span>Cool room</span><i style="--w:72%">$8,850</i><span>Counter</span><i style="--w:75%">$9,250</i><span>Signage</span><i style="--w:0">$0</i></div>
+            <div class="inside" data-x="inside"><strong>Stored inside the file, out of sight in Excel:</strong> a plain copy of the Markdown, the last agreed values, the history of changes, and a readme.</div>
           </div>
-          <pre id="ag-code"></pre>
+          <div class="pane">
+            <div class="pane-h"><span>Budget.md</span>
+              <div class="sw" id="layout" role="group" aria-label="Markdown layout"><button type="button" data-l="table">As a table</button><button type="button" data-l="doc">As a document</button></div>
+            </div>
+            <pre class="md" id="md-table" tabindex="0" aria-label="Budget.md as a table"><div><span data-z="link">---</span><span data-z="link">excel: Budget.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.</span><span data-z="link">sheet: Budget</span><span data-z="link">id: ID  # stamp d1f73e4fc3bbfb0e0b269952</span><span data-z="link">---</span><span data-z=""></span><span data-z="data"># Budget</span><span data-z=""></span><span data-z="data">| ID | Area | Item | Quote | Paid | Left to pay | Status |</span><span data-z="data">| --- | --- | --- | --- | --- | --- | --- |</span><span data-z="data">| B-01 | Kitchen | Espresso machine | 14200 | 7100 | 7100 | On track |</span><span data-z="data merge">| B-02 | ↑ | Cool room | 11800 | 2950 | 8850 | Late |</span><span data-z="data">| B-03 | Front | Counter | 18500 | 9250 | 9250 | On track |</span><span data-z="data merge">| B-04 | ↑ | Signage | 3200 | 3200 | 0 | Done |</span><span data-z=""></span><span data-z="look">&lt;!-- excel</span><span data-z="look">style head: fill #107C41, text #FFFFFF, bold</span><span data-z="look">style green: fill #E6F3EA, bold</span><span data-z="look">style red: fill #FFC7CE, text #9C0006</span><span data-z="look">style green-2: fill #C6EFCE, text #006100</span><span data-z="look">paint head: headings &gt; all</span><span data-z="look">paint green: all &gt; Area</span><span data-z="look">rule red: Status is Late</span><span data-z="look">rule green-2: Status is Done</span><span data-z="look">width: ID = 7; Area = 11; Item = 20; Quote = 11; Paid = 11; Left to pay = 13; Status = 12</span><span data-z="look">number: Quote = "\"$\"#,##0"</span><span data-z="look">number: Paid = "\"$\"#,##0"</span><span data-z="look">number: Left to pay = "\"$\"#,##0"</span><span data-z="look">formula: Left to pay = [@Quote]-[@Paid]</span><span data-z="look">list: Status = On track, Late, Done</span><span data-z="look">freeze: headings</span><span data-z="look">chart Left to pay: bar, title Left to pay, categories Item, values Left to pay, colour #0F766E</span><span data-z="look">--&gt;</span></div></pre>
+            <pre class="md hidden" id="md-doc" tabindex="0" aria-label="Budget.md as a document"><div><span data-z="link">---</span><span data-z="link">excel: Budget.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.</span><span data-z="link">sheet: Budget</span><span data-z="link">id: ID  # stamp 24325b06252d382c93590530</span><span data-z="link">---</span><span data-z=""></span><span data-z="data"># Budget</span><span data-z=""></span><span data-z="data">## B-01 — Espresso machine</span><span data-z=""></span><span data-z="data merge">- **Area:** Kitchen</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 14200 | 7100 | 7100 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-01 --&gt;</span><span data-z=""></span><span data-z="data">## B-02 — Cool room</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Late</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 11800 | 2950 | 8850 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-02 --&gt;</span><span data-z=""></span><span data-z="data">## B-03 — Counter</span><span data-z=""></span><span data-z="data merge">- **Area:** Front</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 18500 | 9250 | 9250 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-03 --&gt;</span><span data-z=""></span><span data-z="data">## B-04 — Signage</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Done</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 3200 | 3200 | 0 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-04 --&gt;</span><span data-z=""></span><span data-z="look">&lt;!-- excel</span><span data-z="look">layout: items, heading 2</span><span data-z="look">show heading: ID, Item</span><span data-z="look">show list: Area, Status</span><span data-z="look">show table: Quote, Paid, Left to pay</span><span data-z="merge">merge: B-01 &gt; Area = 2 x 1</span><span data-z="merge">merge: B-03 &gt; Area = 2 x 1</span><span data-z="look">style head: fill #107C41, text #FFFFFF, bold</span><span data-z="look">style green: fill #E6F3EA, bold</span><span data-z="look">style red: fill #FFC7CE, text #9C0006</span><span data-z="look">style green-2: fill #C6EFCE, text #006100</span><span data-z="look">paint head: headings &gt; all</span><span data-z="look">paint green: all &gt; Area</span><span data-z="look">rule red: Status is Late</span><span data-z="look">rule green-2: Status is Done</span><span data-z="look">width: ID = 7; Area = 11; Item = 20; Quote = 11; Paid = 11; Left to pay = 13; Status = 12</span><span data-z="look">number: Quote = "\"$\"#,##0"</span><span data-z="look">number: Paid = "\"$\"#,##0"</span><span data-z="look">number: Left to pay = "\"$\"#,##0"</span><span data-z="look">formula: Left to pay = [@Quote]-[@Paid]</span><span data-z="look">list: Status = On track, Late, Done</span><span data-z="look">freeze: headings</span><span data-z="look">chart Left to pay: bar, title Left to pay, categories Item, values Left to pay, colour #0F766E</span><span data-z="look">--&gt;</span></div></pre>
+          </div>
+        </div>
+        <p class="note small muted">Both layouts are part of the format and carry the same information. The browser editor lets you choose one, and how each column is written. The <code>link</code> command writes the document layout.</p>
+        <ul class="links spec">
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Overview and conformance levels</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md" rel="noopener">How sheets are written as Markdown</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/PROTOCOL.md" rel="noopener">How changes are compared</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">The JavaScript engine</a>, with no dependencies</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="status">
+      <div class="wrap">
+        <p class="num">07</p>
+        <h2>Where it’s up to</h2>
+        <p class="intro">SheetMD is a working draft, version 0.2. Details may still change, so keep a copy of anything important before you link it.</p>
+        <div class="two">
+          <div class="st"><h3>Works today</h3><ul>
+            <li>Linking a sheet and making its Markdown file</li>
+            <li>Checking each edit, and holding back one that breaks a rule</li>
+            <li>Letting an AI tool suggest an edit, with its name on it</li>
+            <li>Reading the Markdown and history out of a workbook</li>
+            <li>In the browser editor: making a text file from a spreadsheet, or one spreadsheet from several text files. Then accepting or rejecting suggestions, and showing both sides of a conflict as rows</li>
+            <li>Also in the browser editor: setting dropdowns and other rules in the spreadsheet, the way Excel does. A dropdown limits what can go in the text too</li>
+            <li>Also in the browser editor: switching SheetMD off in either editor, to see what happens when someone edits a file without it</li>
+          </ul></div>
+          <div class="st not"><h3>Not yet</h3><ul>
+            <li>Accepting a suggestion from the command line. Use the browser editor.</li>
+            <li>Showing charts, pictures and pivot tables in the browser editor. They stay in the workbook, and Excel shows them.</li>
+            <li>Two people editing at the same moment. Share the files with Git or a shared folder.</li>
+            <li>Updating a workbook while it’s open in Excel. Close it first.</li>
+          </ul></div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 06: CLEAR ECOSYSTEM HUB & PERSONA MAP -->
-    <section id="ecosystem">
-      <div class="sec-head">
-        <span class="sec-num">06 · The SheetMD Ecosystem</span>
-        <h2>One open standard — four ways people use or build on it</h2>
-        <p class="sub">SheetMD is not a locked platform or a hierarchy. It is a shared open file format and engine at the centre, surrounded by independent tools that each play a different role.</p>
-      </div>
-
-      <!-- Central Hub -->
-      <div class="eco-hub">
-        <span class="pill pill-p">Shared Foundation · Apache-2.0 Open Source</span>
-        <h3>SheetMD Open Spec &amp; Reference Engine (<code>sheetmd</code>)</h3>
-        <p>The file conventions (<code>.md.xlsx</code> + <code>.md</code>), formatting block, 3-way reconciliation engine, Atomic Gate, and tamper-evident stamps. Free and open forever — owned by no single editor.</p>
-      </div>
-
-      <!-- 4 Spokes / Personas -->
-      <div class="grid-4">
-        <div class="card eco-card">
-          <div>
-            <span class="pill pill-g">Everyday Recipients</span>
-            <h3 style="margin-top:10px;">Just open the file</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Received a <code>.md.xlsx</code>? Open it in plain Excel, read it in the <a href="view/">zero-upload browser viewer</a>, or unzip a copy. All three keep the file on your computer.</p>
-          </div>
-          <div class="eco-foot"><strong>Needs:</strong> Nothing installed · <strong>Free</strong></div>
+    <section id="join">
+      <div class="wrap">
+        <p class="num">08</p>
+        <h2>Help us build it</h2>
+        <p class="intro">SheetMD is open to everyone, and we’re looking for contributors. Excel is full of odd corners, and people who use it differently will find gaps that we won’t.</p>
+        <div class="two facts4">
+          <div><h3>Try it on a real workbook</h3><p>Tell us what broke, what went missing or what was confusing. Reports are public, so take out anything private first. <a href="https://github.com/sheetmd/sheetmd/issues/new" rel="noopener">Report a problem</a></p></div>
+          <div><h3>Question the rules</h3><p>The spec is still a draft, so this is a good time to change it. Merged cells, unusual formulas and odd layouts are the hardest parts. <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a></p></div>
+          <div><h3>Write some code</h3><p>Fix a bug, improve the engine or the browser editor, or build SheetMD into <a href="#tools">an app that doesn’t have it yet</a>.</p></div>
+          <div><h3>Support the project</h3><p>Star it on GitHub, or tell someone who keeps copying between Excel and text. To sponsor the work or test it with your team, <a href="mailto:hello@ergoswift.tools?subject=SheetMD">email us</a>.</p></div>
         </div>
-
-        <div class="card eco-card">
-          <div>
-            <span class="pill pill-p">AI &amp; Git Workflows</span>
-            <h3 style="margin-top:10px;">Safe AI automation</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Connect Claude, Cursor, Codex, Copilot Studio, or GitHub Actions via the open CLI, Agent Skill, and MCP server so AI edits stay validated and auditable.</p>
-          </div>
-          <div class="eco-foot"><strong>Needs:</strong> <code>npx sheetmd</code> · <strong>Not on npm yet</strong></div>
+        <div class="go" style="margin-top:36px">
+          <a class="btn" href="https://github.com/sheetmd/sheetmd/blob/main/CONTRIBUTING.md" rel="noopener">How to contribute</a>
+          <a href="https://github.com/sheetmd/sheetmd" rel="noopener">SheetMD on GitHub</a>
         </div>
-
-        <div class="card eco-card">
-          <div>
-            <span class="pill">App &amp; Plugin Builders</span>
-            <h3 style="margin-top:10px;">Build your own host</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">Import the zero-dependency engine into Obsidian plugins, VS Code extensions, Python tools, Google Sheets, or LibreOffice connectors.</p>
-          </div>
-          <div class="eco-foot"><strong>Needs:</strong> <code>npm i sheetmd</code> · <strong>Not on npm yet</strong></div>
-        </div>
-
-        <div class="card eco-card">
-          <div>
-            <span class="pill">Excel Power Users &amp; Teams</span>
-            <h3 style="margin-top:10px;">Live Excel Studios</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">A commercial add-in from <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a> is being built to add approvals, live split-screen writing, visual templates, in-sheet diff radar, Word/PDF publishing, and team backups inside Excel.</p>
-          </div>
-          <div class="eco-foot"><strong>Optional add-in</strong> · <strong>In development</strong></div>
-        </div>
+        <p class="note small muted" style="margin-top:20px">You need a free GitHub account to report a problem or send code. If you don’t have one, email <a href="mailto:hello@ergoswift.tools?subject=SheetMD">hello@ergoswift.tools</a>.</p>
       </div>
     </section>
 
   </main>
 
-  <footer class="wrap">
-    <div class="foot-brand">
-      <img src="icon.svg" alt="" />
-      <span><strong>SheetMD</strong> · Open Protocol for Markdown &amp; Spreadsheets · <strong>An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a></strong></span>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:16px;">
-      <a href="demo/">Live Demo</a>
-      <a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a>
-      <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>
-      <a href="view/" style="color:var(--muted);">Viewer Utility</a>
-      <span>Apache-2.0</span>
-      <a href="https://buymeacoffee.com/danielmoriarty" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#000;border:1px solid #151515;border-radius:9px;padding:9px 14px;font:700 15px/1.35 system-ui,sans-serif;text-decoration:none;white-space:nowrap"><span aria-hidden="true">☕</span> Buy me a coffee</a>
+  <footer>
+    <div class="wrap">
+      <span>SheetMD is an initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>. Apache-2.0.</span>
+      <ul><li><a href="editor/">Browser editor</a></li><li><a href="demo/">Walkthrough</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a></li><li><a href="view/">File viewer</a></li><li><a href="#join">Contribute</a></li></ul>
+      <a class="coffee" href="https://buymeacoffee.com/danielmoriarty" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span> Buy me a coffee</a>
     </div>
   </footer>
 
   <script>
-    // Sun / Moon theme toggle
-    const sun = document.getElementById('ico-sun'), moon = document.getElementById('ico-moon');
-    function syncThemeIcon() {
-      const dark = document.documentElement.classList.contains('dark');
-      sun.classList.toggle('hidden', !dark);
-      moon.classList.toggle('hidden', dark);
-    }
-    syncThemeIcon();
-    document.getElementById('theme-btn').addEventListener('click', () => {
-      const dark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('sheetmd.theme', dark ? 'dark' : 'light');
-      syncThemeIcon();
-    });
+    const $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)];
+    const press = (box, key, v) => all('button', $(box)).forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === v));
+    const choose = (box, key, fn) => { $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset[key]); }); };
 
-    // Section 03: Clean Spotlight Anatomy
-    const SPOTS = {
-      stamp: {
-        title: '1. Link & Tamper-Evident Stamp',
-        where: 'Top of Risks.md',
-        desc: 'Tells every tool which workbook and sheet this Markdown belongs to. The SHA fingerprint sits inside standard YAML comments so GitHub and Obsidian ignore it — while any direct rogue edit immediately breaks the stamp.'
-      },
-      data: {
-        title: '2. Cell Values & Long Prose',
-        where: 'Excel cells ⇄ Markdown body',
-        desc: 'Plain text, numbers, dates, bold, italic, strikethrough, and links round-trip cleanly between Excel cells and standard GitHub-Flavored Markdown — in compact Table Layout or long-form Document Layout.'
-      },
-      merge: {
-        title: '3. Merged Cells',
-        where: 'Merged Excel range ⇄ ↑ / ← arrows',
-        desc: 'Instead of verbose XML, merged cells use clean ↑ (join above) and ← (join left) arrows in Markdown. Merges must stay rectangular, and ID columns can never be merged.'
-      },
-      style: {
-        title: '4. Colours, Formulas, Lists & Charts',
-        where: 'Excel formatting ⇄ Hidden <!-- excel --> comment',
-        desc: 'Everything Markdown normally loses lives in an HTML comment hidden from readers. Colours follow row IDs (not C4), formulas stay protected in Excel, and pivots/macros stay untouched in the workbook.'
-      },
-      xml: {
-        title: '5. Hidden .md.xlsx State (Inside the Workbook)',
-        where: 'Excel Custom XML Parts (sheetmd.org/ns/1)',
-        desc: 'The last agreed 3-way base, hash-chained change history, and a plain-CDATA readable Markdown copy travel inside standard Excel Custom XML Parts — saved automatically with the workbook and readable even by unzipping.'
-      }
+    // Light and dark
+    const icons = () => { const d = document.documentElement.classList.contains('dark'); $('sun').classList.toggle('hidden', !d); $('moon').classList.toggle('hidden', d); };
+    icons();
+    $('theme').addEventListener('click', () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} icons(); });
+
+    // 06: the format
+    const PARTS = {
+      data: 'Each row of the sheet is a row of the Markdown. Rows are found by their ID, so sorting the sheet or adding a row doesn’t mix anything up. Bold, italics, links and line breaks carry across too.',
+      merge: { table: 'The arrow ↑ means “joined to the cell above”, so Kitchen covers B-01 and B-02. An arrow pointing left does the same for the cell beside it.', doc: 'Kitchen covers B-01 and B-02, so B-02 leaves its Area blank. The note at the end records the size of each merged block.' },
+      look: 'Markdown has no way to show these, so they’re listed in a note at the end. It’s written as a comment, which GitHub and Obsidian don’t display. A formula can be read here but only changed in Excel.',
+      link: 'The first lines name the workbook, the sheet and the ID column. The stamp is a short code worked out from the text. If something edits the file without using SheetMD, the code no longer fits and the tools can tell.',
+      inside: 'An Excel file is really a zip file, and Excel has a standard place in it for extra information. SheetMD keeps its records there, so they move with the workbook when you copy or email it.'
     };
-
-    function pickSpot(id) {
-      const s = SPOTS[id] || SPOTS.stamp;
-      document.getElementById('spot-title').textContent = s.title;
-      document.getElementById('spot-desc').textContent = s.desc;
-      document.getElementById('spot-where').textContent = s.where;
-
-      document.querySelectorAll('.spot-btn[data-spot]').forEach(b => b.classList.toggle('active', b.dataset.spot === id));
-      document.querySelectorAll('[data-md]').forEach(el => {
-        const hit = el.dataset.md === id;
-        el.classList.toggle('lit', hit);
-        el.classList.toggle('dimmed', !hit && id !== 'xml');
-      });
-      document.querySelectorAll('[data-xl]').forEach(el => el.classList.toggle('cell-lit', el.dataset.xl === id));
-      document.querySelectorAll('[data-xl-box]').forEach(el => el.classList.toggle('lit', el.dataset.xlBox === id));
+    let part = 'data', layout = 'table';
+    function showPart() {
+      const p = PARTS[part]; $('part-say').textContent = p[layout] || p;
+      press('parts', 'part', part); press('layout', 'l', layout);
+      $('md-table').classList.toggle('hidden', layout !== 'table'); $('md-doc').classList.toggle('hidden', layout !== 'doc');
+      all('[data-z]').forEach(s => s.classList.toggle('lit', s.dataset.z.split(' ').includes(part)));
+      all('[data-x]').forEach(s => s.classList.toggle('lit', s.dataset.x === part));
+      const box = $('md-' + layout), first = box.querySelector('.lit'); if (first) box.scrollLeft = 0;
     }
+    choose('parts', 'part', v => { part = v; showPart(); }); choose('layout', 'l', v => { layout = v; showPart(); }); showPart();
 
-    document.querySelectorAll('.spot-btn[data-spot], [data-md], [data-xl], [data-xl-box]').forEach(el => {
-      el.addEventListener('click', () => {
-        const id = el.dataset.spot || el.dataset.md || el.dataset.xl || el.dataset.xlBox;
-        if (id) pickSpot(id);
-      });
-    });
-    pickSpot('stamp');
-
-    // Table vs Document layout toggle
-    const bT = document.getElementById('btn-table'), bI = document.getElementById('btn-items');
-    function setLayout(mode) {
-      const isT = mode === 'table';
-      document.getElementById('view-table').classList.toggle('hidden', !isT);
-      document.getElementById('view-items').classList.toggle('hidden', isT);
-      document.getElementById('layout-pill').textContent = isT ? 'Table Layout' : 'Document Layout';
-      bT.classList.toggle('active', isT);
-      bI.classList.toggle('active', !isT);
-    }
-    bT.addEventListener('click', () => setLayout('table'));
-    bI.addEventListener('click', () => setLayout('items'));
-
-    // Section 04: Visual 3-Stage Storyboard
-    const CASES = {
-      sheet: {
-        base: 'R-01 Status: <code>On track</code>',
-        xl: 'You changed R-01 Status → <strong style="color:var(--green)">Late</strong>',
-        md: 'Unchanged (still <code>On track</code>)',
-        tone: 'ok', pill: 'pill pill-g', badge: '✓ Synced Cleanly',
-        title: 'Markdown follows Excel automatically',
-        why: 'Comparing against the Last Agreed Base proves only Excel moved. SheetMD updates Risks.md, re-signs the stamp, and appends the edit to the hash-chained history.',
-        stamp: 'Stamp: valid (re-signed)',
-        outXl: 'Keeps <strong>Late</strong>; Agreed Base updated.',
-        outMd: 'Updated to <strong>Late</strong> cleanly.',
-        next: 'Nothing to do — both files match.',
-        log: '✓ Risks.md updated (R-01.Status: "On track" → "Late")\n✓ Transaction #T-918a recorded (author: Daniel, from: excel)\n✓ Stamp updated: # stamp 8d41f2c90b12'
-      },
-      agent: {
-        base: 'R-02 Status: <code>On track</code>',
-        xl: 'Unchanged (<code>On track</code>)',
-        md: 'Claude proposed R-02 Status → <strong style="color:var(--primary)">Done</strong> via MCP',
-        tone: 'p', pill: 'pill pill-p', badge: '⏳ Queued for Review',
-        title: 'Valid AI proposal waits for a human',
-        why: 'The Atomic Gate verified "Done" is in the allowed dropdown list and no formulas were touched. The edit is stamped with the agent\'s name and held for approval.',
-        stamp: 'Stamp: valid (by claude)',
-        outXl: '<strong>Untouched</strong> until a person accepts.',
-        outMd: 'Holds the staged proposal marked <code>by claude</code>.',
-        next: '<strong>Accept</strong> or <strong>reject</strong> the change.',
-        log: '→ Proposal staged in Risks.md by claude (passed Atomic Gate)\n→ Plan.md.xlsx unchanged until human approval\n→ Diff ready: R-02.Status "On track" → "Done"'
-      },
-      conflict: {
-        base: 'R-01 Owner: <code>Daniel</code>',
-        xl: 'Changed to <strong style="color:var(--green)">Priya</strong>',
-        md: 'Changed to <strong style="color:var(--primary)">Marcus</strong>',
-        tone: 'w', pill: 'pill pill-w', badge: '⚖ Conflict — Both Kept',
-        title: 'Neither answer is overwritten silently',
-        why: 'Both sides changed the exact same cell differently since the last agreed copy. SheetMD pauses that single field and shows both answers side by side.',
-        stamp: 'Stamp: valid (awaiting choice)',
-        outXl: 'Keeps <strong>Priya</strong> for now; other rows still sync.',
-        outMd: 'Keeps <strong>Marcus</strong> flagged for decision.',
-        next: 'Pick <strong>Priya</strong> or <strong>Marcus</strong> as the agreed value.',
-        log: '! Conflict on R-01 → Owner\n    Base:     "Daniel"\n    Excel:    "Priya"\n    Markdown: "Marcus"\n  Action: Neither applied automatically.'
-      },
-      rogue: {
-        base: 'R-01 Status: <code>Late</code> · Score: <code>20 (fx)</code> · R-02 present',
-        xl: 'Unchanged (protected)',
-        md: 'Raw script wrote <strong style="color:var(--red)">PANIC</strong>, overwrote formula <code>999</code>, deleted R-02',
-        tone: 'r', pill: 'pill pill-r', badge: '✋ Held Whole at Gate',
-        title: 'Broken lone edit blocked completely',
-        why: 'The script bypassed SheetMD, breaking the SHA stamp and violating 3 sheet rules. The Atomic Gate refuses the entire transaction so Excel stays 100% clean.',
-        stamp: 'Stamp: BROKEN (edited)',
-        outXl: '<strong>100% untouched</strong> on Last Agreed Copy.',
-        outMd: 'Flagged as held with exact line numbers to fix.',
-        next: 'Fix the listed lines, or run <code>sheetmd restore</code> to bring back the agreed text.',
-        log: '✋ Risks.md: held back. 3 problems. Sheet stays on last accepted version.\n  line 4: Stamp broken — file edited directly without SheetMD.\n  line 9: "PANIC" isn\'t allowed in "Status". Use: On track, Late, Done. [not-in-list]\n  line 9: "Score" is worked out by a formula. [formula-cell]\n  line 7: R-02 was removed. Delete rows in Excel. [row-missing]'
-      },
-      formula: {
-        base: 'R-03 Notes: <code>Check CSV</code>',
-        xl: 'Unchanged',
-        md: 'External edit writes <strong style="color:var(--amber)">=WEBSERVICE("...")</strong>',
-        tone: 'ok', pill: 'pill pill-g', badge: '🛡 Formula Neutralised',
-        title: 'Markdown text can never run as a formula',
-        why: 'Even if an untrusted edit starts with =, +, -, or @, SheetMD forces connectors to write it strictly as literal text. Formulas can only be authored inside Excel.',
-        stamp: 'Stamp: valid',
-        outXl: '<strong>Untouched</strong> until a person accepts. Then stored as plain text, never as a formula.',
-        outMd: 'Preserves the literal characters safely.',
-        next: '<strong>Accept</strong> or <strong>reject</strong> it, like any other change.',
-        log: '✓ Neutralised leading "=" on R-03.Notes\n→ Waiting for a person to accept'
-      }
+    // 04: ways to use it
+    const SETUP = {
+      web: { text: '<p>Nothing to install and no account. Your files stay in your browser and are never uploaded.</p><p><a class="btn" href="editor/">Open the editor</a></p><p class="small muted">Haven’t got a workbook handy? <a href="editor/#guide">Try it with a pretend project</a>. It shows you each step.</p>', code: '1. Drag in your workbook\n2. Press “Link this sheet”, check the preview, then Link\n3. Edit either side. The other one follows\n4. Save, then download both files to keep them' },
+      link: { text: '<p>You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer. Close the workbook in Excel first. Everything runs on your computer.</p><p>Your workbook is renamed to <code>Budget.md.xlsx</code>. The Markdown file and a backup zip are saved beside it.</p>', code: '# Link the sheet called Budget\nnpx sheetmd link Budget.xlsx Budget\n\n# After editing in Excel, update the Markdown\nnpx sheetmd sync .\n\n# See what’s matched and what isn’t\nnpx sheetmd status .' },
+      mcp: { text: '<p>MCP is a common way to give an AI app extra tools. Add this to the settings of an app that supports it, such as Claude Desktop or Cursor. You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer.</p><p>The AI can then read a linked sheet, suggest an edit and see why one was refused. Anything it reads goes to whichever AI service you use.</p>', code: '{\n  "mcpServers": {\n    "sheetmd": {\n      "command": "npx",\n      "args": ["-y", "sheetmd", "mcp"]\n    }\n  }\n}' },
+      git: { text: '<p><code>guard</code> adds instructions to a folder so that coding agents such as Claude Code and Cursor know how to edit linked files.</p><p><code>check</code> looks for broken rules and for files edited without SheetMD. It reports a failure if it finds any, so you can use it before a commit or on a build server.</p>', code: '# Add instructions for coding agents to this folder\nnpx sheetmd guard .\n\n# Check every linked file in this folder\nnpx sheetmd check .' },
+      unzip: { text: '<p>If someone sends you a <code>.md.xlsx</code>, you can get the Markdown out with nothing installed. You can also open it in the <a href="view/">file viewer</a>, which reads it in your browser without uploading it.</p><p>Microsoft Copilot, ChatGPT or Claude can pull it out too, but that sends the file to their service. Don’t do that with a confidential workbook.</p>', code: '1. Make a copy of Budget.md.xlsx\n2. Rename the copy to Budget.zip and open it\n3. Open the customXml folder\n4. Open the item files in Notepad or TextEdit\n   until you find path="markdown/budget.md"' }
     };
-
-    function pickCase(k) {
-      const c = CASES[k];
-      document.getElementById('st-base').innerHTML = c.base;
-      document.getElementById('st-xl').innerHTML = c.xl;
-      document.getElementById('st-md').innerHTML = c.md;
-      document.getElementById('st-shield').className = 'shield ' + c.tone;
-      const b = document.getElementById('st-badge'); b.className = c.pill; b.textContent = c.badge;
-      document.getElementById('st-title').textContent = c.title;
-      document.getElementById('st-why').textContent = c.why;
-      document.getElementById('st-stamp').textContent = c.stamp;
-      document.getElementById('st-out-xl').innerHTML = c.outXl;
-      document.getElementById('st-out-md').innerHTML = c.outMd;
-      document.getElementById('st-next').innerHTML = c.next;
-      document.getElementById('st-log').textContent = c.log;
-      document.querySelectorAll('.lab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.case === k));
-    }
-    document.querySelectorAll('.lab-btn').forEach(btn => btn.addEventListener('click', () => pickCase(btn.dataset.case)));
-    pickCase('agent');
-
-    // Section 05: Agents & Zero-Tool Unzip
-    const AG = {
-      mcp: {
-        title: 'MCP Server for Claude Desktop, Cursor & Copilot Studio',
-        desc: 'Connect desktop AI apps directly to a SheetMD folder without a terminal. If the AI sends an invalid value, the Atomic Gate returns the exact allowed rule so the model fixes itself in one turn.',
-        list: ['Works for non-developers — no shell scripts needed', 'Tools: sheetmd_show, sheetmd_set, sheetmd_add, sheetmd_extract, sheetmd_status, sheetmd_check', 'Runs 100% locally via npx sheetmd mcp'],
-        code: `// mcpServers configuration
-{
-  "mcpServers": {
-    "sheetmd": {
-      "command": "npx",
-      "args": ["-y", "sheetmd", "mcp"]
-    }
-  }
-}
-
-// Example AI tool call
-{
-  "tool": "sheetmd_set",
-  "arguments": {
-    "file": "Risks.md",
-    "id": "R-02",
-    "column": "Status",
-    "value": "Done",
-    "by": "claude-desktop"
-  }
-}`
-      },
-      skill: {
-        title: 'Agent Skill & CLI for Coding Agents',
-        desc: 'Run npx sheetmd guard once to drop AGENTS.md, SKILL.md, Cursor rules, and Claude Code hooks into your project folder.',
-        list: ['Edit one cell cleanly instead of rewriting huge tables', 'PreToolUse hooks catch accidental raw edits before they happen', 'Pure Node 20+ with zero external dependencies'],
-        code: `# Inspect columns, dropdown rules & rows
-npx sheetmd show Risks.md
-
-# Propose a validated, stamped edit (waits for human approval)
-npx sheetmd set Risks.md R-02 Status "Done" --by "claude-code"
-
-# Extract Markdown & verify history from any .md.xlsx
-npx sheetmd extract Plan.md.xlsx --out ./extracted
-
-# Install AGENTS.md, SKILL.md, Cursor rule & hooks
-npx sheetmd guard .`
-      },
-      ci: {
-        title: 'Git Pre-Commit & GitHub Actions Gate',
-        desc: 'Protect linked spreadsheets in version control the same way you lint code. Broken tables or unstamped lone edits fail the pull request automatically.',
-        list: ['Returns exit code 1 with exact line numbers and plain-English fixes', 'Optional .req/ unpacked mode keeps sync history cleanly diffable in Git', 'Zero cloud tokens or external services required'],
-        code: `# .github/workflows/sheetmd.yml
-name: SheetMD Check
-on: [pull_request]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npx sheetmd check .`
-      },
-      unzip: {
-        title: 'Zero-Tool Unzip (Extract Markdown With Nothing Installed)',
-        desc: 'Every .md.xlsx workbook is a standard ZIP archive containing plain, unescaped Markdown and a self-describing README inside Excel Custom XML Parts — so your text is never trapped.',
-        list: [
-          'Manual unzip: rename a copy to .zip, open customXml/, and copy the plain Markdown block in Notepad',
-          'AI assistants: Microsoft Copilot, Claude, or ChatGPT can extract the embedded Markdown. <strong>This sends your file to their service, so don\'t use it for confidential workbooks.</strong>',
-          'Browser offline: drop the file into sheetmd.org/view or your saved SheetMD-Viewer.html with Wi-Fi turned off'
-        ],
-        code: `Manual extraction (Windows / macOS / Linux — zero software):
-
-  1. Copy Plan.md.xlsx and rename it to Plan.md.zip
-  2. Double-click the zip and open the customXml/ folder
-  3. Open item*.xml in Notepad or TextEdit:
-       path="sheetmd-readme.txt"  → plain-English guide
-       path="markdown/risks.md"   → exact readable Markdown
-
-Or ask Microsoft Copilot, Claude, or ChatGPT
-(this sends the file to their service):
-  "Extract the embedded SheetMD Markdown and history from this file."`
-      }
-    };
-    function pickAg(k) {
-      const a = AG[k];
-      document.getElementById('ag-title').textContent = a.title;
-      document.getElementById('ag-desc').textContent = a.desc;
-      document.getElementById('ag-list').innerHTML = a.list.map(x => `<li>${x}</li>`).join('');
-      document.getElementById('ag-code').textContent = a.code;
-      document.querySelectorAll('.ag-tab').forEach(b => b.classList.toggle('active', b.dataset.ag === k));
-    }
-    document.querySelectorAll('.ag-tab').forEach(b => b.addEventListener('click', () => pickAg(b.dataset.ag)));
-    pickAg('mcp');
+    function showSetup(k) { press('setups', 'set', k); $('s-text').innerHTML = SETUP[k].text; $('s-code').textContent = SETUP[k].code; }
+    choose('setups', 'set', showSetup); showSetup('web');
+    all('[data-go]').forEach(a => a.addEventListener('click', () => showSetup(a.dataset.go)));
   </script>
 </body>
 </html>

@@ -1,376 +1,348 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SheetMD Live Demo — Edit Excel &amp; Markdown Together in Your Browser</title>
-  <meta name="description" content="Try SheetMD live in your browser: edit spreadsheet cells and watch Markdown sync, test AI proposals, hit the Atomic Gate, and download a real .md.xlsx + .md pair." />
+  <title>How SheetMD works: a short walkthrough</title>
+  <meta name="description" content="See how a workbook and its Markdown file stay linked, what the engine checks, and where an engine can run. An illustrated walkthrough with made-up data." />
   <!--FAVICON-->
   <style>
     :root {
-      --bg: #ffffff; --surface: #f5f8f9; --surface-2: #eaf0f2; --border: #d5dfe3; --border-s: #e5ecef;
-      --fg: #101820; --muted: #52616b; --primary: #0f766e; --primary-fg: #ffffff;
-      --primary-tint: rgba(15, 118, 110, 0.09); --primary-ring: rgba(15, 118, 110, 0.34);
-      --green: #107c41; --green-tint: rgba(16, 124, 65, 0.10); --green-ring: rgba(16, 124, 65, 0.34);
-      --amber: #b45309; --amber-tint: rgba(180, 83, 9, 0.12); --red: #b91c1c; --red-tint: rgba(185, 28, 28, 0.10);
-      --xl: #107c41; /* Excel bar and green button: same in both themes so white text stays readable */
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --page: #e9eeed; --fg: #0f1b1a; --muted: #4b5f5c; --teal: #0f766e; --on: #ffffff; --wire: #8aa19d; --warn: #a84a08; --red: #b42318; --rule: #c9d4d2; --lit: #d6e8e4;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color-scheme: light;
     }
-    html.dark {
-      --bg: #0b1015; --surface: #121922; --surface-2: #192330; --border: #263342; --border-s: #1d2834;
-      --fg: #eaf0f6; --muted: #93a4b5; --primary: #2dd4bf; --primary-fg: #07211e;
-      --primary-tint: rgba(45, 212, 191, 0.12); --primary-ring: rgba(45, 212, 191, 0.36);
-      --green: #34d399; --green-tint: rgba(52, 211, 153, 0.12); --green-ring: rgba(52, 211, 153, 0.36);
-      --amber: #fbbf24; --amber-tint: rgba(251, 191, 36, 0.14); --red: #f87171; --red-tint: rgba(248, 113, 113, 0.14);
-    }
+    :root.dark { --page: #1b2325; --fg: #edf4f2; --muted: #a9bab6; --teal: #2dd4bf; --on: #06201c; --wire: #6d8480; --warn: #fbbf24; --red: #ff8a80; --rule: #3a494d; --lit: #24383a; color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 var(--font-sans); }
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: var(--font-mono); font-size: 0.9em; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 18px; }
-    .hidden { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--page); color: var(--fg); font: 16px/1.5 var(--sans); }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    a { color: var(--teal); text-underline-offset: 3px; }
 
-    header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; color: var(--fg); }
-    .brand:hover { text-decoration: none; }
-    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); }
-    .pill-ok { background: var(--green-tint); border-color: var(--green-ring); color: var(--green); }
-    .pill-p { background: var(--primary-tint); border-color: var(--primary-ring); color: var(--primary); }
-    .pill-w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber); }
-    .pill-r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
+    /* Frame: a heading, one picture, and one row of buttons. Nothing else. */
+    header { display: flex; align-items: center; gap: 16px; padding: 10px 28px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--fg); text-decoration: none; }
+    .made { margin-left: auto; white-space: nowrap; font-size: 14px; color: var(--muted); }
+    #theme { width: 36px; height: 36px; display: grid; place-items: center; }
+    main { flex: 1; display: flex; flex-direction: column; width: min(1180px, 100%); margin: 0 auto; padding: 0 28px; min-height: 0; }
+    h1, .say { flex: none; }
+    h1 { margin: 0; text-align: center; font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+    h1:focus { outline: 0; }
+    .say { margin: 6px auto 0; max-width: 48em; min-height: 26px; text-align: center; font-size: 17px; color: var(--muted); text-wrap: balance; }
+    footer { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px 28px; background: var(--page); }
+    .left { display: flex; align-items: center; gap: 18px; }
+    #count { font-size: 15px; color: var(--muted); }
+    .mid { display: flex; gap: 10px; min-height: 46px; }
+    .go { padding: 11px 24px; border-radius: 6px; background: var(--teal); color: var(--on); font-weight: 600; text-decoration: none; }
+    .alt { padding: 10px 20px; border: 1px solid var(--wire); border-radius: 6px; color: var(--fg); font-weight: 600; text-decoration: none; }
+    #back { padding: 8px 0; }
+    #back:hover, #view:hover { text-decoration: underline; }
+    #view { justify-self: end; display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; color: var(--muted); }
 
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
-      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 120ms ease;
+    /* Two editor windows, with the engine between them */
+    #stage { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 176px minmax(0, 1fr); margin: 16px 0 6px; min-height: 300px; max-height: 500px; }
+    #stage.wide { grid-template-columns: minmax(0, 1.35fr) 160px minmax(0, 1fr); }
+    #stage > * { grid-row: 1; }
+    .win { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: 7px; background: #fff; color: #1b1b1b; font-size: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 14px 34px rgba(0, 0, 0, .24); color-scheme: light; }
+    .bar { display: flex; align-items: center; gap: 8px; flex: none; height: 34px; padding-left: 10px; color: #fff; font-size: 13px; white-space: nowrap; }
+    .bar b { font-weight: 600; }
+    .bar b:empty { display: none; }
+    .bar > span { overflow: hidden; text-overflow: ellipsis; }
+    .app { width: 18px; height: 18px; flex: none; }
+    .ctl { display: flex; flex: none; margin-left: auto; }
+    .ctl svg { width: 38px; height: 34px; stroke: currentColor; fill: none; }
+    .xl .bar { background: #107c41; } .ed .bar { background: #2b3a42; } .ex .bar { background: #f3cf6b; color: #2a2100; }
+    .menu { display: flex; align-items: center; gap: 16px; flex: none; height: 28px; padding: 0 12px; background: #f5f5f5; color: #444; font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+    .menu b { font-weight: 600; line-height: 24px; color: #0e6b38; box-shadow: 0 2px #107c41; }
+    .rib { display: flex; align-items: center; gap: 13px; flex: none; height: 36px; padding: 0 12px; background: #f5f5f5; border-bottom: 1px solid #d6d6d6; color: #444; font-size: 13px; white-space: nowrap; overflow: hidden; }
+    .rib .f { padding: 1px 8px; background: #fff; border: 1px solid #cfcfcf; font-size: 12px; }
+    .rib hr { width: 1px; height: 20px; margin: 0; border: 0; background: #d0d0d0; }
+    .fx { display: flex; align-items: center; flex: none; height: 26px; border-bottom: 1px solid #d6d6d6; font-size: 13px; }
+    .fx span { width: 58px; text-align: center; border-right: 1px solid #d6d6d6; }
+    .fx i { padding: 0 10px; font-family: Georgia, serif; color: #6b6b6b; }
+    .grid { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .grid table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .grid td, .grid th { height: 27px; padding: 0 8px; border: 1px solid #e1e1e1; text-align: left; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .grid th { height: 22px; padding: 0; background: #f1f1f1; color: #5f5f5f; text-align: center; font-size: 12px; }
+    .grid .hd td { background: #107c41; border-color: #107c41; color: #fff; font-weight: 600; }
+    .grid .n { text-align: right; }
+    .tabs { display: flex; align-items: center; flex: none; height: 28px; padding: 0 12px; background: #f5f5f5; border-top: 1px solid #d6d6d6; color: #555; font-size: 12.5px; }
+    .tabs b { padding: 0 14px; line-height: 27px; background: #fff; color: #0e6b38; font-weight: 600; box-shadow: inset 0 -2px #107c41; }
+    .tabs span { padding: 0 14px; }
+    .doc { flex: 1; min-height: 0; overflow: hidden; padding: 6px 20px; position: relative; }
+    .doc > p { margin: 2px 0 6px; line-height: 21px; }
+    .rec { margin: 0 -8px; padding: 4px 8px 3px; }
+    .rec h2 { margin: 0; font-size: 15px; line-height: 23px; font-weight: 650; }
+    .rec ul { margin: 0; padding-left: 20px; }
+    .rec li { line-height: 22px; }
+    .v { padding: 0 5px; margin-left: -5px; border-radius: 3px; }
+    .v.late, .v.done, .v.wait, .v.stop { margin-left: 1px; }
+    .m { display: none; color: #5c5c5c; }
+    .raw .m { display: inline; } .raw .f { display: none; }
+    .raw, .raw .rec h2 { font: 13px/22px var(--mono); }
+    .raw .rec ul { list-style: none; padding: 0; }
+    .stat { display: flex; align-items: center; gap: 14px; flex: none; height: 28px; padding: 0 12px; background: #f5f5f5; border-top: 1px solid #d6d6d6; color: #555; font-size: 12.5px; }
+    .stat button { line-height: 24px; }
+    .stat button[aria-pressed=true] { color: #111; font-weight: 600; box-shadow: 0 2px #2b3a42; }
+    .stat span { margin-left: auto; }
+    .late { background: #fde0de; color: #9c1c13; } .done { background: #dff1e4; color: #0b5c2e; }
+    .grid tr.on td, .rec.on { background: #dcefe9; }
+    .ids [data-row] { cursor: pointer; } .ids .rec:hover { background: #edf6f3; }
+    .grid td.wait, .v.wait { background: #fff4dc; color: #7a4100; box-shadow: inset 0 0 0 2px #d97706; }
+    .grid td.stop, .v.stop { background: #fde0de; color: #9c1c13; box-shadow: inset 0 0 0 2px #b42318; }
+    .grid td.pick { cursor: pointer; animation: cue 1.5s ease-in-out infinite; box-shadow: inset 0 0 0 2px #107c41; }
+    @keyframes cue { 50% { box-shadow: inset 0 0 0 2px #107c41, 0 0 0 5px rgba(16, 124, 65, .35); } }
+    .grid label { display: flex; align-items: center; gap: 6px; height: 26px; cursor: pointer; }
+    .grid input { width: 15px; height: 15px; margin: 0; flex: none; accent-color: #fff; }
+    .grid .off, .grid .hd td.off { background: #f3f3f3; color: #686868; } .grid .hd td.off { font-weight: 400; border-color: #d6d6d6; }
+    .grid tr.new { animation: rise .45s both; animation-delay: calc(var(--i) * .16s); } @keyframes rise { from { opacity: 0; transform: translateX(60px); } }
+
+    .gut { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 12px; text-align: center; }
+    .disc { display: grid; place-items: center; flex: none; width: 66px; height: 66px; border-radius: 50%; background: var(--c, var(--teal)); color: var(--on); }
+    .disc svg { width: 34px; height: 34px; }
+    .gut strong { margin-top: 6px; }
+    #msg { min-height: 60px; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+    #msg b { display: block; color: var(--c, var(--fg)); }
+    .gut.wait { --c: var(--warn); } .gut.stop { --c: var(--red); }
+    .gut.q .disc, .gut.arrow .disc { background: none; color: var(--muted); font-size: 58px; font-weight: 300; } .gut.q strong, .gut.arrow strong { display: none; }
+    .gut.back .disc svg { transform: scaleX(-1); }
+    #wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    #wires path { fill: none; stroke: var(--w); stroke-width: 2.5; } #wires circle { fill: var(--w); }
+    #chip, .ghost { position: absolute; left: 0; top: 0; z-index: 4; padding: 4px 12px; border-radius: 4px; background: #0f1b1a; color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; }
+    #chip { opacity: 0; }
+    /* One window: the same three parts, joined */
+    .one { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .28)); }
+    .one .win { box-shadow: none; border-radius: 7px 0 0 7px; } .one .ed { border-radius: 0 7px 7px 0; }
+    .one .gut { z-index: 0; background: #fff; color: #1b1b1b; border-inline: 1px solid #d6d6d6; --fg: #1b1b1b; --muted: #555; --teal: #0f766e; --on: #fff; --warn: #a84a08; --red: #b42318; }
+    .one .gut::before { content: ""; position: absolute; inset: 0 -1px auto; height: 34px; background: #107c41; }
+    .one .ed .bar { background: #107c41; } .one .xl .ctl, .one .ed .bar > :not(.ctl) { visibility: hidden; }
+
+    /* File explorer, and an editor with nothing in it */
+    .path { flex: none; padding: 6px 14px; background: #faf6ea; border-bottom: 1px solid #e5dcc0; font-size: 13px; color: #5a5030; }
+    .list { flex: 1; min-height: 0; padding: 6px 0; }
+    .list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 14px; text-align: left; touch-action: none; cursor: grab; }
+    .list button:hover { background: #fdf6df; }
+    .list button svg { width: 28px; height: 34px; flex: none; }
+    .list small { display: block; font-size: 13px; color: #5f5f5f; }
+    .list .cue { animation: file 1.5s ease-in-out infinite; } @keyframes file { 50% { background: #fbe7ab; } }
+    .drop { position: absolute; inset: 10px; display: grid; place-items: center; align-content: center; border: 2px dashed #9db5b0; background: rgba(255, 255, 255, .92); text-align: center; font-size: 15px; color: #4a4a4a; } .drop.over { border-color: #0f766e; background: #e2f2ee; }
+
+    /* Pictures */
+    #pic { flex: 1; display: grid; align-content: center; padding: 14px 0; min-height: 0; }
+    .flow { display: grid; grid-template-columns: 1fr 70px 1.15fr 70px 1fr 70px 1.15fr 70px 1fr; justify-items: center; text-align: center; }
+    .it { max-width: 190px; } .it .ic { display: grid; place-items: center; height: 92px; } .it b { display: block; overflow-wrap: anywhere; } .it p, .hist p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+    .it .disc { width: 80px; height: 80px; }
+    .ln { position: relative; align-self: start; width: 100%; height: 3px; margin-top: 45px; background: var(--wire); }
+    .ln::before, .ln::after { content: ""; position: absolute; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: var(--teal); animation: go 2.6s linear infinite; }
+    .ln::before { animation-direction: reverse; animation-delay: -1.3s; }
+    @keyframes go { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 11px); opacity: 0; } }
+    .hist { grid-column: 4 / 7; margin-top: 8px; } .hist::before { content: ""; display: block; width: 3px; height: 26px; margin: 0 auto 6px; background: var(--wire); }
+    .try { display: grid; grid-template-columns: 1fr 1fr; } .try > div { padding: 6px 56px; text-align: center; } .try > div + div { border-left: 1px solid var(--rule); }
+    .try p { margin: 0 auto 20px; max-width: 24em; color: var(--muted); } .try .num { margin: 0; color: var(--teal); font-weight: 600; } .try h2 { margin: 0 0 4px; font-size: 22px; }
+    .turn { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 18px; } .turn .ln { width: 44px; margin: 0; align-self: center; } .turn .ln::before { display: none; } .turn .disc { width: 52px; height: 52px; } .turn .disc svg { width: 26px; height: 26px; }
+
+    /* The engine inside other tools */
+    #pic.ways { align-content: stretch; grid-template-columns: 208px minmax(0, 1fr); gap: 0 32px; padding: 14px 0 4px; max-height: 560px; }
+    .menuway { display: none; }
+    .places { align-self: center; } .places h2 { margin: 0 0 4px; font-size: 14px; font-weight: 400; color: var(--muted); } .places h2 + button { margin-top: 0; } .places button { display: block; width: 100%; padding: 7px 12px; text-align: left; border-left: 3px solid var(--rule); } .places button:hover { background: var(--lit); } .places button[aria-pressed=true] { border-color: var(--teal); background: var(--lit); font-weight: 650; } .places button:last-of-type { margin-bottom: 14px; } .places section:last-child button:last-of-type { margin-bottom: 0; }
+    .ways figure { display: flex; flex-direction: column; margin: 0; min-height: 0; min-width: 0; } .ways .win { flex: 1; min-height: 296px; cursor: default; } .ways figcaption { padding-top: 10px; font-size: 15px; color: var(--muted); }
+    .ways figcaption b { color: var(--fg); }
+    .body { flex: 1; display: flex; min-height: 0; } .body .grid { min-width: 0; }
+    .e { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #0f766e; color: #fff; } .e svg { width: 14px; height: 14px; } .e.wait { background: #a84a08; } .e.stop { background: #b42318; }
+    .side { flex: none; width: 292px; padding: 8px 14px; background: #fafafa; border-left: 1px solid #d6d6d6; overflow: hidden; } .side h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+    .tell { padding: 8px 0 9px; border-top: 1px solid #dedede; line-height: 1.4; } .tell b { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; } .b { display: inline-block; margin: 7px 8px 0 0; padding: 3px 12px; border-radius: 4px; background: #0f766e; color: #fff; font-size: 13.5px; font-weight: 600; } .b.o { padding: 2px 11px; background: #fff; border: 1px solid #a5b3b0; color: #1b1b1b; }
+    .code { background: #1e2427; color: #dfe7e5; } .code .bar { background: #15191b; } .lines { flex: 1; padding: 8px 0; font: 14px/23px var(--mono); position: relative; min-height: 0; overflow: hidden; } .lines div { white-space: pre; } .lines > div > i { display: inline-block; width: 46px; margin-right: 18px; text-align: right; color: #87979a; font-style: normal; } .lines u { text-decoration: underline wavy #ff8a80; text-underline-offset: 4px; } .lines em { color: #7fd8c9; font-style: normal; }
+    .pop { margin: 4px 24px 6px 64px; padding: 10px 14px; max-width: 520px; background: #2d363a; border: 1px solid #5b6a6e; font: 14px/1.45 var(--sans); white-space: normal !important; } .pop b { display: flex; align-items: center; gap: 8px; } .pop span { color: #7fd8c9; text-decoration: underline; }
+    .code .foot { display: flex; gap: 18px; flex: none; padding: 4px 14px; background: #7d1a12; color: #fff; font-size: 13px; }
+    .addr { display: flex; align-items: center; gap: 12px; flex: none; height: 38px; padding: 0 14px; background: #eceff1; color: #555; font-size: 13.5px; } .addr span { flex: 1; padding: 4px 14px; background: #fff; border-radius: 14px; } .web .bar { background: #d3dadd; color: #1b1b1b; }
+    .ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: none; padding: 9px 14px; background: #fff4dc; border-bottom: 1px solid #ecc888; } .ask .b { margin: 0; } .ask p { margin: 0; flex: 1; min-width: 230px; }
+    .web .doc { flex: .8; border-left: 1px solid #d6d6d6; }
+    .desk .bar { background: #12504a; } .rows { flex: 1; min-width: 0; } .rows div { display: flex; align-items: center; gap: 12px; padding: 9px 18px; border-bottom: 1px solid #e4e4e4; } .rows .on { background: #e2f1ed; } .rows svg { flex: none; } .rows p { margin: 0; line-height: 1.35; color: #444; } .rows p b { display: block; color: #1b1b1b; } .rows .e { margin-left: auto; } .desk .side { width: 330px; }
+    .term { flex: 1; margin: 0; padding: 12px 18px; background: #101517; color: #dfe7e5; font: 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow: hidden; } .term b { color: #fff; } .term .r { color: #ff9b92; } .term .y { color: #fbc64b; }
+    .pr { flex: 1; padding: 16px 24px; } .pr h3 { margin: 0; font-size: 19px; } .pr > p { margin: 2px 0 14px; color: #555; } .pr ul { list-style: none; margin: 0; padding: 0; border: 1px solid #d3d9db; } .pr li { display: flex; gap: 12px; padding: 11px 14px; line-height: 1.4; } .pr li + li { border-top: 1px solid #d3d9db; } .pr li b { display: block; } .pr li small { font-size: 13.5px; color: #4d4d4d; }
+    .chat { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 14px 26px; line-height: 1.45; } .chat p { margin: 0; } .chat .me { align-self: flex-end; padding: 8px 14px; background: #e8edec; border-radius: 6px; } .chat .tool { display: flex; gap: 12px; padding: 10px 14px; border-left: 3px solid #b42318; background: #fdf1f0; } .chat .bar { background: #444; }
+
+    @media (max-height: 640px) and (min-width: 761px) { .rib { display: none; } .gut .disc { width: 56px; height: 56px; } #stage { margin-top: 12px; } footer { padding-block: 9px; } header { padding-top: 6px; } .places button { padding-block: 4px; } .places button:last-of-type { margin-bottom: 8px; } #pic.ways { padding-top: 10px; } .ways figcaption { padding-top: 7px; } .lines { line-height: 21px; } .rows div { padding-block: 8px; } }
+    @media (min-height: 860px) and (min-width: 761px) { main { flex: none; margin-top: auto; } footer { position: static; background: none; width: min(1180px, 100%); margin: 0 auto auto; } .say { min-height: 52px; } #stage { flex: none; height: 500px; } #pic { flex: none; min-height: 516px; } #pic.ways { height: 540px; } }
+    @media (min-width: 761px) and (max-width: 1000px) { #stage { grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr); } #stage.wide { grid-template-columns: minmax(0, 1.4fr) 124px minmax(0, 1fr); } .grid { overflow: auto; } .grid table.c5 { min-width: 440px; } .grid td { padding: 0 5px; } .gut { padding: 0 6px; } .desk .side { width: 240px; } #pic.ways { grid-template-columns: 176px minmax(0, 1fr); gap: 0 20px; } .side { width: 240px; } .bar > span { display: none; } .bar > .ctl { display: flex; } .flow { grid-template-columns: 1fr 30px 1.2fr 30px 1fr 30px 1.2fr 30px 1fr; } .try > div { padding-inline: 24px; } }
+    @media (max-width: 760px) {
+      header, footer, main { padding-inline: 16px; } main { flex: 1 0 auto; } .made { font-size: 13px; } .say { min-height: 50px; font-size: 16px; }
+      footer { grid-template-columns: auto 1fr; } .mid { justify-self: end; flex-wrap: wrap; justify-content: flex-end; } .go { padding-inline: 18px; } .alt { padding-inline: 14px; } #count, #view, #wires { display: none; }
+      #stage, #stage.wide { display: flex; flex-direction: column; flex: none; max-height: none; min-height: 0; } .rib, .menu, #stage .tabs { display: none; } #stage .grid { flex: none; height: 158px; } #stage .doc { flex: none; height: 172px; } #stage .list { flex: none; } #stage.open .ed { order: 3; } #stage.open .ex { order: 1; } #stage.open .gut { order: 2; } #stage.open .xl { order: 3; }
+      .grid td { padding: 0 5px; font-size: 13px; } .grid label { gap: 4px; }
+      .gut { display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; justify-content: stretch; padding: 10px 8px; text-align: left; } .gut .disc { width: 48px; height: 48px; } .gut .disc svg { width: 26px; height: 26px; } .gut strong { display: none; } #msg { min-height: 40px; display: grid; align-content: center; } .gut.q { display: block; padding: 0; height: 56px; } .gut.q .disc { margin: 0 auto; font-size: 44px; } .gut.q #msg { display: none; } .gut.arrow { display: block; padding: 4px; } .gut.arrow .disc { margin: 0 auto; } .gut.arrow #msg { display: none; } .gut .disc svg, .gut.back .disc svg { transform: none; } .gut.arrow .disc svg { transform: rotate(90deg); }
+      #pic { align-content: start; } .flow { grid-template-columns: 1fr; } .it { display: grid; grid-template-columns: 64px 1fr; column-gap: 14px; width: 100%; max-width: none; text-align: left; } .it .ic { height: 60px; grid-row: span 2; } .it .ic svg { max-height: 50px; } .it .disc { width: 56px; height: 56px; } .it b { align-self: end; } .ln { width: 3px; height: 18px; margin: 2px 0 2px 31px; justify-self: start; } .ln::before, .ln::after { display: none; } .hist { grid-column: 1; justify-self: start; margin: 14px 0 0 78px; text-align: left; } .hist::before { display: none; }
+      .try { grid-template-columns: 1fr; gap: 26px; } .try > div { padding: 0; } .try > div + div { border: 0; border-top: 1px solid var(--rule); padding-top: 24px; } .turn .ln { width: 44px; height: 3px; }
+      #pic.ways { grid-template-columns: minmax(0, 1fr); max-height: none; gap: 14px; } .places { display: none; } .menuway { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; } .menuway select { flex: 1; max-width: 230px; height: 44px; padding: 0 10px; font: inherit; font-weight: 600; color: var(--fg); background: var(--lit); border: 1px solid var(--wire); border-radius: 6px; } .ways .body { flex-direction: column; } .side { width: auto; border: 0; border-top: 1px solid #d6d6d6; } .ways .grid { flex: none; height: 157px; } .ways .web .grid { height: 103px; } .desk .side { width: auto; } .grid { overflow-x: auto; } .grid table.c5 { min-width: 500px; } .web .doc { border: 0; } .ways .win { flex: none; min-height: 0; } .lines { font-size: 12.5px; } .lines > div > i { width: 22px; margin-right: 10px; } .pop { margin: 4px 10px 6px; } .lines .far { display: none; } .term { font-size: 12.5px; padding: 12px; overflow-wrap: anywhere; } .chat, .pr { padding: 16px; } .rows div { padding-inline: 12px; }
     }
-    .btn:hover { border-color: var(--primary); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-    .btn-green { background: var(--xl); border-color: var(--xl); color: #ffffff; }
-    .btn-danger { border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
-
-    main { padding-block: 20px 48px; display: flex; flex-direction: column; gap: 16px; }
-    .intro-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
-    }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .banner { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .banner.ok { background: var(--green-tint); border-color: var(--green-ring); }
-    .banner.p { background: var(--primary-tint); border-color: var(--primary-ring); }
-    .banner.r { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
-    .banner.w { background: var(--amber-tint); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
-
-    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: stretch; }
-    .pane { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
-    .pane-head {
-      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12.5px; font-weight: 700;
-    }
-    .pane-head.xl { background: var(--xl); color: #ffffff; border-bottom-color: var(--xl); }
-
-    table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.grid th, table.grid td { border: 1px solid var(--border-s); padding: 0; text-align: left; vertical-align: top; }
-    table.grid thead th { padding: 8px 10px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; }
-    table.grid td.id-cell { padding: 8px 10px; font-family: var(--font-mono); font-weight: 700; background: var(--surface); width: 64px; }
-    table.grid td input, table.grid td select, table.grid td textarea {
-      width: 100%; border: 0; background: transparent; color: var(--fg); font: inherit;
-      padding: 8px 10px; outline: none; display: block;
-    }
-    table.grid td input:focus, table.grid td select:focus, table.grid td textarea:focus { background: var(--primary-tint); }
-    table.grid td.st-late select { background: var(--red-tint); color: var(--red); font-weight: 700; }
-    table.grid td.st-done select { background: var(--green-tint); color: var(--green); font-weight: 700; }
-
-    textarea#md-edit {
-      width: 100%; min-height: 360px; flex: 1; border: 0; padding: 14px 16px; resize: vertical;
-      background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 12.4px; line-height: 1.58; outline: none;
-    }
-    .pane-foot {
-      padding: 9px 14px; border-top: 1px solid var(--border-s); background: var(--surface);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; color: var(--muted);
-    }
-
-    .hist-box { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
-    .hist-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
-    .hist-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border-s); }
-
-    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) and (max-height: 700px) { .made { display: none; } #theme { margin-left: auto; } h1 { font-size: 21px; } .say { min-height: 44px; margin-top: 2px; font-size: 15px; } #stage { margin-top: 8px; } #stage .fx, #stage .grid tr:first-child, #stage .stat { display: none; } #stage .grid { height: 108px; } .gut.q { height: 32px; } .gut.q .disc { width: 32px; height: 32px; font-size: 26px; line-height: 1; } header { padding-top: 6px; } #stage .doc { height: 88px; } .gut { padding-block: 6px; } .gut .disc { width: 40px; height: 40px; } footer { padding-block: 8px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+      .ways .real { flex: 0 1 auto; min-height: 0; } .real img { display: block; width: 100%; height: auto; } .real .dk, html.dark .real .lt { display: none; } html.dark .real .dk { display: block; }
   </style>
+  <script>(function () { let s = null; try { s = localStorage.getItem('sheetmd.theme'); } catch {} if (s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark'); })();</script>
 </head>
 <body>
-
   <header>
-    <div class="wrap top">
-      <a class="brand" href="../">
-        <!--BRAND_ICON-->
-        <span>SheetMD</span>
-        <span class="pill pill-p">Live Protocol Demo</span>
-      </a>
-      <div class="actions">
-        <a class="btn" href="../">← Back to sheetmd.org</a>
-        <button id="btn-dl-pair" class="btn btn-green" type="button">Download Real .md.xlsx + .md (.zip)</button>
-        <button id="btn-reset" class="btn" type="button">Reset</button>
-        <button id="btn-theme" class="btn" type="button" aria-label="Switch theme">Theme</button>
-      </div>
-    </div>
+    <a class="brand" href="../"><!--BRAND_ICON-->SheetMD</a><span class="made">Illustration, made-up data</span>
+    <button id="theme" type="button" aria-label="Switch between light and dark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
   </header>
-
-  <main class="wrap">
-    <!-- Guided Scenarios Strip -->
-    <div class="intro-bar">
-      <div>
-        <strong>Try it live — running the real <code>@sheetmd/core</code> engine in your browser.</strong>
-        <div style="font-size:12.5px;color:var(--muted);">Edit any Excel cell on the left or Markdown on the right, or click a scenario to watch 3-way sync &amp; the Atomic Gate work for real:</div>
-      </div>
-      <div class="actions">
-        <button id="sim-agent" class="btn btn-primary" type="button">Simulate AI Proposal (MCP)</button>
-        <button id="sim-broken" class="btn btn-danger" type="button">Simulate Broken Edit (Hit Gate)</button>
-        <button id="sim-add" class="btn" type="button">+ Add Row</button>
-      </div>
-    </div>
-
-    <!-- Live Status / Gate / Review Banner -->
-    <div id="status-bar" class="banner ok">
-      <div id="status-msg"><strong>✓ Matched.</strong> Edit any cell in Excel or text in Markdown — both sides run through the real SheetMD 3-way engine.</div>
-      <div id="status-actions" class="actions"></div>
-    </div>
-
-    <!-- Side-by-Side Live Excel <-> Markdown Workspace -->
-    <div class="split">
-      <!-- Left: Interactive Spreadsheet -->
-      <div class="pane">
-        <div class="pane-head xl">
-          <span>Plan.md.xlsx — Sheet: Risks</span>
-          <span style="font-weight:500;opacity:0.9;">Edit any cell ↓</span>
-        </div>
-        <div style="overflow-x:auto;flex:1;">
-          <table class="grid">
-            <thead>
-              <tr><th>ID</th><th>Title</th><th>Owner</th><th>Status (list)</th><th>Due (date)</th><th>Description</th></tr>
-            </thead>
-            <tbody id="xl-body"></tbody>
-          </table>
-        </div>
-        <div class="pane-foot">
-          <span>Rules enforced: <code>Owner</code> required · <code>Status</code> ∈ {On track, Late, Done} · <code>Due</code> YYYY-MM-DD</span>
-          <span id="row-count"></span>
-        </div>
-      </div>
-
-      <!-- Right: Live Linked Markdown -->
-      <div class="pane">
-        <div class="pane-head">
-          <span>Risks.md <span id="stamp-pill" class="pill pill-ok" style="margin-left:6px;">Stamp: valid</span></span>
-          <div class="actions">
-            <button id="btn-apply-md" class="btn btn-primary" type="button">Sync Markdown → Excel</button>
-          </div>
-        </div>
-        <textarea id="md-edit" spellcheck="false" aria-label="Linked Markdown editor"></textarea>
-        <div class="pane-foot">
-          <span>Tip: try changing <code>Late</code> to <code>PANIC</code> or deleting <code>R-03</code>, then click Sync to see the Atomic Gate block it.</span>
-          <button id="btn-dl-md" class="btn" type="button">Download Risks.md</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Live Hash-Chained History -->
-    <div class="hist-box">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-        <strong>Hash-Chained Audit Trail (embedded inside <code>Plan.md.xlsx</code>)</strong>
-        <span id="hist-verify" class="pill pill-ok">✓ Chain verified</span>
-      </div>
-      <div id="hist-list" class="hist-list"></div>
+  <main>
+    <h1 id="h" tabindex="-1">How SheetMD works</h1><p class="say" id="say" aria-live="polite"></p>
+    <noscript><p class="say">This walkthrough needs JavaScript. You can <a href="../">read how SheetMD works</a> without it.</p></noscript>
+    <div id="pic" hidden></div>
+    <div id="stage" hidden>
+      <svg id="wires" aria-hidden="true"></svg>
+      <section class="win ex" id="ex" aria-label="File explorer"></section>
+      <section class="win xl" id="xl" aria-label="Spreadsheet editor"></section>
+      <div class="gut" id="gut"><div class="disc" id="disc" aria-hidden="true"></div><strong>Engine</strong><div id="msg" aria-live="polite"></div></div>
+      <section class="win ed" id="ed" aria-label="Text editor"></section>
+      <div id="chip" aria-hidden="true"></div>
     </div>
   </main>
-
-  <!--CORE_BUNDLE-->
+  <footer><div class="left"><button id="back" type="button">Back</button><span id="count"></span></div><div class="mid" id="mid"></div><button id="view" type="button"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path id="vp"/></svg><span></span></button></footer>
   <script>
-    (function() {
-      const saved = (() => { try { return localStorage.getItem('sheetmd.theme'); } catch { return null; } })();
-      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        const d = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {}
-      });
+    const $ = i => document.getElementById(i), still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mark = (d, w = 3.8) => `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const OK = mark('M8 18l6 6 12-14'), PAUSE = mark('M13 10v14M21 10v14', 4.4), NO = mark('M10 10l14 14M24 10L10 24', 4), SAME = mark('M9 13h16M9 21h16'), ARROW = mark('M5 17h23M19 8l9 9-9 9', 3);
+    const paper = (c, x) => (w = 62) => `<svg width="${w}" height="${w * 1.2}" viewBox="0 0 50 60" aria-hidden="true"><path d="M4 0h31l15 15v41a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="${c}"/><path d="M35 0v11a4 4 0 0 0 4 4h11Z" fill="#fff" fill-opacity=".4"/>${x}</svg>`;
+    const XL = paper('#107c41', '<path d="M10 26h30v23H10zM10 34h30M10 41.500h30M22 26v23" fill="none" stroke="#fff" stroke-width="2.6"/>'), MD = paper('#2b5f6b', '<path d="M10 26h14M10 34h30M10 41h30M10 48h20" stroke="#fff" stroke-width="3"/>');
+    const glyph = d => `<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const PEOPLE = glyph('<circle cx="9" cy="8" r="3.200"/><path d="M3 19c0-3.300 2.700-6 6-6s6 2.700 6 6"/><circle cx="17" cy="9" r="2.500"/><path d="M17 13.500c2.500 0 4.300 1.900 4.300 4.500"/>'), TERM = glyph('<rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M6.500 9l3 3-3 3M12.500 15h5"/>');
+    const LINE = '<div class="ln" aria-hidden="true"></div>', disc = i => `<div class="disc">${i}</div>`, e = (s, i) => `<i class="e ${s}">${i}</i>`;
+    const CTL = '<span class="ctl" aria-hidden="true"><svg viewBox="0 0 38 34"><path d="M14 17.500h10"/></svg><svg viewBox="0 0 38 34"><path d="M14.500 12.500h9v9h-9z"/></svg><svg viewBox="0 0 38 34"><path d="M14 12l10 10M24 12L14 22"/></svg></span>';
+    const APP = { xl: '<svg class="app" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="2" fill="#fff"/><path d="M5 5l8 8M13 5l-8 8" stroke="#107c41" stroke-width="2.4"/></svg>', ed: '<svg class="app" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="2" fill="#fff"/><path d="M4 5h10M4 9h10M4 13h6" stroke="#2b3a42" stroke-width="1.800"/></svg>', ex: '<svg class="app" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 3h6l2 2h8v11H1z" fill="#8a6a12"/></svg>' };
+    const bar = (icon, name, kind) => `<div class="bar">${icon}<b>${name}</b><span>${kind}</span>${CTL}</div>`, menu = t => `<div class="menu" aria-hidden="true">${t.split(' ').map(x => x[0] === '*' ? `<b>${x.slice(1)}</b>` : `<span>${x}</span>`).join('')}</div>`;
 
-      const $ = id => document.getElementById(id);
-      const { Book, readKept, writeKept, patch } = M.xlsx;
-      const { Zip } = M.zip;
-      const { Store, newSession, load, verify } = M.history;
-      const { dress, undress } = M.vault;
-      const { setValue } = M.table;
-      const { esc } = M.rich;
-      const P = M.project;
+    /* The made-up lists. The first column is the ID. */
+    const BUDGET = { book: 'Budget.md.xlsx', text: 'Budget.md', tab: 'Budget', cols: ['ID', 'Item', 'Quote', 'Status'], wide: ['58px', '', '82px', '96px'], tight: ['50px', '', '66px', '72px'], rows: [['B-01', 'Espresso machine', '14,200', 'On track'], ['B-02', 'Cool room', '11,800', 'Late'], ['B-03', 'Counter', '18,500', 'On track'], ['B-04', 'Shop sign', '3,200', 'Done']] };
+    const NOTES = { ...BUDGET, cols: [...BUDGET.cols, 'Private notes'], wide: ['66px', '', '92px', '94px', '134px'], tight: ['60px', '', '80px', '80px', '122px'], rows: BUDGET.rows.map((r, i) => [...r, ['Ask for 5% off', 'Slow to reply', 'Hartley is cheaper', 'Paid in cash'][i]]) };
+    const NEEDS = { book: 'Café app.md.xlsx', text: 'Requirements.md', tab: 'Requirements', cols: ['ID', 'Title', 'Priority', 'Status'], wide: ['70px', '', '84px', '82px'], tight: ['60px', '', '66px', '60px'], intro: 'Customers queue to order, then queue again to pay.', rows: [['REQ-01', 'Order from the table', 'High', 'Agreed'], ['REQ-02', 'Show allergens', 'High', 'Draft'], ['REQ-03', 'Split the bill', 'Medium', 'Draft'], ['REQ-04', 'Work on slow wi-fi', 'Medium', 'Built']] };
 
-      let bytes, book, store, link, sheet, mdRaw, stagedBy = null;
-      const human = newSession({ author: { id: 'A-YOU', name: 'You (in browser)' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
-      const ai = newSession({ author: { id: 'A-CLAUDE', name: 'claude-mcp' }, machine: { id: 'M-WEB', name: 'Browser Demo' } });
+    let D = BUDGET, X = [], T = [], flag = {}, cur = '', one = false, raw = false, focus = 1, run = 0, wire = '', off = new Set(), place = 0;
+    const tint = v => v === 'Late' ? 'late' : v === 'Done' ? 'done' : '', money = (c, v) => c === 'Quote' ? '$' + v : v;
+    /* o: ids, ticks, fresh rows, blank sheet */
+    const table = (o = {}) => { const h = D.cols, blank = '<td></td>'.repeat(h.length); return `<table class="c${h.length}"><colgroup><col style="width:${narrow() ? 26 : 30}px">${(narrow() ? D.tight : D.wide).map(w => `<col${w ? ` style="width:${w}"` : ''}>`).join('')}</colgroup><tbody><tr>${['', ...'ABCDE'.slice(0, h.length)].map(c => `<th>${c}</th>`).join('')}</tr>` + (o.blank ? '' : `<tr class="hd"><th>1</th>${h.map((c, j) => `<td class="${c === 'Quote' && !o.ticks ? 'n ' : ''}${off.has(c) ? 'off' : ''}">${o.ticks ? `<label><input type="checkbox" data-col="${c}" ${off.has(c) ? '' : 'checked'} ${j ? '' : 'disabled'}>${c}</label>` : c}</td>`).join('')}</tr>` + X.map((r, i) => `<tr data-row="${i}" style="--i:${i}" class="${o.fresh ? 'new' : ''} ${o.ids && i === focus ? 'on' : ''}"><th>${i + 2}</th>${r.map((v, j) => `<td ${j === 3 ? `id="x${i}"` : ''} class="${h[j] === 'Quote' ? 'n ' : ''}${off.has(h[j]) ? 'off' : j === 3 ? flag['x' + i] || tint(v) : ''}">${money(h[j], v)}</td>`).join('')}</tr>`).join('')) + Array.from({ length: 14 }, (_, i) => `<tr><th>${o.blank ? i + 1 : X.length + i + 2}</th>${blank}</tr>`).join('') + '</tbody></table>'; };
+    const records = (o = {}) => (D.intro ? `<p>${D.intro}</p>` : '') + T.map((r, i) => `<div class="rec ${o.all || o.ids && i === focus ? 'on' : ''}" data-row="${i}" id="r${i}"><h2><span class="m">### </span>${r[0]}${off.has(D.cols[1]) ? '' : ' — ' + r[1]}</h2><ul>${r.slice(2).map((v, j) => off.has(D.cols[j + 2]) ? '' : `<li><span class="m">- **${D.cols[j + 2]}:** </span><b class="f">${D.cols[j + 2]}:</b> <span class="v ${j === 1 ? flag['t' + i] || tint(v) : ''}" ${j === 1 ? `id="t${i}"` : ''}>${v.replace(/(\d),(\d)/, '$1$2')}</span></li>`).join('')}</ul></div>`).join('');
+    let how = {}; const narrow = () => innerWidth < 1000;
+    function draw(o = how) {
+      how = o; const x = $('xl'), t = $('ed'), book = o.book || D.book, text = o.text ?? D.text, cell = o.ids ? 0 : 3, along = x.querySelector('.grid')?.scrollLeft || 0, was = document.activeElement?.dataset?.col;
+      x.innerHTML = bar(APP.xl, o.blank ? '' : book, 'Spreadsheet editor') + menu('File *Home Insert Formulas Data Review View') + '<div class="rib" aria-hidden="true"><span class="f">Aptos Narrow</span><span class="f">11</span><hr><b>B</b><i>I</i><u>U</u><hr><span>$</span><span>%</span><span>.00</span><hr><span>Σ AutoSum</span></div>' + `<div class="fx" aria-hidden="true"><span>${o.blank ? 'A1' : 'AD'[+!!cell] + (focus + 2)}</span><i>fx</i>${o.blank ? '' : X[focus][cell]}</div><div class="grid">${table(o)}${o.dropx || ''}</div><div class="tabs" aria-hidden="true"><b>${o.blank ? 'Sheet1' : D.tab}</b></div>`;
+      t.innerHTML = bar(APP.ed, text, 'Text editor') + menu('File Edit Selection View Help') + `<div class="doc ${raw ? 'raw' : ''}" id="doc">${text ? records(o) : ''}${o.dropt || ''}</div><div class="stat">${text ? `<button type="button" data-raw="0" aria-pressed="${!raw}">Formatted</button><button type="button" data-raw="1" aria-pressed="${raw}">Raw</button>` : ''}<span>Markdown</span></div>`;
+      x.querySelector('.grid').scrollLeft = along; const d = $('doc'), r = $('r' + focus); d.scrollTop = r && !o.all && !o.ticks ? Math.max(0, r.offsetTop - (d.clientHeight - r.offsetHeight) / 2) : 0;
+      if (was) document.querySelector(`[data-col="${was}"]`)?.focus();
+      if (o.act) { const c = $('x' + focus); c.classList.add('pick'); c.onclick = o.act; }
+      lines();
+    }
+    const spot = (el, side) => { const s = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (side === 'l' ? r.left : side === 'r' ? r.right : r.left + r.width / 2) - s.left, y: r.top + r.height / 2 - s.top }; };
+    function lines() {
+      const w = $('wires'); w.innerHTML = ''; if (!wire || $('stage').hidden || !$('x' + focus) || !$('t' + focus)) return;
+      const a = spot(how.ids ? $('x' + focus).parentNode : $('x' + focus), 'r'), b = { x: spot($('doc'), 'l').x + 6, y: spot($((how.ids ? 'r' : 't') + focus)).y }, l = spot($('disc'), 'l'), r = spot($('disc'), 'r'), c = (p, q) => `<path d="M${p.x} ${p.y}C${(p.x + q.x) / 2} ${p.y} ${(p.x + q.x) / 2} ${q.y} ${q.x} ${q.y}"/><circle cx="${p.x}" cy="${p.y}" r="4"/>`;
+      a.x = Math.min(a.x, spot($('xl'), 'r').x); w.style.setProperty('--w', $('gut').classList.contains('wait') ? 'var(--warn)' : $('gut').classList.contains('stop') ? 'var(--red)' : 'var(--teal)'); w.innerHTML = (wire !== 'right' ? c(a, l) : '') + (wire !== 'left' ? c(b, r) : '');
+    }
+    const engine = (state, icon, html) => { $('gut').className = 'gut ' + state; $('disc').innerHTML = icon; $('msg').innerHTML = html; lines(); }, say = t => { $('say').innerHTML = t; };
+    const fine = t => engine('', OK, t || 'Both files match');
+    async function fly(text, from, to) { const c = $('chip'); c.textContent = text; if (still()) return; const o = c.getBoundingClientRect(), at = p => `translate(${p.x - o.width / 2}px, ${p.y - o.height / 2}px)`, a = spot(from), b = spot(to); await c.animate([{ transform: at(a), opacity: 0 }, { transform: at(a), opacity: 1, offset: .15 }, { transform: at(b), opacity: 1, offset: .9 }, { transform: at(b), opacity: 0 }], { duration: 1050, easing: 'ease-in-out' }).finished; }
+    function buttons(...list) { $('mid').innerHTML = ''; list.forEach(([t, f], i) => { const b = document.createElement(typeof f === 'string' && f[0] !== '#' ? 'a' : 'button'); b.textContent = t; b.className = i ? 'alt' : 'go'; if (b.tagName === 'A') b.href = f; else { b.type = 'button'; b.onclick = typeof f === 'string' ? () => { location.hash = f; } : f; } $('mid').append(b); }); }
+    const busy = () => { $('mid').innerHTML = ''; return ++run; };
+    /* Agreed state of the budget at each screen, so Back, Forward and direct links all work */
+    const start = (n = 0) => { D = BUDGET; off = new Set(); X = D.rows.map(r => [...r]); if (n > 0) X[1][3] = 'Done'; if (n > 1) X[2][3] = 'Done'; T = X.map(r => [...r]); };
+    const load = d => { D = d; X = d.rows.map(r => [...r]); T = d.rows.map(r => [...r]); focus = 0; };
 
-      async function initFromSample() {
-        bytes = Uint8Array.from(atob(globalThis.SHEETMD_SAMPLE), c => c.charCodeAt(0));
-        book = await Book.open(bytes);
-        store = new Store(await readKept(book.zip));
-        link = P.project(store).links[0];
-        sheet = await book.sheet(link.sheet);
-        mdRaw = await dress(P.accepted(store, link).text);
-        stagedBy = null;
-        setBanner('ok', '<strong>✓ Matched.</strong> Edit any Excel cell or Markdown line — both sides run through the real SheetMD 3-way engine.');
-        await render();
-      }
+    const it = (i, b, p) => `<div class="it"><div class="ic">${i}</div><b>${b}</b><p>${p}</p></div>`;
+    const PIECES = `<div class="flow">${it(PEOPLE, 'People', 'Work in Excel as usual')}${LINE}${it(XL(), 'Budget.md.xlsx', 'The workbook')}${LINE}${it(disc(OK), 'Engine', 'Checks each change before it crosses')}${LINE}${it(MD(), 'Budget.md', 'The same rows, as text')}${LINE}${it(TERM, 'AI tools and Git', 'Read and edit the text')}<div class="hist"><b>History</b><p>Who changed what, and when</p></div></div>`;
+    const turn = (a, b) => `<div class="turn">${a}${LINE}${disc(OK)}${LINE}${b}</div>`;
+    const TRY = `<div class="try"><div><p class="num">Scenario 1</p><h2>Start from Markdown</h2><p>An AI agent has written your requirements. Turn them into a sheet your team can use.</p>${turn(MD(48), XL(48))}<button class="go" type="button" data-to="#md-open">Start scenario 1</button></div><div><p class="num">Scenario 2</p><h2>Start from Excel</h2><p>You have a workbook. Share some of it as text, and keep the rest to yourself.</p>${turn(XL(48), MD(48))}<button class="go" type="button" data-to="#xl-open">Start scenario 2</button></div></div>`;
 
-      function setBanner(cls, html, actions = []) {
-        const bar = $('status-bar');
-        bar.className = 'banner ' + cls;
-        $('status-msg').innerHTML = html;
-        const box = $('status-actions');
-        box.innerHTML = '';
-        for (const [label, fn, extraCls] of actions) {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'btn ' + (extraCls || '');
-          b.textContent = label; b.addEventListener('click', fn);
-          box.appendChild(b);
-        }
-      }
+    /* What an engine can look like inside other tools. Command line wording is what the real tool prints. */
+    const RULE = '“Nearly” isn’t allowed in “Status”. Use one of: On track, Late, Done.', btn = (t, o) => `<span class="b ${o ? 'o' : ''}">${t}</span>`;
+    const mini = f => { start(1); flag = f; if (f.v) X[0][3] = f.v; const t = table().replace(/ id="x\d"| data-row="\d"/g, ''); flag = {}; return `<div class="grid">${t}</div>`; };
+    const PLACES = [
+      { g: 'Inside an editor', n: 'Browser editor', now: 1, alt: 'The SheetMD browser editor. The budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it.', cap: 'Nothing to install. Your files stay in your browser. <a href="../editor/#sample">Open it with a sample project</a>.',
+        pic: () => `<div class="win real"><img class="lt" src="../img/editor-light.webp" width="2640" height="1320" alt=""><img class="dk" src="../img/editor-dark.webp" width="2640" height="1320" alt="" loading="lazy"></div>` },
+      { g: 'Inside an editor', n: 'Excel add-in', alt: 'Excel with a SheetMD panel beside the sheet. It warns that Nearly isn’t allowed in Status, and offers to accept or reject a change from Claude.', cap: 'A panel beside the sheet shows what’s waiting. Ergoswift is building <a href="https://ergoswift.tools/addin/markdown-sync-demo/#edit" rel="noopener">an add-in like this</a>.',
+        pic: () => `<div class="win xl">${bar(APP.xl, 'Budget.md.xlsx', 'Excel')}${menu('File Home Insert Formulas Data View *SheetMD')}<div class="body">${mini({ x0: 'stop', x2: 'wait' })}<div class="side"><h3>${e('', OK)}SheetMD</h3><div class="tell"><b>${e('stop', NO)}Edit on hold</b>Budget.md, line 12: ${RULE}<br>${btn('Put the old text back')}</div><div class="tell"><b>${e('wait', PAUSE)}Claude suggests</b>B-03 Counter: On track to Done<br>${btn('Accept')}${btn('Reject', 1)}</div></div></div></div>` },
+      { g: 'Inside an editor', n: 'Text editor extension', alt: 'A text editor with Budget.md open. The word Nearly on line 12 is underlined in red, and a message lists the words that are allowed.', cap: 'An extension underlines the problem while you type, like a spelling checker.',
+        pic: () => `<div class="win code">${bar(APP.ed, 'Budget.md', 'Text editor')}<div class="lines"><div class="far"><i>7</i><em># Budget</em></div><div class="far"><i>8</i></div><div><i>9</i><em>### B-01 — Espresso machine</em></div><div><i>10</i></div><div><i>11</i>- **Quote:** 14200</div><div><i>12</i>- **Status:** <u>Nearly</u></div><div class="pop"><b>${e('stop', NO)}SheetMD</b>${RULE}<br><span>Change to On track</span></div><div><i>13</i></div><div class="far"><i>14</i><em>### B-02 — Cool room</em></div></div><div class="foot"><span>SheetMD: 1 problem</span><span>Line 12</span></div></div>` },
+      { g: 'Inside an editor', n: 'Desktop app', alt: 'A desktop app listing four linked workbooks and whether each one matches its text. Budget is selected, with a change from Claude to accept or reject, and its history.', cap: 'An app can watch a whole folder and show you what needs a decision.',
+        pic: () => `<div class="win desk">${bar(`<span class="app">${OK}</span>`, 'Linked files', 'Desktop app')}<div class="body"><div class="rows">${[['Budget', 'wait', PAUSE, '1 change to accept'], ['Suppliers', '', OK, 'Matched'], ['Risks', 'wait', PAUSE, 'Text needs updating'], ['Café app', 'stop', NO, '1 edit on hold']].map(([n, s, i, t], k) => `<div class="${k ? '' : 'on'}">${XL(24)}<p><b>${n}.md.xlsx</b>${t}</p>${e(s, i)}</div>`).join('')}</div><div class="side"><h3>Budget</h3><div class="tell"><b>${e('wait', PAUSE)}Claude suggests</b>B-03 Counter: On track to Done<br>${btn('Accept')}${btn('Reject', 1)}</div><div class="tell"><b>History</b>Priya changed B-02 to Done<br>Priya changed B-04 to Done</div></div></div>` },
+      { g: 'Behind the scenes', n: 'Command line', now: 1, alt: 'A terminal running npx sheetmd. Setting the status to Nearly is refused. Setting it to Done is written and waits for a person.', cap: 'Type a command, or let a script do it. It needs Node.js.',
+        pic: () => `<div class="win">${bar(APP.ed, 'Terminal', '').replace('class="bar"', 'class="bar" style="background:#2b3a42"')}<pre class="term"><b>&gt; npx sheetmd set Budget.md B-01 Status Nearly</b>
+<span class="r">Not changed.</span>
+Budget.md: held back. 1 problem. The sheet still uses the last accepted version.
+  line 12: “Nearly” isn't allowed in “Status”. Use one of: On track, Late, Done.
 
-      async function render() {
-        $('xl-body').innerHTML = sheet.rows.map(r => {
-          const id = r[sheet.key], st = r.Status || 'On track';
-          const stCls = st === 'Late' ? 'st-late' : st === 'Done' ? 'st-done' : '';
-          return `<tr>
-            <td class="id-cell">${esc(id)}</td>
-            <td><input data-id="${esc(id)}" data-col="Title" value="${esc(r.Title || '')}" /></td>
-            <td><input data-id="${esc(id)}" data-col="Owner" value="${esc(r.Owner || '')}" /></td>
-            <td class="${stCls}"><select data-id="${esc(id)}" data-col="Status">${['On track', 'Late', 'Done'].map(o => `<option${o === st ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
-            <td><input data-id="${esc(id)}" data-col="Due" value="${esc(r.Due || '')}" style="font-family:var(--font-mono);width:112px;" /></td>
-            <td><input data-id="${esc(id)}" data-col="Description" value="${esc(r.Description || '')}" /></td>
-          </tr>`;
-        }).join('');
-        $('row-count').textContent = `${sheet.rows.length} rows`;
+<b>&gt; npx sheetmd set Budget.md B-01 Status Done</b>
+Written to Budget.md. It’s waiting for a person to accept it, and Budget.md.xlsx changes then.
 
-        $('xl-body').querySelectorAll('input, select').forEach(el => {
-          el.addEventListener('change', async () => {
-            await applyExcelEdit(el.dataset.id, el.dataset.col, el.value);
-          });
-        });
+<b>&gt; npx sheetmd status</b>
+<span class="y">→ Budget.md.xlsx [Budget]  Budget.md  A change in the Markdown is waiting for a person</span></pre></div>` },
+      { g: 'Behind the scenes', n: 'Git check', now: 1, alt: 'A list of checks on a proposed change in Git. The SheetMD check has failed because of line 12, so the change can’t be merged.', cap: 'Your Git server can run the check on every change, so nobody else has to.',
+        pic: () => `<div class="win web">${bar('', 'Update the budget', 'Git website')}<div class="pr"><h3>Update the budget</h3><p>Marcus wants to merge 1 change into main</p><ul><li>${e('stop', NO)}<span><b>SheetMD check failed</b><small>Budget.md, line 12: ${RULE}</small></span></li><li>${e('', OK)}<span><b>Spelling check passed</b></span></li><li>${e('stop', NO)}<span><b>This can’t be merged yet</b><small>Fix the failed check first.</small></span></li></ul></div></div>` },
+      { g: 'Behind the scenes', n: 'AI assistant', now: 1, alt: 'A chat with an AI assistant. It tries to set the status to Nearly, SheetMD refuses, and the assistant asks which allowed status to use.', cap: 'The assistant edits through SheetMD, so a bad edit is refused and it can correct itself.',
+        pic: () => `<div class="win">${bar('', 'AI assistant', '').replace('class="bar"', 'class="bar" style="background:#3d3d46"')}<div class="chat"><p class="me">The espresso machine is nearly done. Update the budget.</p><div class="tool">${e('stop', NO)}<p><b>SheetMD: not changed</b><br>${RULE}</p></div><p>“Nearly” isn’t one of the statuses in your workbook, so I haven’t changed anything. Should I leave it as On track?</p></div></div>` }];
+    function ways() {
+      const p = PLACES[place], groups = [...new Set(PLACES.map(x => x.g))];
+      $('pic').innerHTML = `<label class="menuway">Where the engine runs<select>${groups.map(g => `<optgroup label="${g}">${PLACES.map((x, i) => x.g === g ? `<option value="${i}" ${i === place ? 'selected' : ''}>${x.n}</option>` : '').join('')}</optgroup>`).join('')}</select></label><div class="places">${groups.map(g => `<section><h2>${g}</h2>${PLACES.map((x, i) => x.g === g ? `<button type="button" data-place="${i}" aria-pressed="${i === place}">${x.n}</button>` : '').join('')}</section>`).join('')}</div><figure><div style="display:contents" role="img" aria-label="${p.alt}">${p.pic().replace('class="win', 'aria-hidden="true" class="win')}</div><figcaption><b>${p.now ? 'You can use this today.' : 'An example of what a tool could look like.'}</b> ${p.cap}</figcaption></figure>`;
+      $('pic').querySelectorAll('figure input, figure button').forEach(b => { b.tabIndex = -1; });
+    }
 
-        $('md-edit').value = mdRaw;
-        const h = load(store, link.id).slice().reverse();
-        const bad = await verify(store);
-        $('hist-verify').textContent = bad.length ? `! ${bad.length} issue(s)` : `✓ Chain verified (${h.length} transactions)`;
-        $('hist-verify').className = bad.length ? 'pill pill-r' : 'pill pill-ok';
-        $('hist-list').innerHTML = h.map(t => {
-          const desc = (t.changes || []).map(c => c.kind === 'new' ? `Added ${c.row}` : c.col ? `${c.row} · ${c.col}: "${c.from ?? ''}" → "${c.to ?? ''}"` : c.kind).join('; ');
-          return `<div class="hist-row"><div><strong>${esc(t.author?.name || 'Unknown')}</strong> <span class="pill" style="margin-left:4px;">${esc(t.from || 'edit')}</span> — ${esc(desc)}</div><span style="font-family:var(--font-mono);color:var(--muted);">${esc((t.at || '').replace('T', ' ').slice(0, 16))}</span></div>`;
-        }).join('');
-      }
+    /* Opening a file: click it, drag it across, or use the main button */
+    function openFile(files, name, to, left, into) {
+      $('stage').classList.add('open'); $('ex').innerHTML = bar(APP.ex, '', 'File explorer') + '<div class="path">Documents › Café</div><div class="list">' + files.map(([n, p, i]) => `<button type="button" data-file="${n}" class="${n === name ? 'cue' : ''}">${i(28)}<span>${n}<small>${p}</small></span></button>`).join('') + '</div>';
+      $('ex').style.gridColumn = left ? 1 : 3; $(into === 'x' ? 'ed' : 'xl').hidden = true; engine('arrow ' + (left ? '' : 'back'), ARROW, '');
+      const go = () => { location.hash = to; }, wrong = () => say(`That one isn’t part of this scenario. Open ${name}.`); buttons([`Open ${name}`, go]);
+      $('ex').querySelectorAll('[data-file]').forEach(b => { let from = null, ghost = null, moved = false; const win = $(into === 'x' ? 'xl' : 'ed'), hit = v => { const r = win.getBoundingClientRect(); return v.clientX > r.left && v.clientX < r.right && v.clientY > r.top && v.clientY < r.bottom; }, end = () => { ghost?.remove(); ghost = from = null; win.querySelector('.drop')?.classList.remove('over'); }, open = () => b.dataset.file === name ? go() : wrong();
+        b.onpointerdown = v => { if (v.button) return; from = v; moved = false; b.setPointerCapture(v.pointerId); };
+        b.onpointermove = v => { if (!from || !moved && Math.hypot(v.clientX - from.clientX, v.clientY - from.clientY) < 6) return; moved = true; if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.style.position = 'fixed'; ghost.textContent = b.dataset.file; document.body.append(ghost); } ghost.style.transform = `translate(${v.clientX + 10}px, ${v.clientY + 8}px)`; win.querySelector('.drop').classList.toggle('over', hit(v)); };
+        b.onpointerup = v => { const drop = moved && hit(v); end(); if (drop) open(); }; b.onpointercancel = end; b.onclick = () => { if (!moved) open(); moved = false; }; });
+    }
 
-      async function commitBook() {
-        const z = Zip.read(bytes);
-        await writeKept(z, Object.fromEntries(store.files));
-        bytes = await z.write();
-        book = await Book.open(bytes);
-        sheet = await book.sheet(link.sheet);
-      }
-
-      async function applyExcelEdit(id, col, value) {
-        try {
-          bytes = await patch(book, sheet, { writes: [{ id, col, to: value }] });
-          book = await Book.open(bytes);
-          sheet = await book.sheet(link.sheet);
-          const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
-          await commitBook();
-          mdRaw = await dress(r.text);
-          stagedBy = null;
-          $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
-          setBanner('ok', `<strong>✓ Synced from Excel → Markdown.</strong> Updated <code>${esc(id)}.${esc(col)}</code>, refreshed the stamp, and recorded the transaction.`);
-          await render();
-        } catch (e) {
-          setBanner('r', `<strong>Excel write blocked:</strong> ${esc(e.message)}`);
-        }
-      }
-
-      async function syncFromMarkdown({ from = 'markdown', session = human } = {}) {
-        const incoming = undress($('md-edit').value);
-        const r = await P.sync(store, link, sheet, incoming, { session, strict: true, from });
-        if (r.hold) {
-          $('stamp-pill').textContent = 'Held by Atomic Gate'; $('stamp-pill').className = 'pill pill-r';
-          const errs = r.problems.map(p => `line ${p.line}: ${esc(p.message)} [${esc(p.code)}]`).join('<br>');
-          setBanner('r', `<strong>✋ Held whole by the Atomic Gate!</strong> Plan.md.xlsx stayed 100% untouched:<div style="margin-top:4px;font-family:var(--font-mono);font-size:12px;">${errs}</div>`, [
-            ['Restore Agreed Markdown', async () => { mdRaw = await dress(P.accepted(store, link).text); $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>✓ Restored</strong> to the workbook’s last agreed copy.'); await render(); }, 'btn-primary']
-          ]);
-          return;
-        }
-        if (r.writes.length || r.add.length) {
-          bytes = await patch(book, sheet, r);
-          book = await Book.open(bytes);
-          sheet = await book.sheet(link.sheet);
-          const r2 = await P.sync(store, link, sheet, r.text, { session, from });
-          mdRaw = await dress(r2.text);
-        } else {
-          mdRaw = await dress(r.text);
-        }
-        await commitBook();
-        stagedBy = null;
-        $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok';
-        setBanner('ok', `<strong>✓ Accepted &amp; synced Markdown → Excel.</strong> Both files match and history is updated.`);
-        await render();
-      }
-
-      $('btn-apply-md').addEventListener('click', () => syncFromMarkdown({ from: stagedBy ? 'file' : 'markdown', session: stagedBy ? ai : human }));
-
-      // Scenario 1: Simulate AI MCP Proposal (staged, waiting for human Accept/Reject)
-      $('sim-agent').addEventListener('click', async () => {
-        const agreed = P.accepted(store, link).text;
-        const proposed = setValue(agreed, 'R-01', 'Status', 'On track');
-        mdRaw = await dress(proposed, 'claude-mcp');
-        stagedBy = 'claude-mcp';
-        $('md-edit').value = mdRaw;
-        $('stamp-pill').textContent = 'Stamp: valid (by claude-mcp)'; $('stamp-pill').className = 'pill pill-p';
-        setBanner('p', '<strong>⏳ AI Proposal Staged (by claude-mcp):</strong> Proposed changing <code>R-01.Status</code> → <strong>On track</strong>. Passed the Atomic Gate — Plan.md.xlsx waits until you decide:', [
-          ['✓ Accept into Excel', () => syncFromMarkdown({ from: 'file', session: ai }), 'btn-green'],
-          ['✕ Reject', async () => { mdRaw = await dress(P.accepted(store, link).text); stagedBy = null; $('stamp-pill').textContent = 'Stamp: valid'; $('stamp-pill').className = 'pill pill-ok'; setBanner('ok', '<strong>Rejected.</strong> Plan.md.xlsx untouched and Risks.md restored.'); await render(); }, 'btn-danger']
-        ]);
-      });
-
-      // Scenario 2: Simulate Rogue/Broken Edit hitting the Atomic Gate
-      $('sim-broken').addEventListener('click', async () => {
-        const broken = $('md-edit').value.replace('- **Status:** Late', '- **Status:** PANIC').replace('- **Status:** On track', '- **Status:** PANIC');
-        $('md-edit').value = broken;
-        await syncFromMarkdown({ from: 'file', session: ai });
-      });
-
-      // Scenario 3: Add new row cleanly
-      $('sim-add').addEventListener('click', async () => {
-        const nextNum = sheet.rows.length + 1;
-        const id = 'R-' + String(nextNum).padStart(2, '0');
-        bytes = await patch(book, sheet, { add: [{ ID: id, Title: 'New linked item', Owner: 'Alex', Status: 'On track', Due: '2027-02-01', Description: 'Added live in browser demo.' }] });
-        book = await Book.open(bytes);
-        sheet = await book.sheet(link.sheet);
-        const r = await P.sync(store, link, sheet, undress(mdRaw), { session: human, from: 'sheet' });
-        await commitBook();
-        mdRaw = await dress(r.text);
-        setBanner('ok', `<strong>✓ Added ${id}</strong> in Excel — automatically synced into Risks.md with formatting preserved.`);
-        await render();
-      });
-
-      function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
-      $('btn-dl-md').addEventListener('click', () => dl(new Blob([$('md-edit').value], { type: 'text/markdown;charset=utf-8' }), 'Risks.md'));
-      $('btn-dl-pair').addEventListener('click', async () => {
-        const z = new Zip();
-        z.set('Plan.md.xlsx', bytes);
-        z.set('Risks.md', $('md-edit').value);
-        dl(new Blob([await z.write()], { type: 'application/zip' }), 'SheetMD-Sample-Pair.zip');
-      });
-      $('btn-reset').addEventListener('click', initFromSample);
-
-      initFromSample();
-    })();
+    const SCREENS = {
+      start: { h: 'Excel says Late. The text file says Done. Which one’s right?', s: 'People keep lists in Excel. AI tools and developers work in text files. Keep a copy of each, and they drift apart.', next: 'pieces',
+        go() { start(); focus = 1; T[1][3] = 'Done'; flag = { x1: 'stop', t1: 'stop' }; draw({ book: 'Budget.xlsx' }); engine('q', '?', ''); buttons(['See how SheetMD links them', '#pieces']); } },
+      pieces: { n: 1, h: 'One list, linked in two files', s: 'People and AI tools each keep the file they already use. An engine sits between the two and checks every change.', back: 'start', next: 'match', pic: () => { $('pic').innerHTML = PIECES; } },
+      match: { n: 2, view: 1, h: 'Every row has a matching record', s: 'They’re matched by ID, so a row can move and stay linked. Pick another row to see its record.', back: 'pieces', next: 'excel',
+        go() { start(); focus = 1; wire = 'both'; $('stage').classList.add('ids'); draw({ ids: 1 }); pick(1); } },
+      excel: { n: 3, view: 1, h: 'Change the workbook, and the text follows', s: 'The cool room is finished. Change its status to Done.', back: 'match', next: 'text',
+        go() { start(); focus = 1; const act = async () => { const k = busy(); X[1][3] = 'Done'; wire = 'left'; draw({}); engine('', SAME, 'Checking'); await fly('Done', $('x1'), $('disc')); if (k !== run) return; wire = 'both'; fine('<b>Follows the rules</b>'); await fly('Done', $('disc'), $('t1')); if (k !== run) return; T[1][3] = 'Done'; draw({}); fine('<b>Follows the rules</b>Text updated'); say('The engine checked the change, then updated the text.'); next(); }; draw({ act }); fine(); buttons(['Change it to Done', act]); } },
+      text: { n: 4, view: 1, h: 'Change the text, and the workbook waits for you', s: 'Claude thinks the counter is finished too, and edits the text file.', back: 'excel', next: 'stopped',
+        go() { start(1); focus = 2; draw({}); fine(); buttons(['Let Claude edit the text', async () => { const k = busy(); T[2][3] = 'Done'; flag = { t2: 'wait' }; wire = 'right'; draw(); await fly('Done', $('t2'), $('disc')); if (k !== run) return; flag = { t2: 'wait', x2: 'wait' }; draw(); engine('wait', PAUSE, '<b>Waiting for you</b>On track, or Done?'); say('The edit follows the rules, but the workbook doesn’t change until a person says yes.');
+          const end = async yes => { const k = busy(); flag = {}; if (yes) { wire = 'left'; draw(); fine('<b>Accepted</b>'); await fly('Done', $('disc'), $('x2')); if (k !== run) return; X[2][3] = 'Done'; wire = 'both'; } else { T[2][3] = 'On track'; wire = ''; } draw(); fine(yes ? '<b>Accepted</b>Both files match' : '<b>Rejected</b>The text is back as it was'); say(yes ? 'You said yes, so the workbook has it too.' : 'You said no, so nothing changed in the workbook.'); next(); };
+          buttons(['Accept', () => end(true)], ['Reject', () => end(false)]); }]); } },
+      stopped: { n: 5, view: 1, h: 'Some changes can’t go through', s: 'Marcus types a status that isn’t in the workbook’s list.', back: 'text', next: 'install',
+        go() { start(2); focus = 0; draw({}); fine(); const both = async () => { const k = busy(); X[0][3] = 'Late'; T[0][3] = 'Done'; flag = { x0: 'wait', t0: 'wait' }; wire = 'both'; draw(); engine('wait', SAME, 'Comparing'); await Promise.all([fly('Late', $('x0'), $('disc'))]); if (k !== run) return; await fly('Done', $('t0'), $('disc')); if (k !== run) return; engine('wait', PAUSE, '<b>Two answers</b>Late in Excel, Done in the text'); say('The engine never picks for you. It shows both and waits.'); const keep = v => { X[0][3] = T[0][3] = v; flag = {}; draw(); fine(`<b>You kept ${v}</b>Both files match`); say('You chose, and both files agree again.'); next(); }; buttons(['Keep Late', () => keep('Late')], ['Keep Done', () => keep('Done')]); };
+          buttons(['Let Marcus type it', async () => { const k = busy(); T[0][3] = 'Nearly'; flag = { t0: 'stop' }; wire = 'right'; draw(); engine('', SAME, 'Checking'); await fly('Nearly', $('t0'), $('disc')); if (k !== run) return; engine('stop', NO, '<b>On hold</b>“Nearly” isn’t allowed. Use On track, Late or Done'); say('The engine says what’s wrong, and the workbook is never touched.'); buttons(['Put the old text back', () => { start(2); flag = {}; wire = ''; draw(); fine(); say('Now two people change the same cell at once, one in each file.'); buttons(['Change both', both]); }]); }]); } },
+      install: { n: 6, h: 'Do I need to install anything?', s: 'Not to open or edit the files. Only the checking needs an engine, and it can run inside tools you already use.', back: 'stopped', next: 'try', wide: 1, pic: ways },
+      try: { h: 'Now see one set up', s: 'Pick where you’re starting from.', back: 'install', pic: () => { $('pic').innerHTML = TRY; $('mid').innerHTML = ''; } },
+      'md-open': { of: 'Scenario 1', n: 1, h: 'Open the text file', s: 'Your AI agent saved its requirements here. Click the file, or drag it onto the text editor.', back: 'try',
+        go() { load(NEEDS); draw({ blank: 1, text: '', dropt: '<div class="drop">Drop Requirements.md here</div>' }); openFile([['Requirements.md', 'Written by an AI agent', MD], ['Menu photos.zip', 'Not needed here', paper('#7a6a3a', '<path d="M25 18v32" stroke="#fff" stroke-width="5" stroke-dasharray="5 4"/>')]], 'Requirements.md', '#md-find', true, 't'); } },
+      'md-find': { of: 'Scenario 1', n: 2, h: 'The engine finds the records', s: 'Each heading with its own ID can become a row. Ordinary writing stays in the text file.', back: 'md-open',
+        go() { load(NEEDS); draw({ blank: 1, all: 1 }); fine('<b>Found 4 records</b>REQ-01 to REQ-04'); buttons(['Turn them into a sheet', '#md-linked']); } },
+      'md-linked': { of: 'Scenario 1', n: 3, view: 1, h: 'Now it’s a sheet and a text file', s: 'Your team can sort, filter and edit it in Excel. Your agent keeps using the text.', back: 'md-find',
+        go() { load(NEEDS); draw({ fresh: 1, ids: 1 }); const k = run; how = { ids: 1 }; setTimeout(() => { if (k === run) { wire = 'both'; lines(); } }, still() ? 0 : 1000); $('stage').classList.add('ids'); fine('<b>Linked</b>4 rows match 4 records'); done(['Try scenario 2', '#xl-open']); } },
+      'xl-open': { of: 'Scenario 2', n: 1, h: 'Open your workbook', s: 'It’s an ordinary Excel file. Click it, or drag it onto the spreadsheet editor.', back: 'try',
+        go() { load(NOTES); draw({ blank: 1, dropx: '<div class="drop">Drop Budget.xlsx here</div>' }); openFile([['Budget.xlsx', 'Your workbook', XL], ['Floor plan.pdf', 'Not needed here', paper('#8c2f26', '<path d="M12 27h26v20H12zM25 27v20" fill="none" stroke="#fff" stroke-width="2.600"/>')]], 'Budget.xlsx', '#xl-pick', false, 'x'); } },
+      'xl-pick': { of: 'Scenario 2', n: 2, wideStage: 1, h: 'Pick the columns to share', s: 'Untick anything you’d rather keep to yourself. The text on the right changes as you go.', back: 'xl-open',
+        go() { load(NOTES); off = new Set(['Private notes']); draw({ ticks: 1, book: 'Budget.xlsx', text: 'Preview' }); shared(); buttons(['Link these columns', '#xl-linked']); } },
+      'xl-linked': { of: 'Scenario 2', n: 3, view: 1, wideStage: 1, h: 'Now the text file exists too', s: 'Both files sit in your folder. The workbook has .md added to its name, so everyone can see it’s linked.', back: 'xl-pick',
+        go() { const kept = picked; load(NOTES); off = new Set(kept); wire = 'both'; $('stage').classList.add('ids'); draw({ ids: 1 }); fine('<b>Linked</b>4 rows match 4 records'); done(['Try scenario 1', '#md-open']); } }
+    };
+    let picked = ['Private notes'];
+    const next = () => buttons(['Next', '#' + SCREENS[cur].next]), done = a => { buttons(['Try it with real files', '../editor/#sample'], a); $('say').innerHTML += ' <a href="../#status">See what works today</a>'; };
+    const pick = i => { focus = i; draw(); if (cur === 'match') engine('', SAME, `<b>${X[i][0]} is ${X[i][0]}</b>The same item in both files`); };
+    const shared = () => { const n = D.cols.length - off.size; engine('', OK, `<b>${n} columns shared</b>${off.size ? [...off].join(', ') + (off.size > 1 ? ' stay' : ' stays') + ' in the workbook' : 'Nothing kept back'}`); };
+    function show() {
+      run++; cur = SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'start'; const s = SCREENS[cur]; flag = {}; wire = ''; off = new Set(); how = {}; $('chip').getAnimations().forEach(a => a.cancel());
+      $('h').textContent = s.h; say(s.s); $('pic').hidden = !s.pic; $('pic').className = s.wide ? 'ways' : ''; $('stage').hidden = !!s.pic; $('stage').className = (one && s.view ? 'one ' : '') + (s.wideStage ? 'wide' : ''); $('xl').hidden = $('ed').hidden = false; $('ex').hidden = !/open$/.test(cur); $('xl').style.gridColumn = 1; $('gut').style.gridColumn = 2; $('ed').style.gridColumn = 3;
+      $('back').style.visibility = s.back ? '' : 'hidden'; $('count').textContent = !s.n ? '' : s.of ? `${s.of}, step ${s.n} of 3` : `${s.n} of 6`; $('view').hidden = !s.view; $('view').querySelector('span').textContent = one ? 'Show as two windows' : 'Show as one window'; $('vp').setAttribute('d', one ? 'M1 2h7v12H1zM12 2h7v12h-7z' : 'M1 2h18v12H1zM10 2v12');
+      if (s.pic) s.pic(); if (s.go) s.go(); if (s.next && !s.go) next(); else if (cur === 'match') next(); scrollTo(0, 0);
+    }
+    $('back').onclick = () => { location.hash = SCREENS[cur].back; }; $('view').onclick = () => { one = !one; show(); };
+    $('theme').onclick = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} };
+    document.addEventListener('click', v => { const q = s => v.target.closest(s), r = q('[data-raw]'), o = q('#stage.ids [data-row]'), p = q('[data-place]'), t = q('[data-to]'); if (r) { raw = r.dataset.raw === '1'; draw(); document.querySelector(`[data-raw="${+raw}"]`)?.focus(); } if (o) pick(+o.dataset.row); if (p) { place = +p.dataset.place; ways(); document.querySelector(`[data-place="${place}"]`).focus({ preventScroll: true }); } if (t) location.hash = t.dataset.to; });
+    document.addEventListener('change', v => { if (v.target.matches('.menuway select')) { place = +v.target.value; ways(); document.querySelector('.menuway select').focus({ preventScroll: true }); return; } const c = v.target.dataset?.col; if (!c) return; off[v.target.checked ? 'delete' : 'add'](c); picked = [...off]; draw(); shared(); });
+    addEventListener('hashchange', () => { show(); $('h').focus({ preventScroll: true }); }); let size = narrow(); addEventListener('resize', () => { if (size === narrow() || $('stage').hidden || /open$/.test(cur)) return lines(); size = narrow(); draw(); }); show();
   </script>
 </body>
 </html>

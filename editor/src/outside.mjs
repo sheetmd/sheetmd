@@ -1,0 +1,38 @@
+/* Edits made by something that isn't running SheetMD: an AI in another editor, or a person in Excel.
+   They're written straight to the saved file, the way another program would, and left for SheetMD to find. */
+import { h, avatar, plural } from './ui.mjs';
+import { parse, setValue, update } from '../../core/table.mjs';
+import { cellFault } from '../../core/gate.mjs';
+import { Book, patch, isNumber, colName } from '../../core/xlsx.mjs';
+import { undress } from '../../core/vault.mjs';
+import { lightOf } from '../../core/items.mjs';
+
+const dec = new TextDecoder(), enc = s => new TextEncoder().encode(s), base = p => p.replace(/^.*\//, ''), top = t => /^---\n[\s\S]*?\n---/.exec(t)?.[0] || '';
+export const KINDS = [['ai', 'An AI edits the Markdown in another editor'], ['row', 'An AI deletes a row from the Markdown'], ['excel', 'Someone edits the workbook in Excel, without SheetMD'], ['both', 'Both files change in the same place']];
+
+/* Works on any linked pair. The values are chosen from what's in it. */
+export async function plan(kind, { files, book, md, link }) {
+  const raw = dec.decode(files.f.get(md)).replace(/\r\n?/g, '\n'), text = undress(raw), m = parse(text).model, look = m.look, rows = m.rows.filter(r => r[m.key] && !lightOf(look, r)), B = await Book.open(files.f.get(book)), sheet = await B.sheet(link.sheet); sheet.key = m.key;
+  const free = m.columns.filter(c => c !== m.key && !look.formulas[c]), listed = free.find(c => look.lists[c]), num = free.find(c => !look.lists[c] && rows.length && rows.every(r => !r[c] || isNumber(r[c])) && rows.some(r => r[c])), words = free.find(c => !look.lists[c] && c !== num && rows.some(r => /[a-z]/i.test(r[c] || ''))), sum = m.columns.find(c => look.formulas[c]), at = i => rows[((i % rows.length) + rows.length) % rows.length], inSheet = (id, c) => sheet.rows.find(r => r[m.key] === id)?.[c];
+  const other = (c, v, far = 0) => look.lists[c] ? look.lists[c].filter(x => x !== v)[far % Math.max(1, look.lists[c].length - 1)] : c === num ? String(Math.round((+v || 100) * (far ? 1.2 : 1.05) / 10) * 10) : far ? `${v} (checked)` : `${v}, revised`, edits = [], cells = []; let next = text;
+  const type = (r, c, to) => { const f = look.formulas[c] ? 1 : cellFault(look, c, to) ? 1 : 0; edits.push({ id: r[m.key], col: c, from: r[c] ?? '', to, bad: !!f }); next = setValue(next, r[m.key], c, to); };
+  if (kind === 'ai') { const a = num || words; if (a) type(at(2), a, other(a, at(2)[a])); if (listed) { const r = rows.find(r => r !== at(2) && r[listed]) || at(0); type(r, listed, look.lists[listed].includes('Finished') ? 'Not sure' : 'Finished'); } if (sum) { const r = rows.findLast(r => r !== at(2)) || at(0); type(r, sum, String((+r[sum] || 0) + 100)); } }
+  else if (kind === 'row') { const r = at(-2), n = parse(text).model; n.rows = n.rows.filter(x => x[m.key] !== r[m.key]); n.merges = []; edits.push({ id: r[m.key], gone: true, bad: true }); const L = parse(text), i = L.model.rows.findIndex(x => x[m.key] === r[m.key]); if (look.layout) { const q = L.at.pieces.find(x => x.row === i); next = [...L.lines.slice(0, q.from), ...L.lines.slice(L.lines[q.to] === '' ? q.to + 1 : q.to)].join('\n'); } else next = L.lines.filter((_, j) => j !== L.at.rows[i]).join('\n'); void update; }
+  else if (kind === 'excel') { const a = num || words || listed; cells.push({ id: at(1)[m.key], col: a, to: other(a, inSheet(at(1)[m.key], a)) }); if (listed) cells.push({ id: at(0)[m.key], col: listed, to: other(listed, inSheet(at(0)[m.key], listed)) }); }
+  else { const c = listed && look.lists[listed].length > 2 ? listed : num || words || listed, r = at(2); type(r, c, other(c, r[c], 1)); cells.push({ id: r[m.key], col: c, to: other(c, inSheet(r[m.key], c), 0) }); }
+  const out = { kind, md, book, link, edits, cells: cells.map(c => ({ ...c, from: inSheet(c.id, c.col) ?? '' })), sheet, writes: [] };
+  if (next !== text) { const after = top(raw) + next.slice(top(next).length); out.lines = diff(raw.split('\n'), after.split('\n')); out.writes.push([md, enc(after)]); } if (cells.length) out.writes.push([book, await patch(B, sheet, { writes: cells })]); return out;
+}
+/* Only whole lines are ever changed, added or taken out, so a plain walk down both is enough. */
+function diff(a, b) { const o = []; let i = 0, j = 0; while (i < a.length || j < b.length) { if (a[i] === b[j]) { o.push({ n: j + 1, t: b[j] }); i++; j++; continue; } const gone = a.slice(i).findIndex(x => x === b[j]); if (b.length < a.length && gone > 0) { for (let k = 0; k < gone; k++) o.push({ k: 'del', t: a[i + k] }); i += gone; continue; } o.push({ k: 'del', t: a[i] }, { k: 'ins', n: j + 1, t: b[j] }); i++; j++; } return o; }
+
+/* What the other program's window would look like, with the edit in it. */
+export function picture(p) {
+  const near = (L, by = 2) => { const keep = new Set(); L.forEach((l, i) => { if (l.k) for (let k = i - by; k <= i + by; k++) keep.add(k); }); const o = []; let gap = false; L.forEach((l, i) => { if (keep.has(i) || i < 5) { o.push(l); gap = false; } else if (!gap) { o.push({ gap: true }); gap = true; } }); return o; };
+  const win = (who, app, name, body, note) => h('figure', { class: 'owin' }, h('header', {}, avatar(who, 20), h('b', {}, who.name), h('span', {}, app), h('span', { class: 'grow' }), h('code', {}, name)), body, h('figcaption', {}, note));
+  const word = (l, i, L) => { if (!l.k) return l.t; const o = l.k === 'ins' ? L[i - 1]?.t : L[i + 1]?.t; if (o == null || !L[i + (l.k === 'ins' ? -1 : 1)]?.k) return l.t; let a = 0, b = l.t.length, c = o.length; while (a < b && a < c && l.t[a] === o[a]) a++; while (b > a && c > a && l.t[b - 1] === o[c - 1]) { b--; c--; } return [l.t.slice(0, a), h('mark', {}, l.t.slice(a, b)), l.t.slice(b)]; };
+  const out = []; if (p.lines) { const L = near(p.lines); out.push(win({ name: 'AI assistant', colour: '#475569', ai: true }, 'in another text editor', base(p.md), h('div', { class: 'ocode', tabindex: '0', role: 'region', 'aria-label': `${base(p.md)} in another editor` }, L.map((l, i) => l.gap ? h('div', { class: 'gap' }, '⋯') : h('div', { class: l.k || '' }, h('span', { class: 'ln1', 'aria-hidden': 'true' }, l.k === 'del' ? '−' : l.k === 'ins' ? '+' : l.n), h('span', {}, word(l, i, L) || ' ')))), 'SheetMD isn’t running in this editor, so nothing warns the AI.')); }
+  if (p.cells.length) { const s = p.sheet, i0 = Math.max(0, Math.min(...p.cells.map(c => s.rows.findIndex(r => r[s.key] === c.id))) - 1), rows = s.rows.slice(i0, i0 + 5); out.push(win({ name: 'Someone', colour: '#107c41' }, 'in Excel, with no add-in', base(p.book), h('div', { class: 'tw-x', tabindex: '0', role: 'region', 'aria-label': `${base(p.book)} in Excel` }, h('table', { class: 'mini xl' }, h('tr', {}, h('th', {}), s.columns.map((c, i) => h('th', {}, colName(s.box.c + i)))), h('tr', {}, h('th', {}, String(s.box.r + 1)), s.columns.map(c => h('td', {}, h('b', {}, c)))), rows.map((r, i) => h('tr', {}, h('th', {}, String(s.box.r + 2 + i0 + i)), s.columns.map(c => { const e = p.cells.find(x => x.id === r[s.key] && x.col === c); return h('td', { class: e ? 'hit' : '' }, e ? [h('del', {}, e.from || 'blank'), ' ', h('ins', {}, e.to)] : (r[c] || '').slice(0, 60)); }))))), 'Excel saves it like any other change. It doesn’t know there’s a Markdown file.')); }
+  return h('div', { class: 'owins' }, out);
+}
+export const summary = p => { const n = p.edits.length; return p.kind === 'row' ? `${p.edits[0].id} was deleted from ${base(p.md)}.` : p.kind === 'both' ? `${p.cells[0].id} · ${p.cells[0].col} was changed in both files.` : p.kind === 'excel' ? `${plural(p.cells.length, 'cell')} changed in ${base(p.book)}.` : `${plural(n, 'edit')} saved to ${base(p.md)}.`; };

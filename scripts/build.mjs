@@ -1,6 +1,7 @@
 /* Builds SheetMD release artifacts (zero external dependencies):
    1. examples/project/   — Real self-contained SheetMD v0.2 sample workbook (Plan.md.xlsx + Risks.md + Actions.md + AGENTS.md)
-   2. site/view/index.html & site/dist/SheetMD-Viewer.html — Self-contained zero-upload browser & offline HTML viewer */
+   2. site/view/index.html & site/dist/SheetMD-Viewer.html — Self-contained zero-upload browser & offline HTML viewer
+   3. site/demo/index.html — Illustrated walkthrough with made-up data. It doesn’t run the engine. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { Book, newWorkbook, writeKept, patch } from '../core/xlsx.mjs';
 import { Zip } from '../core/zip.mjs';
@@ -106,7 +107,8 @@ async function buildSampleProject() {
 }
 
 const sample = await buildSampleProject();
-const coreBundle = await bundle(['rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'].map(n => `../core/${n}.mjs`));
+const CORE = ['rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'];
+const coreBundle = await bundle(CORE.map(n => `../core/${n}.mjs`));
 const sampleB64 = Buffer.from(sample.bytes).toString('base64');
 const iconB64 = Buffer.from(read('../site/icon.svg')).toString('base64');
 const iconUri = `data:image/svg+xml;base64,${iconB64}`;
@@ -115,10 +117,9 @@ const tpl = read('./viewer-template.html')
   .replace('<!--BRAND_ICON-->', () => `<img src="${iconUri}" alt="SheetMD" width="26" height="26" style="display:block;" />`);
 const builtViewer = tpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBundle}\nglobalThis.SHEETMD_SAMPLE = "${sampleB64}";\n</script>`);
 
-const demoTpl = read('./demo-template.html')
+const builtDemo = read('./demo-template.html')
   .replace('<!--FAVICON-->', () => `<link rel="icon" type="image/svg+xml" href="${iconUri}" />`)
   .replace('<!--BRAND_ICON-->', () => `<img src="${iconUri}" alt="SheetMD" width="28" height="28" style="display:block;" />`);
-const builtDemo = demoTpl.replace('<!--CORE_BUNDLE-->', () => `<script>\n${coreBundle}\nglobalThis.SHEETMD_SAMPLE = "${sampleB64}";\n</script>`);
 
 mkdirSync(at('../site/view/'), { recursive: true });
 mkdirSync(at('../site/demo/'), { recursive: true });
