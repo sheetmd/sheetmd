@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://sheetmd.org"><strong>Website &amp; Walkthrough (sheetmd.org)</strong></a> ·
+  <a href="https://sheetmd.org/docs/"><strong>Docs</strong></a> ·
   <a href="https://sheetmd.org/editor/"><strong>Browser Editor</strong></a> ·
   <a href="spec/SPEC.md"><strong>Open Spec v0.2</strong></a> ·
   <a href="spec/MANIFESTO.md"><strong>7-Rule Manifesto</strong></a> ·
