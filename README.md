@@ -1,171 +1,248 @@
-<p align="center">
-  <img src="assets/sheetmd-logo.jpg" alt="SheetMD logo" width="160" />
-</p>
+<h1 align="center">
+  <a href="https://sheetmd.org/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.webp">
+      <img src="assets/readme/hero-light.webp" width="100%" alt="SheetMD: the open bridge between Markdown and Excel">
+    </picture>
+  </a>
+</h1>
 
-<h1 align="center">SheetMD</h1>
+**Business runs on spreadsheets. AI works best in text.** SheetMD is an open set of rules that keeps an Excel sheet and a Markdown file matched, with people in charge of what changes.
 
-<p align="center">
-  <strong>Keep any Excel sheet and a plain Markdown file safely in sync — for humans, Git, and AI agents.</strong><br/>
-  <em>An initiative of <a href="https://ergoswift.tools">Ergoswift</a> · Apache-2.0 Licence · Zero dependencies · Local-first</em>
-</p>
+**[Website](https://sheetmd.org)** &nbsp;·&nbsp; **[See it step by step](https://sheetmd.org/how-it-works/)** &nbsp;·&nbsp; **[Try it in your browser](https://sheetmd.org/editor/#guide)** &nbsp;·&nbsp; **[Build with it](https://sheetmd.org/build/)** &nbsp;·&nbsp; **[Read the spec](spec/SPEC.md)**
 
-<p align="center">
-  <a href="https://sheetmd.org"><strong>Website &amp; Walkthrough (sheetmd.org)</strong></a> ·
-  <a href="https://sheetmd.org/editor/"><strong>Browser Editor</strong></a> ·
-  <a href="spec/SPEC.md"><strong>Open Spec v0.2</strong></a> ·
-  <a href="spec/MANIFESTO.md"><strong>7-Rule Manifesto</strong></a> ·
-  <a href="examples/project/"><strong>Sample Files</strong></a>
-</p>
+> [!NOTE]
+> **Beta.** SheetMD is still being developed, and things may change. Keep a copy of any file before you link it. [See what works today](#where-its-up-to).
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-0f766e?style=flat-square" alt="Apache-2.0 Licence" /></a>
-  <a href="spec/SPEC.md"><img src="https://img.shields.io/badge/spec-v0.2%20draft-107c41?style=flat-square" alt="Spec v0.2 Draft" /></a>
-  <img src="https://img.shields.io/badge/dependencies-0-0f766e?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/node-%3E%3D20-107c41?style=flat-square" alt="Node 20+" />
-</p>
+<a href="https://sheetmd.org/how-it-works/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/readme/story-still-dark.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/story-still-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/story-dark.png">
+    <img src="assets/readme/story-light.png" width="100%" alt="An animated story. AI agents struggle with a spreadsheet. Rick links a text copy, and now every agent, person and script can read it. He changes one file and the other follows. Joe edits the text in Notepad, so his change waits until Rick accepts it, and then both files match again.">
+  </picture>
+</a>
 
----
+<sub>Steps marked “Planned” aren’t built yet. The full story takes 39 pictures: <a href="https://sheetmd.org/how-it-works/">see it step by step</a>.</sub>
 
-## What SheetMD Does (In 10 Seconds)
+## One list, kept in two places
 
-You already have an Excel workbook (say, `Budget.xlsx`, with a sheet called `Risks`).
-SheetMD lets you link **any sheet you choose** to a plain Markdown file so **Excel users**, **Git**, and **AI agents** can work on the same data without breaking colours, formulas, charts, or overwriting each other.
+<a href="https://sheetmd.org/#why">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/why-dark.webp">
+    <img src="assets/readme/why-light.webp" width="100%" alt="People keep the list in Excel. AI tools want it as text, so someone copies the sheet into a text file. Then the two drift apart: one says the cool room is Done and the other says Late, and nobody knows which is right.">
+  </picture>
+</a>
 
-**No mandatory folder templates. No extra config files required. Just your file:**
+## SheetMD keeps them matched
 
-```text
-FROM THIS (what you already have):
-  Budget.xlsx                         (any ordinary Excel workbook)
+It isn’t another app to move to. It’s a protocol: a set of rules that Excel add-ins, editors and AI tools can all follow.
 
-TO THIS — Option A (paired in a folder, for Git & AI agents):
-  Budget.md.xlsx  ⇄  Risks.md         (1 linked .md per sheet you choose)
+<a href="https://sheetmd.org/#what">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/what-dark.webp">
+    <img src="assets/readme/what-light.webp" width="100%" alt="People use the workbook, Budget.md.xlsx. AI agents and scripts use the text file, Budget.sheet.md. SheetMD keeps the two matched, in both directions.">
+  </picture>
+</a>
 
-OR THIS — Option B (single portable file, e.g. to email or share):
-  Budget.md.xlsx                      (sync state & readable Markdown travel inside Excel)
-```
+- **The spreadsheet stays in charge.** It’s still an ordinary workbook. Anyone can open it in Excel with nothing installed.
+- **The text file stays readable.** It’s plain text, so an AI tool, a script or a person can read it as it is.
 
-- **`Budget.md.xlsx`** is still a 100% standard Excel workbook — anyone can open it in plain Excel with nothing installed.
-- **`Risks.md`** is plain GitHub-Flavored Markdown for one sheet you chose to link. Want to link a second sheet later? Add a second `.md`. Don't need one? Don't link it.
-- Everything else (`AGENTS.md`, hooks, `.req/` Git unpack mode) is **100% optional**.
+## What happens when something changes
 
----
+<a href="https://sheetmd.org/#how">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/changes-dark.webp">
+    <img src="assets/readme/changes-light.webp" width="100%" alt="1. Someone edits either file. 2. SheetMD compares three copies: the spreadsheet, the text file, and the last copy both agreed on. 3. If only the spreadsheet changed, the text file is updated. If the text was edited elsewhere, it waits for a person to accept it. If both changed the same cell, a person picks one.">
+  </picture>
+</a>
 
-## Why Use SheetMD Instead of Converters or Scripts?
+## What’s inside the two files
 
-| Problem Today | How SheetMD Solves It |
-| --- | --- |
-| **One-way converters drift** (`Excel → .md`) | True **two-way, field-level 3-way sync** (Sheet vs. Markdown vs. Last Agreed Copy). Disagreements show both values — never "newest wins." |
-| **Scripts wreck real workbooks** (`openpyxl`, `pandas`) | Patches cells in place without rebuilding the workbook. Colours, rules, formulas, merges (`↑`, `←`), and charts live in a hidden `<!-- excel -->` block; pivots & macros stay untouched. |
-| **AI agents hallucinate or break tables** | **Atomic validation gate** checks every external/AI edit as one transaction. Any broken dropdown, edited formula, missing row, or lone edit holds the whole change back with exact line numbers. |
-| **Formula injection & silent deletions** | Text from Markdown starting with `=` stays literal text; text edits can never delete an agreed row; AI proposals wait for human approval. |
+<a href="https://sheetmd.org/#files">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/files-dark.webp">
+    <img src="assets/readme/files-light.webp" width="100%" alt="The workbook holds your sheets as you left them, and, hidden inside, the last agreed copy and the history. The text file holds a short header that names its workbook, your rows with their IDs, and a note at the end for what plain text can’t show, such as colours and formulas.">
+  </picture>
+</a>
 
----
+[See how a sheet becomes text](https://sheetmd.org/build/#format)
 
-## Create Your First Linked `.md.xlsx` in 60 Seconds
+## Try it
 
-Requires **Node 20+** (zero npm dependencies to install).
+### In your browser
 
-### 1. Link any sheet in your own Excel workbook
+Nothing to install, and your files stay in your browser. The guide uses a pretend café budget, so none of your own files are involved.
+
+<a href="https://sheetmd.org/editor/#guide">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/editor-dark.webp">
+    <img src="assets/readme/editor-light.webp" width="100%" alt="The browser editor, with the café budget as a spreadsheet on the left and as text on the right. Two suggested changes are waiting to be accepted or rejected.">
+  </picture>
+</a>
+
+**[Open the guide](https://sheetmd.org/editor/#guide)**
+
+### On your computer
+
+You need [Node.js](https://nodejs.org) 20 or newer. Close the workbook in Excel, then:
 
 ```bash
-# Links the "Risks" sheet in Budget.xlsx → creates Budget.md.xlsx + Risks.md
-node cli/sheetmd.mjs link Budget.xlsx Risks
+npx sheetmd link Budget.xlsx Budget   # link the sheet called Budget, and keep a backup
+npx sheetmd status .                  # do the two files match?
+npx sheetmd sync .                    # update the text after an edit in Excel
+npx sheetmd check .                   # did an edit skip SheetMD, or break a rule?
 ```
 
-*(Rather not install anything? Do the same in the **[browser editor](https://sheetmd.org/editor/)**. Your files stay in your browser. Don't have a workbook handy? Its [guide](https://sheetmd.org/editor/#guide) walks you through a pretend project, or try [`examples/project/`](examples/project/).)*
+Your workbook is renamed `Budget.md.xlsx`, and `Budget.md` is the sheet as text.
 
-### 2. Inspect rules & propose a validated edit (as a human, script, or AI agent)
+<details>
+<summary><b>Connect an AI app</b></summary>
+<br>
 
-```bash
-# See columns, dropdown lists, formulas, and rows
-node cli/sheetmd.mjs show examples/project/Risks.md
-
-# Propose a cell change (validated by the Atomic Gate, stamped, and queued for review)
-node cli/sheetmd.mjs set examples/project/Risks.md R-02 Status "Done" --by "claude-code"
-
-# Check a folder for rule violations or direct lone edits (exits 1 on error — great for Git / CI)
-node cli/sheetmd.mjs check examples/project
-```
-
-### 3. Connect an AI Assistant via MCP (Claude Desktop, Grok Build (formerly Cursor), Copilot Studio)
+Add this to the MCP settings of an app that supports it, such as Claude Desktop or Grok Build (formerly Cursor):
 
 ```json
 {
   "mcpServers": {
-    "sheetmd": {
-      "command": "node",
-      "args": ["/path/to/sheetmd/mcp/server.mjs"]
-    }
+    "sheetmd": { "command": "npx", "args": ["-y", "sheetmd", "mcp"] }
   }
 }
 ```
 
-Tools exposed: `sheetmd_show`, `sheetmd_set`, `sheetmd_add`, `sheetmd_extract`, `sheetmd_status`, `sheetmd_check`, `sheetmd_restore`.
-
-### 4. Optional: Add Agent Skills & Hooks to a Repo
-
-```bash
-# Drops optional AGENTS.md, SKILL.md, Grok Build (formerly Cursor) rule & Claude Code hooks into your folder
-node cli/sheetmd.mjs guard ./my-project
-```
-
-### 5. Embed SheetMD Into Your Own App (Obsidian, VS Code, Web, Tools)
-
-```js
-import { parse, check, reconcile, extractWorkbook } from './core/index.mjs';
-```
-
-Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/sheetmd.mjs` with `npx sheetmd`, and import from `'sheetmd'`.)*
-
----
-
-## Repository Map
-
-| Path | Description |
-| --- | --- |
-| [`spec/`](spec/SPEC.md) | SheetMD v0.2 Open Specification: [SPEC](spec/SPEC.md), [MANIFESTO](spec/MANIFESTO.md), [FORMAT](spec/FORMAT.md), [PROTOCOL](spec/PROTOCOL.md), [TEMPLATE](spec/TEMPLATE.md), [STORAGE](spec/STORAGE.md) |
-| [`core/`](core/index.mjs) | Pure zero-dependency JS reference engine (parser, 3-way merge, Atomic Gate, OOXML patcher, hash-chained history, extractor) |
-| [`cli/`](cli/sheetmd.mjs) | Command-line runner (`link`, `show`, `set`, `add`, `check`, `status`, `sync`, `extract`, `guard`, `pack`, `unpack`, `mcp`) |
-| [`mcp/`](mcp/server.mjs) | Zero-dependency JSON-RPC 2.0 stdio MCP server |
-| [`skills/`](skills/sheetmd/SKILL.md) | Optional multi-agent Skill (`SKILL.md`), `AGENTS.md`, Grok Build (formerly Cursor) rule, and Claude Code hooks |
-| [`examples/project/`](examples/project/) | Real linked `Plan.md.xlsx` + `Risks.md` sample pair |
-| [`editor/`](editor/README.md) | Source of the browser editor: a spreadsheet and text editor side by side, running the engine in the page |
-| [`site/`](site/index.html) | Public website & illustrated walkthrough for [sheetmd.org](https://sheetmd.org) |
-| [`tests/`](tests/sheetmd.test.mjs) | Conformance test suite (`npm test`) |
-
----
-
-## Ecosystem & Commercial Excel Studio
-
-SheetMD's specification, reference engine, CLI, Skills, and MCP server are **Apache-2.0 open source forever**.
-
-- **Website & Walkthrough:** [sheetmd.org](https://sheetmd.org)
-- **Browser Editor:** [sheetmd.org/editor](https://sheetmd.org/editor/)
-- **Live Excel Authoring Studio:** Excel doesn't render Markdown natively. For live split-screen editing inside Excel — with visual template design, in-sheet change radar, one-click Review queues, Word/PDF publishing, and 30-day backups — see **[Ergoswift](https://ergoswift.tools)**.
-
-<details>
-<summary><strong>Recipient utilities:</strong> Need to inspect or extract Markdown from a standalone <code>.md.xlsx</code> without SheetMD installed?</summary>
-
-- **Plain Excel:** Double-click `Plan.md.xlsx` — it opens as a normal workbook immediately.
-- **CLI extract:** `node cli/sheetmd.mjs extract Plan.md.xlsx`
-- **Local browser utility:** Open [sheetmd.org/view](https://sheetmd.org/view/) *(zero uploads, CSP `connect-src 'none'`)* or save [SheetMD-Viewer.html](site/dist/SheetMD-Viewer.html) for offline use.
-- **Zero-tool unzip / AI assistant:** Rename a copy to `.zip` and read `customXml/item*.xml` (`path="markdown/<sheet>.md"`), or drop it into Microsoft Copilot / Claude / ChatGPT and ask it to extract the embedded SheetMD Markdown.
+It can read a linked sheet, suggest an edit and add a row. Its edits wait for a person to accept them. Whatever it reads goes to that AI service.
 
 </details>
 
----
-
-## Local Development & Contributing
+<details>
+<summary><b>Teach a coding agent</b></summary>
+<br>
 
 ```bash
-npm run build    # Rebuild examples/project/Plan.md.xlsx & viewer bundle
-npm test         # Run conformance tests
-npm run preview  # Preview site locally at http://localhost:4322/ (or double-click preview.cmd)
+npx sheetmd guard .
 ```
 
-Contributions, spec feedback, and third-party connectors are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
-Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Ergoswift.
+This adds instructions for Claude Code, Grok Build (formerly Cursor) and other coding agents to a folder, so they know how to edit linked files. The safety checks it adds only run on Windows for now.
 
-## Support Daniel’s work
+</details>
+
+<details>
+<summary><b>Use it in your own app</b></summary>
+<br>
+
+The engine is plain JavaScript with no dependencies. This reads the text out of a linked workbook:
+
+```js
+import { readFile } from 'node:fs/promises';
+import { extractWorkbook } from 'sheetmd';
+
+const book = await extractWorkbook(await readFile('Budget.md.xlsx'));
+console.log(book.links[0].markdown);
+```
+
+</details>
+
+<details>
+<summary><b>Someone sent you a linked workbook?</b></summary>
+<br>
+
+Open it in Excel as usual. To get the text out, run `npx sheetmd extract Budget.md.xlsx`, or drop it into the [file viewer](https://sheetmd.org/view/), which doesn’t upload it. You can also [do it with nothing installed](https://sheetmd.org/build/#unzip).
+
+</details>
+
+## Where you can run it
+
+**Ready now**
+
+<table>
+  <tr>
+    <td align="center" width="210"><img src="assets/readme/icons/web.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/editor/#guide">Web browser</a></b><br><sub>Edit both files side by side</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/prompt.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#link">npm</a></b><br><sub>Link, sync and check files</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/chat.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#ai">Claude</a></b><br><sub>Reads a sheet, suggests edits</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/rules.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#agents">Grok Build</a></b><br><sub>Formerly Cursor. Learns the rules</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="210"><img src="assets/readme/icons/agent.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#ai">Other AI apps</a></b><br><sub>Any app that can use MCP</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/git.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#git">Git</a></b><br><sub>Check files before you commit</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/javascript.svg" width="40" alt=""><br><b><a href="https://sheetmd.org/build/#app">JavaScript</a></b><br><sub>Build it into your own app</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/pc.svg" width="40" alt=""><br><b>Windows</b><br><sub>Where it’s built and tested</sub></td>
+  </tr>
+</table>
+
+**Still to come.** Want one sooner? [Help build it](CONTRIBUTING.md).
+
+<table>
+  <tr>
+    <td align="center" width="210"><img src="assets/readme/icons/sheet.svg" width="40" alt=""><br><b>Excel add-in</b><br><sub>Coming. Paid, from Ergoswift</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/code.svg" width="40" alt=""><br><b>VS Code</b><br><sub>Help wanted</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/notes.svg" width="40" alt=""><br><b>Obsidian</b><br><sub>Help wanted</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/cloud.svg" width="40" alt=""><br><b>Google Sheets</b><br><sub>Help wanted</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="210"><img src="assets/readme/icons/grid.svg" width="40" alt=""><br><b>LibreOffice</b><br><sub>Help wanted</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/script.svg" width="40" alt=""><br><b>Python</b><br><sub>Help wanted</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/laptop.svg" width="40" alt=""><br><b>Mac</b><br><sub>Should work. Not tested</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/linux.svg" width="40" alt=""><br><b>Linux</b><br><sub>Should work. Not tested</sub></td>
+  </tr>
+</table>
+
+## Seven rules SheetMD will never break
+
+1. **Nothing is dropped silently.** If text can’t show it, like a colour or a chart, it’s written in a note or kept in the workbook.
+2. **Files stay standard.** Both open in the programs you already have, with or without SheetMD.
+3. **No server and no second master.** The workbook is the one agreed record. Its history travels inside it.
+4. **The newest edit doesn’t automatically win.** If both files changed the same cell, you see both values.
+5. **An edit that breaks a rule is held back whole.** You’re told which line to fix.
+6. **Agents propose. Humans dispose.** AI tools put their name on each suggestion, and a person decides.
+7. **Compare meaning, not punctuation.** Two ways of writing the same thing count as the same.
+
+The full wording is in the [manifesto](spec/MANIFESTO.md).
+
+## Where it’s up to
+
+Version 0.2, a working draft.
+
+| Works today | Not yet |
+| --- | --- |
+| Linking a sheet and making its text file | Updating a workbook while it’s open in Excel |
+| Holding back an edit that breaks a rule | Going back to an old version with one click |
+| AI suggestions, with a name on each one | Stopping a Git commit automatically |
+| Accepting or rejecting them in the browser editor | The name `Budget.sheet.md` everywhere. The command line still writes `Budget.md` |
+
+## Help build it
+
+- **Try it on a real workbook.** Tell us what broke or confused you: [report a problem](https://github.com/sheetmd/sheetmd/issues/new).
+- **Question the rules.** It’s a draft, so now’s the time to change it: [read the spec](spec/SPEC.md).
+- **Build a missing piece.** Take on anything marked “Help wanted”: [how to contribute](CONTRIBUTING.md).
+
+<details>
+<summary><b>What’s in this repository</b></summary>
+<br>
+
+| Folder | What it holds |
+| --- | --- |
+| [`spec/`](spec/SPEC.md) | The open spec: [rules](spec/SPEC.md), [manifesto](spec/MANIFESTO.md), [file format](spec/FORMAT.md), [how changes are compared](spec/PROTOCOL.md), [templates](spec/TEMPLATE.md), [storage](spec/STORAGE.md) |
+| [`core/`](core/index.mjs) | The engine, in plain JavaScript with no dependencies |
+| [`cli/`](cli/sheetmd.mjs) | The command line |
+| [`mcp/`](mcp/server.mjs) | The server that AI apps connect to |
+| [`skills/`](skills/sheetmd/SKILL.md) | Instructions and safety checks for coding agents |
+| [`editor/`](editor/README.md) | The browser editor |
+| [`site/`](site/index.html) | The website, [sheetmd.org](https://sheetmd.org) |
+| [`examples/project/`](examples/project/) | A linked workbook and its text file |
+| [`tests/`](tests/sheetmd.test.mjs) | The tests |
+
+```bash
+npm test         # run the tests
+npm run build    # rebuild the example workbook and the file viewer
+npm run preview  # open the website at http://localhost:4322
+```
+
+</details>
+
+## Who’s behind it
+
+[Ergoswift](https://ergoswift.tools) started SheetMD and is making the paid Excel add-in. You don’t need the add-in: the spec, engine, command line and editor are free and open source under the [Apache-2.0 licence](LICENSE).
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmoriarty)
+
+<sub>Git logo by <a href="https://git-scm.com/community/logos">Jason Long</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries. JavaScript logo by Christopher Williams, MIT licence. Tux, the Linux penguin, by Larry Ewing and The GIMP. npm is a registered trademark of npm, Inc. Microsoft, Excel, Windows and Visual Studio Code are trademarks of the Microsoft group of companies. Other names belong to their owners. Naming a product doesn’t mean its maker endorses SheetMD.</sub>
