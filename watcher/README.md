@@ -4,6 +4,17 @@ A small background program. It watches folders you choose and tells you when a M
 
 It only reports. It doesn't change your files unless you ask it to.
 
+## An example
+
+Sam and Priya share a folder with `Plan.md.xlsx` and its linked file, `Risks.md`. Both have the watcher running.
+
+1. **Sam edits `Risks.md` and types "Finished" as a status.** The sheet only allows On track, Late or Done. About two seconds after Sam saves, both of them are told that "Finished" isn't allowed and hasn't gone into the workbook. Sam can fix the word, or use the icon's menu to put the agreed text back.
+2. **Sam types "Done" instead.** That's allowed, but the edit was made to the Markdown on its own, so they're told the change hasn't gone into the workbook. Someone still has to hand it in or accept it.
+3. **Priya changes the workbook in Excel and saves.** They're told `Risks.md` is now out of date, so nobody keeps working from the old copy.
+4. **Both change the same status to different things.** They're told what each side says, and that neither has been used. A person has to choose.
+
+The watcher only tells people who are running it on their own computer. Someone who opens the shared folder without it sees nothing.
+
 ## Start it
 
 You need [Node.js](https://nodejs.org) 20 or newer, which SheetMD already uses. There is nothing else to install.
