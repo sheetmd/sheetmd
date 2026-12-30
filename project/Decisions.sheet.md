@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Decisions
-id: ID  # stamp 14b37ad2ab8cf9383bb58458
+id: ID  # stamp 80b3b31c5b286c44f68741e6 by Claude
 ---
 
 # Decisions
@@ -98,7 +98,7 @@ Changes get reviewed, and the spec is never copied
 
 ## D-11 — This project’s registers are one workbook with three sheets
 
-- **Status:** Proposed
+- **Status:** Agreed
 - **Where it’s written:** AGENTS.md
 
 One file to open, and it tests a workbook with several links
