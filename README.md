@@ -87,7 +87,7 @@ node cli/sheetmd.mjs set examples/project/Risks.md R-02 Status "Done" --by "clau
 node cli/sheetmd.mjs check examples/project
 ```
 
-### 3. Connect an AI Assistant via MCP (Claude Desktop, Cursor, Copilot Studio)
+### 3. Connect an AI Assistant via MCP (Claude Desktop, Grok Build (formerly Cursor), Copilot Studio)
 
 ```json
 {
@@ -105,7 +105,7 @@ Tools exposed: `sheetmd_show`, `sheetmd_set`, `sheetmd_add`, `sheetmd_extract`, 
 ### 4. Optional: Add Agent Skills & Hooks to a Repo
 
 ```bash
-# Drops optional AGENTS.md, SKILL.md, Cursor rule & Claude Code hooks into your folder
+# Drops optional AGENTS.md, SKILL.md, Grok Build (formerly Cursor) rule & Claude Code hooks into your folder
 node cli/sheetmd.mjs guard ./my-project
 ```
 
@@ -127,7 +127,7 @@ Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/
 | [`core/`](core/index.mjs) | Pure zero-dependency JS reference engine (parser, 3-way merge, Atomic Gate, OOXML patcher, hash-chained history, extractor) |
 | [`cli/`](cli/sheetmd.mjs) | Command-line runner (`link`, `show`, `set`, `add`, `check`, `status`, `sync`, `extract`, `guard`, `pack`, `unpack`, `mcp`) |
 | [`mcp/`](mcp/server.mjs) | Zero-dependency JSON-RPC 2.0 stdio MCP server |
-| [`skills/`](skills/sheetmd/SKILL.md) | Optional multi-agent Skill (`SKILL.md`), `AGENTS.md`, Cursor rule, and Claude Code hooks |
+| [`skills/`](skills/sheetmd/SKILL.md) | Optional multi-agent Skill (`SKILL.md`), `AGENTS.md`, Grok Build (formerly Cursor) rule, and Claude Code hooks |
 | [`examples/project/`](examples/project/) | Real linked `Plan.md.xlsx` + `Risks.md` sample pair |
 | [`editor/`](editor/README.md) | Source of the browser editor: a spreadsheet and text editor side by side, running the engine in the page |
 | [`site/`](site/index.html) | Public website & illustrated walkthrough for [sheetmd.org](https://sheetmd.org) |
