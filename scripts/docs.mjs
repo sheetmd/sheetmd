@@ -88,7 +88,8 @@ export function build() {
     const fill = { title: esc(p.url ? `${p.title} · SheetMD docs` : p.title), about: esc(p.about), head: esc(p.title), group: esc(p.group), up: p.up || './', site: p.site, side, lead: p.spec ? '' : `<p class="lead">${esc(p.about)}</p>`, body: p.html, url: `${LIVE}docs/${p.url}`, toc: toc.length > 1 ? `<p>On this page</p><ul>${toc.map(h => `<li><a href="#${h.id}">${h.html.replace(/<\/?a[^>]*>/g, '')}</a></li>`).join('')}</ul>` : '', edit: `${REPO}/edit/main/${p.src}`, near: near(pages[n - 1], 'prev') + near(pages[n + 1], 'next') };
     files.set(`${p.url}index.html`, shell.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in fill)) throw Error(`The template asks for “${k}”.`); return fill[k]; }));
   });
-  files.set('search.json', JSON.stringify(index)); for (const f of ['docs.css', 'docs.js']) files.set(f, text(`scripts/${f}`)); return { files, faults, pages };
+  /* One entry to a line, so Git can join two people's edits. */
+  files.set('search.json', `[\n${index.map(x => JSON.stringify(x)).join(',\n')}\n]\n`); for (const f of ['docs.css', 'docs.js']) files.set(f, text(`scripts/${f}`)); return { files, faults, pages };
 }
 
 const OUT = join(ROOT, 'site', 'docs'), have = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? have(join(d, e.name)) : [relative(OUT, join(d, e.name)).replace(/\\/g, '/')]) : [];
