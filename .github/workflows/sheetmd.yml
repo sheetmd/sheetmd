@@ -1,0 +1,20 @@
+# Fails a pull request when a workbook and its linked text file don't match.
+# Made by "sheetmd git protect", then changed to run this repository's own copy instead of the one on npm.
+name: SheetMD
+on:
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  match:
+    name: Linked files match
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+      # HEAD is the merged result, and HEAD^1 is the branch it's going into.
+      - run: node cli/sheetmd.mjs git check HEAD --since HEAD^1
