@@ -1,6 +1,6 @@
 {
   "name": "sheetmd",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The open, lossless, human-governed protocol bridging Markdown, Git, AI agents, and Excel workbooks (.md.xlsx). An initiative of Ergoswift.",
   "type": "module",
   "license": "Apache-2.0",

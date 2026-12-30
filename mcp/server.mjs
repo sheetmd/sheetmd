@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { show, set, add, restore, status, checkAll, extract } from '../cli/sheetmd.mjs';
 
-const SERVER_INFO = { name: 'sheetmd', version: '0.2.0' };
+const SERVER_INFO = { name: 'sheetmd', version: '0.3.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [

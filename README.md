@@ -83,7 +83,7 @@ node cli/sheetmd.mjs show examples/project/Risks.md
 # Propose a cell change (validated by the Atomic Gate, stamped, and queued for review)
 node cli/sheetmd.mjs set examples/project/Risks.md R-02 Status "Done" --by "claude-code"
 
-# Check a folder for rule violations or direct lone edits (exits 1 on error — great for Git / CI)
+# Check a folder for rule violations or direct lone edits (exits 1 on error)
 node cli/sheetmd.mjs check examples/project
 ```
 
@@ -119,13 +119,29 @@ Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/
 
 ---
 
+## Use It With Git
+
+```bash
+# Stops a commit or push when a workbook and its linked text don't match, in every repository on this computer
+npx sheetmd git on
+
+# Adds the same check to every pull request on GitHub, for the whole team
+npx sheetmd git protect
+```
+
+When it stops you, it shows what differs and the commands that fix it. `npx sheetmd allow Risks.sheet.md "reason"` lets two versions differ, and saves who allowed it and why.
+
+If Git stops on a workbook because two branches changed it, `npx sheetmd merge` joins them row by row. See [Git](spec/GIT.md).
+
+---
+
 ## Repository Map
 
 | Path | Description |
 | --- | --- |
-| [`spec/`](spec/SPEC.md) | SheetMD v0.2 Open Specification: [SPEC](spec/SPEC.md), [MANIFESTO](spec/MANIFESTO.md), [FORMAT](spec/FORMAT.md), [PROTOCOL](spec/PROTOCOL.md), [TEMPLATE](spec/TEMPLATE.md), [STORAGE](spec/STORAGE.md) |
+| [`spec/`](spec/SPEC.md) | SheetMD v0.2 Open Specification: [SPEC](spec/SPEC.md), [MANIFESTO](spec/MANIFESTO.md), [FORMAT](spec/FORMAT.md), [PROTOCOL](spec/PROTOCOL.md), [TEMPLATE](spec/TEMPLATE.md), [STORAGE](spec/STORAGE.md), [GIT](spec/GIT.md) |
 | [`core/`](core/index.mjs) | Pure zero-dependency JS reference engine (parser, 3-way merge, Atomic Gate, OOXML patcher, hash-chained history, extractor) |
-| [`cli/`](cli/sheetmd.mjs) | Command-line runner (`link`, `show`, `set`, `add`, `check`, `status`, `sync`, `extract`, `guard`, `pack`, `unpack`, `mcp`) |
+| [`cli/`](cli/sheetmd.mjs) | Command-line runner (`link`, `show`, `set`, `add`, `check`, `status`, `sync`, `extract`, `guard`, `pack`, `unpack`, `git`, `accept`, `allow`, `merge`, `mcp`) |
 | [`mcp/`](mcp/server.mjs) | Zero-dependency JSON-RPC 2.0 stdio MCP server |
 | [`skills/`](skills/sheetmd/SKILL.md) | Optional multi-agent Skill (`SKILL.md`), `AGENTS.md`, Grok Build (formerly Cursor) rule, and Claude Code hooks |
 | [`examples/project/`](examples/project/) | Real linked `Plan.md.xlsx` + `Risks.md` sample pair |
