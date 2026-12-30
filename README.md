@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://sheetmd.org"><strong>Website &amp; Interactive Demo (sheetmd.org)</strong></a> ·
+  <a href="https://sheetmd.org"><strong>Website &amp; Walkthrough (sheetmd.org)</strong></a> ·
+  <a href="https://sheetmd.org/editor/"><strong>Browser Editor</strong></a> ·
   <a href="spec/SPEC.md"><strong>Open Spec v0.2</strong></a> ·
   <a href="spec/MANIFESTO.md"><strong>7-Rule Manifesto</strong></a> ·
   <a href="examples/project/"><strong>Sample Files</strong></a>
@@ -71,7 +72,7 @@ Requires **Node 20+** (zero npm dependencies to install).
 node cli/sheetmd.mjs link Budget.xlsx Risks
 ```
 
-*(Don't have a workbook handy? Try our ready-made sample in [`examples/project/`](examples/project/) or open the interactive in-browser demo at **[sheetmd.org](https://sheetmd.org)**.)*
+*(Rather not install anything? Do the same in the **[browser editor](https://sheetmd.org/editor/)**. Your files stay in your browser. Don't have a workbook handy? Open its [sample project](https://sheetmd.org/editor/#sample), or try [`examples/project/`](examples/project/).)*
 
 ### 2. Inspect rules & propose a validated edit (as a human, script, or AI agent)
 
@@ -128,7 +129,8 @@ Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/
 | [`mcp/`](mcp/server.mjs) | Zero-dependency JSON-RPC 2.0 stdio MCP server |
 | [`skills/`](skills/sheetmd/SKILL.md) | Optional multi-agent Skill (`SKILL.md`), `AGENTS.md`, Cursor rule, and Claude Code hooks |
 | [`examples/project/`](examples/project/) | Real linked `Plan.md.xlsx` + `Risks.md` sample pair |
-| [`site/`](site/index.html) | Public website & interactive demo for [sheetmd.org](https://sheetmd.org) |
+| [`editor/`](editor/README.md) | Source of the browser editor: a spreadsheet and text editor side by side, running the engine in the page |
+| [`site/`](site/index.html) | Public website & illustrated walkthrough for [sheetmd.org](https://sheetmd.org) |
 | [`tests/`](tests/sheetmd.test.mjs) | Conformance test suite (`npm test`) |
 
 ---
@@ -137,7 +139,8 @@ Pure zero-dependency ESM JavaScript. *(Using the npm package? Replace `node cli/
 
 SheetMD's specification, reference engine, CLI, Skills, and MCP server are **Apache-2.0 open source forever**.
 
-- **Website & Interactive Demo:** [sheetmd.org](https://sheetmd.org)
+- **Website & Walkthrough:** [sheetmd.org](https://sheetmd.org)
+- **Browser Editor:** [sheetmd.org/editor](https://sheetmd.org/editor/)
 - **Live Excel Authoring Studio:** Excel doesn't render Markdown natively. For live split-screen editing inside Excel — with visual template design, in-sheet change radar, one-click Review queues, Word/PDF publishing, and 30-day backups — see **[Ergoswift](https://ergoswift.tools)**.
 
 <details>

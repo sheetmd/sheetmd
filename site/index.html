@@ -43,13 +43,14 @@
     nav { display: flex; gap: 22px; font-size: 15px; }
     nav a { color: var(--muted); text-decoration: none; padding: 8px 0; white-space: nowrap; }
     nav a:hover { color: var(--fg); text-decoration: underline; }
+    .ed { font-size: 15px; font-weight: 600; padding: 8px 0; }
     .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
     .icon:hover { background: var(--surface); }
     .icons { display: flex; margin-right: -10px; }
 
     .hero { position: relative; }
     .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 96px 100%; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); pointer-events: none; }
-    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; padding-block: 68px 48px; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; padding-block: 60px 44px; }
     h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
     .t { color: var(--teal); } .g { color: var(--green); }
     .lead { margin-top: 20px; font-size: 20px; line-height: 1.55; max-width: 36em; }
@@ -94,9 +95,13 @@
     .file { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 17px; font-weight: 600; }
     .file svg { width: 34px; height: 40px; flex: none; }
     .arrow { color: var(--muted); font-size: 15px; }
-    .shot { margin-top: 34px; }
-    .shot .pic { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    .shot figcaption { margin-top: 12px; font-size: 15px; color: var(--muted); }
+    .look { padding-bottom: 60px; }
+    .look a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 40px -18px rgba(15, 27, 26, .35); }
+    .look img { width: 100%; } .look .dark, html.dark .look .light { display: none; } html.dark .look .dark { display: block; }
+    .look figcaption { display: grid; grid-template-columns: 19.6% 44.4% 36%; margin-top: 18px; font-size: 15px; color: var(--muted); }
+    .look figcaption p { padding-right: 24px; }
+    .look strong { display: block; color: var(--fg); }
+    .facts4 { gap: 30px 56px; } .facts4 p { margin-top: 6px; color: var(--muted); max-width: 34em; }
 
     .rules { counter-reset: r; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 40px; }
     .rules li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; }
@@ -138,45 +143,41 @@
     .md span { display: block; padding: 0 16px; border-left: 3px solid transparent; white-space: pre; min-height: 1.6em; }
     .md span.lit { background: var(--lit); border-color: var(--lit-line); }
 
-    .case { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
-    .cells { font-size: 16px; }
-    .cells caption { text-align: left; font-weight: 600; padding-bottom: 10px; }
-    .cells th, .cells td { text-align: left; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
-    .cells thead th { color: var(--muted); font-size: 15px; font-weight: 600; }
-    .v { display: inline-block; padding: 2px 9px; border-radius: 5px; font-weight: 600; background: var(--surface); }
-    .v.Late { background: #ffc7ce; color: #9c0006; } .v.Done { background: #c6efce; color: #006100; }
-    .verdict { padding: 20px 22px; border-radius: 8px; background: var(--wait); }
-    .verdict.ok { background: var(--good); } .verdict.bad { background: var(--bad); } .verdict.warn { background: var(--warn); }
-    .verdict p { margin-top: 6px; }
     pre.out { margin: 0; padding: 16px 18px; background: var(--surface); border-radius: 8px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .out-h { font-size: 15px; color: var(--muted); margin: 0 0 8px; }
     .note { margin-top: 28px; max-width: 46em; }
 
     .st li { padding: 13px 0; border-bottom: 1px solid var(--line); }
     .st h3 { padding-bottom: 8px; border-bottom: 2px solid var(--green); } .st.not h3 { border-color: var(--muted); }
     .links li { margin-top: 10px; }
-    .setup { margin-top: 56px; }
-    .setup .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 48px; margin-top: 24px; align-items: start; }
-    .setup .body p + p { margin-top: 12px; }
+    .run-in th[scope=row] { width: 25%; } .run-in td { width: auto; } .run-in td:last-child { width: 19%; padding-right: 0; }
+    .run-in .grp th { padding: 34px 0 8px; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; border-bottom: 2px solid var(--muted); }
+    .run-in .grp.now th { border-color: var(--green); } .run-in tbody:first-of-type .grp th { padding-top: 0; }
+    .run-in thead th { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+    #setup .body { display: grid; min-height: 236px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 48px; margin-top: 24px; align-items: start; }
+    #setup .body p + p { margin-top: 14px; }
+    .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 14px; }
 
     footer { border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 15px; color: var(--muted); }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
     footer ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 
+    @media (max-width: 1060px) { nav { gap: 14px; } }
     @media (max-width: 1000px) { nav { display: none; } }
     @media (max-width: 860px) {
-      .two, .three, .rules, .pair, .case, .setup .body { grid-template-columns: minmax(0, 1fr); }
+      .two, .three, .rules, .pair, .spec, #setup .body { grid-template-columns: minmax(0, 1fr); }
       .rules { gap: 26px; }
       .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 36px 44px; }
       .hero .logo { width: 150px; order: -1; margin-left: -12px; }
       section { padding-block: 52px; } section + section > .wrap::before { margin-bottom: 52px; }
-      .shot img { max-width: none; width: 860px; }
+      #setup .body { min-height: 0; gap: 20px; }
     }
     @media (max-width: 640px) {
       .wrap { padding-inline: 20px; }
       .lead { font-size: 18px; }
       .cmp thead { display: none; } .cmp tr { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
       .cmp th[scope=row], .cmp td { display: block; width: auto; padding: 0 0 8px; border: 0; }
+      .cmp .grp { padding: 0; border: 0; } .run-in .grp th { display: block; } .run-in td:last-child { width: auto; }
+      .look { padding-bottom: 52px; } .look figcaption { grid-template-columns: 1fr; gap: 12px; }
       .files { flex-direction: column; align-items: flex-start; }
       .xl th, .xl td { padding: 6px; font-size: 13px; }
     }
@@ -197,11 +198,13 @@
         <a href="#why">Why</a>
         <a href="#how">How it works</a>
         <a href="#rules">Seven rules</a>
-        <a href="#anatomy">File anatomy</a>
-        <a href="#sync">Sync</a>
+        <a href="#start">Get started</a>
+        <a href="#tools">Where it runs</a>
+        <a href="#format">The format</a>
         <a href="#status">Status</a>
-        <a href="#join">Get involved</a>
+        <a href="#join">Contribute</a>
       </nav>
+      <a class="ed" href="editor/">Editor</a>
       <div class="icons">
         <a class="icon" href="https://github.com/sheetmd/sheetmd" rel="noopener" aria-label="SheetMD on GitHub"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a>
         <button id="theme" class="icon" type="button" aria-label="Switch between light and dark">
@@ -220,11 +223,12 @@
           <h1>The open bridge between <span class="t">Markdown</span> and <span class="g">Excel</span></h1>
           <p class="lead">SheetMD is a free, open protocol for keeping an Excel sheet and a Markdown text file matched. People keep working in Excel, AI tools and developers keep working in text, and neither quietly overwrites the other.</p>
           <div class="go">
-            <a class="btn" href="demo/">Try it in your browser</a>
+            <a class="btn" href="editor/#sample">Try it in your browser</a>
+            <a href="demo/">See how it works, step by step</a>
             <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a>
-            <a href="https://github.com/sheetmd/sheetmd" rel="noopener">See the code</a>
           </div>
-          <p class="facts">Draft version 0.2. Apache-2.0 licence. An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
+          <p class="facts">Free and open source, Apache-2.0 licence. Working draft, version 0.2. An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
+          <p class="facts" style="margin-top:8px"><strong>Contributors welcome.</strong> You don’t need to write code. <a href="#join">See how you can help</a>.</p>
         </div>
         <svg class="logo" viewBox="6 4 118 120" fill="none" role="img" aria-label="SheetMD logo: one page, half Markdown lines and half Excel cells">
           <defs>
@@ -265,6 +269,17 @@
       </div>
     </div>
 
+    <div class="wrap">
+      <figure class="look">
+        <a href="editor/#sample" aria-label="Open this sample in the browser editor"><picture class="light"><source media="(max-width: 640px)" srcset="img/editor-small-light.webp" width="780" height="1240"><img src="img/editor-light.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture><picture class="dark"><source media="(max-width: 640px)" srcset="img/editor-small-dark.webp" width="780" height="1240"><img src="img/editor-dark.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture></a>
+        <figcaption>
+          <p><strong>Who changed what</strong>Each suggestion has a name on it. It waits until a person accepts it.</p>
+          <p><strong>The workbook</strong>An ordinary Excel file. Formulas, colours and charts stay in it.</p>
+          <p><strong>The same sheet as text</strong>A Markdown file that Git, AI tools and text editors can read.</p>
+        </figcaption>
+      </figure>
+    </div>
+
     <section id="why">
       <div class="wrap">
         <p class="num">01</p>
@@ -273,21 +288,21 @@
           <div class="stack">
             <h3>Businesses work in Excel. AI tools and developers work in text.</h3>
             <p>Often the same information is needed in both, and keeping the two matched by hand doesn’t last.</p>
-            <p>SheetMD is a set of agreed rules for doing it properly: how a sheet is written as text, how changes are compared, and when a person has to decide. The tools here are a working example of those rules.</p>
+            <p>SheetMD is a set of agreed rules for doing it properly: how a sheet is written as text, how changes are compared, and when a person has to decide. The editor and tools here are a working example of those rules.</p>
           </div>
           <ul class="pts">
             <li><strong>It’s a shared problem.</strong> One set of rules is better than everyone writing their own converter.</li>
-            <li><strong>Your files shouldn’t depend on one company.</strong> Both files are ordinary files. If SheetMD disappeared tomorrow, you could still open them.</li>
-            <li><strong>Excel is full of odd corners.</strong> People who use it differently will find gaps that we won’t.</li>
-            <li><strong>Where Ergoswift fits.</strong> Ergoswift started SheetMD and is building a paid Excel add-in that uses it. That add-in is one tool built on the protocol. You don’t need it, and anyone can build their own.</li>
+            <li><strong>Your files shouldn’t depend on one company.</strong> Both are ordinary files. If SheetMD disappeared tomorrow, you could still open them.</li>
+            <li><strong>Where Ergoswift fits.</strong> Ergoswift started SheetMD and is building a paid Excel add-in that uses it. You don’t need the add-in, and anyone can build their own.</li>
           </ul>
         </div>
 
         <table class="cmp">
           <thead><tr><th scope="col">When this happens</th><th scope="col">Without shared rules</th><th scope="col">With SheetMD</th></tr></thead>
           <tbody>
-            <tr><th scope="row">An AI tool updates your tracker</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script can rebuild the whole workbook and lose its charts, colours, dropdowns and formulas.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit is checked against the sheet’s own rules, then waits for a person. Only the changed cells are written.</span></div></td></tr>
+            <tr><th scope="row">An AI tool updates your tracker</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script can rebuild the whole workbook and lose its charts, colours, dropdowns and formulas.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit waits for a person. When it’s accepted, only the changed cells are written.</span></div></td></tr>
             <tr><th scope="row">Two people change the same cell</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>The last save wins, and the other change is gone.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>Both values are kept, and neither is used until a person picks one.</span></div></td></tr>
+            <tr><th scope="row">An edit uses a status that isn’t in the dropdown</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script or a paste gets past the dropdown, and nobody notices until a report misses the row.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit is held back, with the line to fix and the values that are allowed.</span></div></td></tr>
             <tr><th scope="row">You copy a sheet into a text file</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>It’s out of date as soon as either one changes, and the formulas and colours are left behind.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The two can be compared and matched again at any time, and the formulas and colours are written down too.</span></div></td></tr>
           </tbody>
         </table>
@@ -298,7 +313,7 @@
       <div class="wrap">
         <p class="num">02</p>
         <h2>One workbook and one text file</h2>
-        <p class="intro">Start with a workbook you already have and choose a sheet to link. This page uses the same small café budget all the way through.</p>
+        <p class="intro">Start with a workbook you already have and choose a sheet to link.</p>
         <div class="files">
           <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#107c41"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2"/></svg>Budget.xlsx</span>
           <span class="arrow">becomes</span>
@@ -306,15 +321,13 @@
           <span class="arrow">matched with</span>
           <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#0f766e"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 19h20M7 25h20M7 31h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Budget.md</span>
         </div>
-        <figure class="shot">
-          <div class="pic" tabindex="0" role="group" aria-label="Picture of the workbook. Scrolls sideways on small screens."><img src="sample/budget-in-excel.webp" width="1800" height="461" alt="The café budget in Excel: four items with quotes, payments, a Left to pay column, coloured statuses, merged Area cells and a bar chart." /></div>
-          <figcaption>The linked workbook, exported from ordinary Excel. Download <a href="sample/Budget.md.xlsx" download>Budget.md.xlsx</a> and <a href="sample/Budget.md" download>Budget.md</a> to look at them yourself.</figcaption>
-        </figure>
-        <div class="three">
-          <div class="stack"><h3>It’s still an Excel file</h3><p class="muted">The new name, <code>.md.xlsx</code>, only tells people it has a linked Markdown file. It opens with nothing to install, and formulas, colours and charts stay where they were.</p></div>
-          <div class="stack"><h3>You choose what to link</h3><p class="muted">Each linked sheet gets its own <code>.md</code> file, and the sheet needs a column of unique IDs. Leave the other sheets alone if you like.</p></div>
-          <div class="stack"><h3>You can send just the workbook</h3><p class="muted">A copy of the Markdown and the history of changes travel inside it.</p></div>
+        <div class="two facts4">
+          <div><h3>It’s still an Excel file</h3><p>The new name, <code>.md.xlsx</code>, only tells people it has a linked Markdown file. It opens in Excel with nothing to install.</p></div>
+          <div><h3>You choose what to link</h3><p>Each linked sheet gets its own <code>.md</code> file, and the sheet needs a column of unique IDs. Leave the other sheets alone if you like.</p></div>
+          <div id="sync"><h3>It knows which side changed</h3><p>SheetMD compares the sheet, the Markdown, and the last copy both sides agreed on. If only one side moved, the other can follow. If both did, a person picks.</p></div>
+          <div><h3>You can send just the workbook</h3><p>A copy of the Markdown and the history of changes travel inside it.</p></div>
         </div>
+        <p class="note">The <a href="demo/">walkthrough</a> shows each of these with pictures. To look at the files yourself, download <a href="sample/Budget.md.xlsx" download>Budget.md.xlsx</a> and <a href="sample/Budget.md" download>Budget.md</a>.</p>
       </div>
     </section>
 
@@ -335,11 +348,62 @@
       </div>
     </section>
 
-    <section id="anatomy">
+    <section id="start">
       <div class="wrap">
         <p class="num">04</p>
+        <h2>Start with what you already use</h2>
+        <p class="intro">You don’t need to install anything to read or edit the two files. To keep them matched, something has to compare them. That’s the engine, a small open source program, and you can run it in any of these ways.</p>
+        <div id="setup" style="scroll-margin-top:88px">
+          <div class="opts" id="setups" role="group" aria-label="Ways to use SheetMD" style="margin-top:28px">
+            <button type="button" data-set="web">In your browser</button>
+            <button type="button" data-set="link">Command line</button>
+            <button type="button" data-set="mcp">AI tools (MCP)</button>
+            <button type="button" data-set="git">Skills and Git</button>
+            <button type="button" data-set="unzip">Zero-Tool Unzip</button>
+          </div>
+          <div class="body"><div id="s-text" aria-live="polite"></div><pre class="out" id="s-code" tabindex="0" aria-label="Steps or commands"></pre></div>
+        </div>
+        <div class="three" id="engine">
+          <div class="stack"><h3>When does it run?</h3><p class="muted">When you open the editor or run a command, and not in between unless you ask it to watch a folder. Each time, it finds everything that changed since the last time.</p></div>
+          <div class="stack"><h3>What if nobody runs it?</h3><p class="muted">Both files still open and can be edited as usual. Nothing warns you when they stop matching, until someone’s engine next looks.</p></div>
+          <div class="stack"><h3>Can it run inside Excel?</h3><p class="muted">Not yet. An Excel add-in is <a href="#tools">on the way</a>, and anyone can put the engine in their own editor or app. <a href="demo/#install">See what that could look like</a>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="wrap">
+        <p class="num">05</p>
+        <h2>Where you can run it</h2>
+        <p class="intro">Everywhere the SheetMD engine works now, and what’s on the way.</p>
+        <table class="cmp run-in" style="margin-top:36px">
+          <thead><tr><th scope="col">Where</th><th scope="col">What it’s for</th><th scope="col">Get it</th></tr></thead>
+          <tbody>
+            <tr class="grp now"><th colspan="3" scope="rowgroup">Ready to use</th></tr>
+            <tr><th scope="row">Web browser</th><td>Open both files side by side, link a sheet, edit either one, and accept or reject suggestions. Nothing to install.</td><td><a href="editor/">Open the editor</a></td></tr>
+            <tr><th scope="row">Command line (npm)</th><td>Link a sheet, match the files, watch a folder, or check files before a Git commit.</td><td><a href="#setup" data-go="link">Set up the command line</a></td></tr>
+            <tr><th scope="row">AI apps (MCP)</th><td>Let Claude Desktop, Cursor and other apps that support MCP read a linked sheet and suggest edits.</td><td><a href="#setup" data-go="mcp">Connect an AI app</a></td></tr>
+            <tr><th scope="row">Agent skills</th><td>Teach coding agents such as Claude Code and Cursor how to edit linked files properly.</td><td><a href="#setup" data-go="git">Add the skills</a></td></tr>
+            <tr><th scope="row">Your own app (JavaScript)</th><td>Use the engine in your own code, from the same npm package. It has no dependencies.</td><td><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">See the engine</a></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="grp"><th colspan="3" scope="rowgroup">Coming soon</th></tr>
+            <tr><th scope="row">Ergoswift add-in for Excel</th><td>Work on the sheet and its Markdown without leaving Excel. This one will be a paid product.</td><td><a href="https://ergoswift.tools" rel="noopener">Visit Ergoswift</a></td></tr>
+            <tr><th scope="row">VS Code extension</th><td>Edit and match linked files inside VS Code. We’d like help with this one.</td><td><a href="#join">Help build it</a></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="grp"><th colspan="3" scope="rowgroup">Looking for someone to build it</th></tr>
+            <tr><th scope="row">Google Sheets, LibreOffice, Obsidian, Python</th><td>We haven’t started these. The rules and the engine are free to use, so you can build one without asking.</td><td><a href="#join">Take one on</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="format">
+      <div class="wrap">
+        <p class="num">06</p>
         <h2>How a sheet is written as text</h2>
-        <p class="intro">This is the café budget again, with the whole Markdown file beside it. Pick a part to see where it lives on each side.</p>
+        <p class="intro">For anyone building on SheetMD, or curious about what’s in the file. Pick a part to see where it lives on each side.</p>
         <div class="opts" id="parts" role="group" aria-label="Part of the file" style="margin-top:28px">
           <button type="button" data-part="data">Values</button>
           <button type="button" data-part="merge">Merged cells</button>
@@ -373,56 +437,35 @@
             <pre class="md hidden" id="md-doc" tabindex="0" aria-label="Budget.md as a document"><div><span data-z="link">---</span><span data-z="link">excel: Budget.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.</span><span data-z="link">sheet: Budget</span><span data-z="link">id: ID  # stamp 24325b06252d382c93590530</span><span data-z="link">---</span><span data-z=""></span><span data-z="data"># Budget</span><span data-z=""></span><span data-z="data">## B-01 — Espresso machine</span><span data-z=""></span><span data-z="data merge">- **Area:** Kitchen</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 14200 | 7100 | 7100 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-01 --&gt;</span><span data-z=""></span><span data-z="data">## B-02 — Cool room</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Late</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 11800 | 2950 | 8850 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-02 --&gt;</span><span data-z=""></span><span data-z="data">## B-03 — Counter</span><span data-z=""></span><span data-z="data merge">- **Area:** Front</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 18500 | 9250 | 9250 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-03 --&gt;</span><span data-z=""></span><span data-z="data">## B-04 — Signage</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Done</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 3200 | 3200 | 0 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-04 --&gt;</span><span data-z=""></span><span data-z="look">&lt;!-- excel</span><span data-z="look">layout: items, heading 2</span><span data-z="look">show heading: ID, Item</span><span data-z="look">show list: Area, Status</span><span data-z="look">show table: Quote, Paid, Left to pay</span><span data-z="merge">merge: B-01 &gt; Area = 2 x 1</span><span data-z="merge">merge: B-03 &gt; Area = 2 x 1</span><span data-z="look">style head: fill #107C41, text #FFFFFF, bold</span><span data-z="look">style green: fill #E6F3EA, bold</span><span data-z="look">style red: fill #FFC7CE, text #9C0006</span><span data-z="look">style green-2: fill #C6EFCE, text #006100</span><span data-z="look">paint head: headings &gt; all</span><span data-z="look">paint green: all &gt; Area</span><span data-z="look">rule red: Status is Late</span><span data-z="look">rule green-2: Status is Done</span><span data-z="look">width: ID = 7; Area = 11; Item = 20; Quote = 11; Paid = 11; Left to pay = 13; Status = 12</span><span data-z="look">number: Quote = "\"$\"#,##0"</span><span data-z="look">number: Paid = "\"$\"#,##0"</span><span data-z="look">number: Left to pay = "\"$\"#,##0"</span><span data-z="look">formula: Left to pay = [@Quote]-[@Paid]</span><span data-z="look">list: Status = On track, Late, Done</span><span data-z="look">freeze: headings</span><span data-z="look">chart Left to pay: bar, title Left to pay, categories Item, values Left to pay, colour #0F766E</span><span data-z="look">--&gt;</span></div></pre>
           </div>
         </div>
-        <p class="note small muted">Both layouts are part of the format and carry the same information. The <code>link</code> command currently writes the document layout. The full details are in the <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md" rel="noopener">format spec</a>.</p>
-      </div>
-    </section>
-
-    <section id="sync">
-      <div class="wrap">
-        <p class="num">05</p>
-        <h2>What happens when a file changes</h2>
-        <p class="intro">SheetMD compares three things: the sheet, the Markdown, and the last copy both sides agreed on. That’s how it knows who changed what. Here is one cell in five situations.</p>
-        <div class="opts" id="cases" role="group" aria-label="Situation" style="margin-top:28px">
-          <button type="button" data-case="excel">You edit Excel</button>
-          <button type="button" data-case="ai">An AI tool suggests a change</button>
-          <button type="button" data-case="both">Both sides change it</button>
-          <button type="button" data-case="rule">An AI tool breaks a rule</button>
-          <button type="button" data-case="formula">Text looks like a formula</button>
-        </div>
-        <div class="case">
-          <table class="cells">
-            <caption id="c-cap"></caption>
-            <thead><tr><th scope="col">Where</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
-            <tbody id="c-rows"></tbody>
-          </table>
-          <div>
-            <div class="verdict" id="c-verdict" aria-live="polite"><h3 id="c-title"></h3><p id="c-why"></p></div>
-          </div>
-        </div>
-        <div style="margin-top:24px"><p class="out-h">What the command-line tool replies</p><pre class="out" id="c-out"></pre></div>
-        <p class="note">The <a href="demo/">browser demo</a> lets you accept and reject changes. The tools can’t do that for your own files yet, as <a href="#status">the next section</a> explains.</p>
+        <p class="note small muted">Both layouts are part of the format and carry the same information. The browser editor lets you choose one, and how each column is written. The <code>link</code> command writes the document layout.</p>
+        <ul class="links spec">
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Overview and conformance levels</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md" rel="noopener">How sheets are written as Markdown</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/PROTOCOL.md" rel="noopener">How changes are compared</a></li>
+          <li><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">The JavaScript engine</a>, with no dependencies</li>
+        </ul>
       </div>
     </section>
 
     <section id="status">
       <div class="wrap">
-        <p class="num">06</p>
+        <p class="num">07</p>
         <h2>Where it’s up to</h2>
         <p class="intro">SheetMD is a working draft, version 0.2. Details may still change, so keep a copy of anything important before you link it.</p>
         <div class="two">
           <div class="st"><h3>Works today</h3><ul>
             <li>Linking a sheet and making its Markdown file</li>
-            <li>Updating the Markdown after someone edits Excel</li>
-            <li>Checking a Markdown edit and holding back a bad one</li>
+            <li>Checking each edit, and holding back one that breaks a rule</li>
             <li>Letting an AI tool suggest an edit, with its name on it</li>
             <li>Reading the Markdown and history out of a workbook</li>
+            <li>In the browser editor: setting up a link step by step from either file, choosing how each column is written, accepting or rejecting suggestions, and showing both sides of a conflict as rows</li>
+            <li>Also in the browser editor: switching SheetMD off in either editor, to see what happens when someone edits a file without it</li>
           </ul></div>
           <div class="st not"><h3>Not yet</h3><ul>
-            <li><strong>Accepting a suggested edit into your own workbook.</strong> The released tools can only leave it waiting. For now, make the change in Excel yourself.</li>
+            <li>Accepting a suggestion from the command line. Use the browser editor.</li>
+            <li>Showing charts, pictures and pivot tables in the browser editor. They stay in the workbook, and Excel shows them.</li>
+            <li>Two people editing at the same moment. Share the files with Git or a shared folder.</li>
             <li>Updating a workbook while it’s open in Excel. Close it first.</li>
-            <li>Installing from npm. Use the code from GitHub for now.</li>
-            <li>The Excel add-in, which Ergoswift is still building</li>
-            <li>Versions for Google Sheets, LibreOffice, Obsidian or VS Code</li>
           </ul></div>
         </div>
       </div>
@@ -430,38 +473,20 @@
 
     <section id="join">
       <div class="wrap">
-        <p class="num">07</p>
-        <h2>Use it, build on it, help shape it</h2>
-        <div class="three">
-          <div><h3>Use it</h3><ul class="links">
-            <li><a href="demo/">Try the browser demo</a></li>
-            <li><a href="#setup">Link your own sheet</a></li>
-            <li><a href="#setup" data-go="mcp">Connect an AI tool</a></li>
-          </ul></div>
-          <div><h3>Build on it</h3><ul class="links">
-            <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Overview and conformance levels</a></li>
-            <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md" rel="noopener">How sheets are written as Markdown</a></li>
-            <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/PROTOCOL.md" rel="noopener">How changes are compared</a></li>
-            <li><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">The JavaScript engine</a>, with no dependencies</li>
-          </ul></div>
-          <div><h3>Help shape it</h3><ul class="links">
-            <li><a href="https://github.com/sheetmd/sheetmd/issues" rel="noopener">Report a problem</a>, or a workbook the draft handles badly</li>
-            <li><a href="https://github.com/sheetmd/sheetmd/blob/main/CONTRIBUTING.md" rel="noopener">How to contribute</a></li>
-            <li>Build a version for Google Sheets, LibreOffice, Obsidian, VS Code or Python</li>
-          </ul></div>
+        <p class="num">08</p>
+        <h2>Help us build it</h2>
+        <p class="intro">SheetMD is open to everyone, and we’re looking for contributors. Excel is full of odd corners, and people who use it differently will find gaps that we won’t.</p>
+        <div class="two facts4">
+          <div><h3>Try it on a real workbook</h3><p>Tell us what broke, what went missing or what was confusing. Reports are public, so take out anything private first. <a href="https://github.com/sheetmd/sheetmd/issues/new" rel="noopener">Report a problem</a></p></div>
+          <div><h3>Question the rules</h3><p>The spec is still a draft, so this is a good time to change it. Merged cells, unusual formulas and odd layouts are the hardest parts. <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a></p></div>
+          <div><h3>Write some code</h3><p>Fix a bug, improve the engine or the browser editor, or build SheetMD into <a href="#tools">an app that doesn’t have it yet</a>.</p></div>
+          <div><h3>Support the project</h3><p>Star it on GitHub, or tell someone who keeps copying between Excel and text. To sponsor the work or test it with your team, <a href="mailto:hello@ergoswift.tools?subject=SheetMD">email us</a>.</p></div>
         </div>
-
-        <div class="setup" id="setup" style="scroll-margin-top:88px">
-          <h3>Set it up</h3>
-          <p class="muted" style="margin-top:6px">You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer. Everything runs on your computer.</p>
-          <div class="opts" id="setups" role="group" aria-label="Setup" style="margin-top:18px">
-            <button type="button" data-set="link">Link a sheet</button>
-            <button type="button" data-set="mcp">AI tools (MCP)</button>
-            <button type="button" data-set="git">Skills and Git</button>
-            <button type="button" data-set="unzip">Zero-Tool Unzip</button>
-          </div>
-          <div class="body"><div id="s-text" aria-live="polite"></div><pre class="out" id="s-code"></pre></div>
+        <div class="go" style="margin-top:36px">
+          <a class="btn" href="https://github.com/sheetmd/sheetmd/blob/main/CONTRIBUTING.md" rel="noopener">How to contribute</a>
+          <a href="https://github.com/sheetmd/sheetmd" rel="noopener">SheetMD on GitHub</a>
         </div>
+        <p class="note small muted" style="margin-top:20px">You need a free GitHub account to report a problem or send code. If you don’t have one, email <a href="mailto:hello@ergoswift.tools?subject=SheetMD">hello@ergoswift.tools</a>.</p>
       </div>
     </section>
 
@@ -470,7 +495,7 @@
   <footer>
     <div class="wrap">
       <span>SheetMD is an initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>. Apache-2.0.</span>
-      <ul><li><a href="demo/">Demo</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a></li><li><a href="view/">File viewer</a></li></ul>
+      <ul><li><a href="editor/">Browser editor</a></li><li><a href="demo/">Walkthrough</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a></li><li><a href="view/">File viewer</a></li><li><a href="#join">Contribute</a></li></ul>
     </div>
   </footer>
 
@@ -484,7 +509,7 @@
     icons();
     $('theme').addEventListener('click', () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} icons(); });
 
-    // 04: file anatomy
+    // 06: the format
     const PARTS = {
       data: 'Each row of the sheet is a row of the Markdown. Rows are found by their ID, so sorting the sheet or adding a row doesn’t mix anything up. Bold, italics, links and line breaks carry across too.',
       merge: { table: 'The arrow ↑ means “joined to the cell above”, so Kitchen covers B-01 and B-02. An arrow pointing left does the same for the cell beside it.', doc: 'Kitchen covers B-01 and B-02, so B-02 leaves its Area blank. The note at the end records the size of each merged block.' },
@@ -503,31 +528,16 @@
     }
     choose('parts', 'part', v => { part = v; showPart(); }); choose('layout', 'l', v => { layout = v; showPart(); }); showPart();
 
-    // 05: what happens. The replies are copied from real runs of the command-line tool on the café budget.
-    const CASES = {
-      excel: { cap: 'Status of B-02, Cool room', base: ['Late', 'Done'], xl: ['Late', 'Done'], md: ['Late', 'Done'], cls: 'ok', title: 'The Markdown follows Excel', why: 'You changed Late to Done in Excel. The Markdown still matched the last agreed copy, so only one side moved and it’s safe to update the other.', out: '$ sheetmd sync .\n1 file matched.\n✓ Budget.md.xlsx [Budget]  Budget.md  Matched' },
-      ai: { cap: 'Status of B-02, Cool room', base: ['Late', 'Late'], xl: ['Late', 'Late'], md: ['Late', 'Done'], cls: '', title: 'The suggestion waits for a person', why: 'Claude wrote Done in the Markdown. It’s an allowed value, so it’s kept as a suggestion with Claude’s name on it. The workbook doesn’t change until someone accepts it.', out: '$ sheetmd set Budget.md B-02 Status Done --by claude\nWritten to Budget.md. It’s waiting for a person to accept it, and Budget.md.xlsx changes then.' },
-      both: { cap: 'Status of B-02, Cool room', base: ['Late', 'Late'], xl: ['Late', 'On track'], md: ['Late', 'Done'], cls: 'warn', title: 'Neither side wins', why: 'You chose On track in Excel while Claude chose Done in the Markdown. Both differ from the agreed copy, so both are kept until a person picks.', out: '$ sheetmd status .\n! Budget.md.xlsx [Budget]  Budget.md  Both changed the same thing' },
-      rule: { cap: 'Status of B-02, Cool room', base: ['Late', 'Late'], xl: ['Late', 'Late'], md: ['Late', 'Late'], cls: 'bad', title: 'Nothing is changed', why: 'Claude tried to write Finished, which isn’t in the sheet’s dropdown. The edit is refused, and the reply says what is allowed so the tool can try again.', out: '$ sheetmd set Budget.md B-02 Status Finished --by claude\nNot changed.\nBudget.md: held back. 1 problem. The sheet still uses the last accepted version.\n  line 12: “Finished” isn\'t allowed in “Status”. Use one of: On track, Late, Done. [not-in-list]' },
-      formula: { cap: 'Item name of B-02', base: ['Cool room', 'Cool room'], xl: ['Cool room', 'Cool room'], md: ['Cool room', '=1+1'], cls: '', title: 'It stays as text', why: 'It waits for a person like any other suggestion. If someone accepts it, the cell shows the characters =1+1, not the answer 2. Formulas can only be added in Excel.', out: '$ sheetmd set Budget.md B-02 Item "=1+1" --by claude\nWritten to Budget.md. It’s waiting for a person to accept it, and Budget.md.xlsx changes then.' }
-    };
-    const val = v => '<span class="v ' + (/^\w+$/.test(v) ? v : '') + '">' + v + '</span>';
-    function showCase(k) {
-      const c = CASES[k]; press('cases', 'case', k); $('c-cap').textContent = c.cap;
-      $('c-rows').innerHTML = [['Excel', c.xl], ['Markdown', c.md], ['Last agreed copy', c.base]].map(([n, v]) => '<tr><th scope="row">' + n + '</th><td>' + val(v[0]) + '</td><td>' + val(v[1]) + '</td></tr>').join('');
-      $('c-verdict').className = 'verdict ' + c.cls; $('c-title').textContent = c.title; $('c-why').textContent = c.why; $('c-out').textContent = c.out;
-    }
-    choose('cases', 'case', showCase); showCase('ai');
-
-    // 07: setup
+    // 04: ways to use it
     const SETUP = {
-      link: { text: '<p>Get the code, then name your workbook and the sheet you want to link. Close the workbook in Excel first.</p><p>Your workbook is renamed to <code>Budget.md.xlsx</code>. The Markdown file and a backup zip are saved beside it.</p>', code: '# Get the code\ngit clone https://github.com/sheetmd/sheetmd\n\n# Link the sheet called Budget\nnode sheetmd/cli/sheetmd.mjs link Budget.xlsx Budget\n\n# After editing in Excel, update the Markdown\nnode sheetmd/cli/sheetmd.mjs sync .' },
-      mcp: { text: '<p>MCP is a common way to give an AI app extra tools. Add this to the settings of an app that supports it, such as Claude Desktop or Cursor, with the path to your copy of the code.</p><p>The AI can then read a linked sheet, suggest an edit and see why one was refused. Anything it reads goes to whichever AI service you use.</p>', code: '{\n  "mcpServers": {\n    "sheetmd": {\n      "command": "node",\n      "args": ["/path/to/sheetmd/mcp/server.mjs"]\n    }\n  }\n}' },
-      git: { text: '<p><code>guard</code> adds instructions to a folder so that coding agents such as Claude Code and Cursor know how to edit linked files.</p><p><code>check</code> looks for broken rules and for files edited without SheetMD. It reports a failure if it finds any, so you can use it before a commit or in an automated check.</p>', code: '# Add instructions for coding agents to this folder\nnode sheetmd/cli/sheetmd.mjs guard .\n\n# Check every linked file in this folder\nnode sheetmd/cli/sheetmd.mjs check .' },
+      web: { text: '<p>Nothing to install and no account. Your files stay in your browser and are never uploaded.</p><p><a class="btn" href="editor/">Open the editor</a></p><p class="small muted">Haven’t got a workbook handy? <a href="editor/#sample">Open the sample project</a>.</p>', code: '1. Drag in your workbook\n2. Choose “Link files”, and follow the steps\n3. Edit either side. The other one follows\n4. Save, then download both files to keep them' },
+      link: { text: '<p>You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer. Close the workbook in Excel first. Everything runs on your computer.</p><p>Your workbook is renamed to <code>Budget.md.xlsx</code>. The Markdown file and a backup zip are saved beside it.</p>', code: '# Link the sheet called Budget\nnpx sheetmd link Budget.xlsx Budget\n\n# After editing in Excel, update the Markdown\nnpx sheetmd sync .\n\n# See what’s matched and what isn’t\nnpx sheetmd status .' },
+      mcp: { text: '<p>MCP is a common way to give an AI app extra tools. Add this to the settings of an app that supports it, such as Claude Desktop or Cursor. You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer.</p><p>The AI can then read a linked sheet, suggest an edit and see why one was refused. Anything it reads goes to whichever AI service you use.</p>', code: '{\n  "mcpServers": {\n    "sheetmd": {\n      "command": "npx",\n      "args": ["-y", "sheetmd", "mcp"]\n    }\n  }\n}' },
+      git: { text: '<p><code>guard</code> adds instructions to a folder so that coding agents such as Claude Code and Cursor know how to edit linked files.</p><p><code>check</code> looks for broken rules and for files edited without SheetMD. It reports a failure if it finds any, so you can use it before a commit or on a build server.</p>', code: '# Add instructions for coding agents to this folder\nnpx sheetmd guard .\n\n# Check every linked file in this folder\nnpx sheetmd check .' },
       unzip: { text: '<p>If someone sends you a <code>.md.xlsx</code>, you can get the Markdown out with nothing installed. You can also open it in the <a href="view/">file viewer</a>, which reads it in your browser without uploading it.</p><p>Microsoft Copilot, ChatGPT or Claude can pull it out too, but that sends the file to their service. Don’t do that with a confidential workbook.</p>', code: '1. Make a copy of Budget.md.xlsx\n2. Rename the copy to Budget.zip and open it\n3. Open the customXml folder\n4. Open the item files in Notepad or TextEdit\n   until you find path="markdown/budget.md"' }
     };
     function showSetup(k) { press('setups', 'set', k); $('s-text').innerHTML = SETUP[k].text; $('s-code').textContent = SETUP[k].code; }
-    choose('setups', 'set', showSetup); showSetup('link');
+    choose('setups', 'set', showSetup); showSetup('web');
     all('[data-go]').forEach(a => a.addEventListener('click', () => showSetup(a.dataset.go)));
   </script>
 </body>
