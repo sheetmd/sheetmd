@@ -65,7 +65,7 @@ If both sides changed the same thing, it won't choose for you.
 ## What it can't do
 
 - **It can't stop a save.** It notices about two seconds afterwards. A bad edit is still in the Markdown file, but it hasn't gone into the workbook. Blocking a save needs a [file system filter driver](https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/about-file-system-filter-drivers), which runs inside the core of Windows. That is far too much for this job.
-- **It doesn't check rules on edits made in Excel.** SheetMD's rules are applied to the Markdown side. A value that breaks a rule in the workbook is reported only as "has changed", and syncing copies it across.
+- **It doesn't check what goes into the workbook.** That's Excel's job. If the workbook has a value, SheetMD accepts it. The rules are there to check edits made in the Markdown.
 - **It doesn't notice a workbook that was moved, renamed or deleted.** It finds linked files by reading the workbooks.
 - **You may miss a notification.** Windows can hold them back when Do not disturb is on. The icon still changes.
 - **Some changes take up to five minutes.** Windows can miss changes on network drives, so it also looks at everything every five minutes.
