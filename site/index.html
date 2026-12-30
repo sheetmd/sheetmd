@@ -10,238 +10,101 @@
   <meta property="og:description" content="Agreed rules for keeping an Excel sheet and a Markdown file matched. Free and open source. An initiative of Ergoswift." />
   <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
   <style>
-    :root {
-      --bg: #ffffff; --surface: #f4f8f7; --line: #d9e3e1; --fg: #0f1b1a; --muted: #4b5f5c;
-      --teal: #0f766e; --green: #107c41; --lit: #e0f3ef; --lit-line: #0f766e; --grid: rgba(15, 118, 110, .07);
-      --btn: #0f766e; --btn-fg: #ffffff; --red: #b42318; --bad: #fdecea; --good: #e6f4ec; --wait: #e0f3ef; --warn: #fdf3dc; --warn-fg: #7a4b00;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    html.dark {
-      --bg: #08090b; --surface: #101416; --line: #243032; --fg: #edf4f2; --muted: #9db0ac;
-      --teal: #2dd4bf; --green: #34d399; --lit: #0d322e; --lit-line: #2dd4bf; --grid: rgba(255, 255, 255, .04);
-      --btn: #2dd4bf; --btn-fg: #06201c; --red: #ff8a80; --bad: #35171a; --good: #0f2c1f; --wait: #0d322e; --warn: #33270d; --warn-fg: #f6d58a;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--sans); }
-    a { color: var(--teal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-    a:hover { text-decoration-thickness: 2px; }
-    :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
-    code, pre { font-family: var(--mono); font-size: .88em; }
-    code { overflow-wrap: anywhere; }
-    h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
-    ul, ol { padding: 0; list-style: none; }
-    img { display: block; max-width: 100%; height: auto; }
-    .wrap { max-width: 1128px; margin: 0 auto; padding-inline: 24px; }
-    .hidden { display: none !important; }
+    :root { --bg: #fff; --surface: #f4f8f7; --line: #d9e3e1; --fg: #0f1b1a; --muted: #4b5f5c; --teal: #0f766e; --green: #107c41; --on: #fff; --soft: #9fb0ac; --red: #b42318; --amber: #9a4d05; --grid: rgba(15, 118, 110, .07); --warn: #fdf3dc; --warn-fg: #7a4b00; --cs: 0 0 0 1px #c5d1ce, 0 8px 20px rgba(0, 0, 0, .1);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    html.dark { --bg: #08090b; --surface: #101416; --line: #243032; --fg: #edf4f2; --muted: #9db0ac; --teal: #2dd4bf; --green: #34d399; --on: #06201c; --soft: #55666a; --red: #ff8a80; --amber: #fbbf24; --grid: rgba(255, 255, 255, .04); --warn: #33270d; --warn-fg: #f6d58a; --cs: 0 10px 24px rgba(0, 0, 0, .5); }
+    * { box-sizing: border-box; } html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; } body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 var(--sans); }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; } a { color: var(--teal); text-underline-offset: 3px; text-decoration-thickness: 1px; } a:hover { text-decoration-thickness: 2px; } :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
+    .wrap { max-width: 1128px; margin: 0 auto; padding-inline: 24px; } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } .hidden { display: none !important; }
 
-    header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; align-items: center; gap: 20px; min-height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 20px; letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
-    .brand img { width: 36px; height: 36px; }
-    nav { display: flex; gap: 22px; font-size: 15px; }
-    nav a { color: var(--muted); text-decoration: none; padding: 8px 0; white-space: nowrap; }
-    nav a:hover { color: var(--fg); text-decoration: underline; }
-    .ed { font-size: 15px; font-weight: 600; padding: 8px 0; }
-    .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--fg); cursor: pointer; }
-    .icon:hover { background: var(--surface); }
-    .icons { display: flex; margin-right: -10px; }
+    header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); } .bar { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--fg); font-weight: 700; font-size: 20px; letter-spacing: -.02em; text-decoration: none; } .brand svg { width: 36px; height: 36px; }
+    nav { display: flex; gap: 24px; font-size: 15px; } nav a { padding: 8px 0; color: var(--muted); text-decoration: none; white-space: nowrap; } nav a:hover { color: var(--fg); text-decoration: underline; }
+    .icons { display: flex; margin-right: -10px; } .icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 8px; color: var(--fg); } .icon:hover { background: var(--surface); }
+    .beta { padding: 11px 24px; background: var(--warn); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: balance; } .beta strong { margin-right: 8px; padding: 2px 11px; border-radius: 99px; background: var(--warn-fg); color: var(--warn); font-size: 15px; } .beta a { color: inherit; font-weight: 600; white-space: nowrap; }
 
-    .beta { padding: 14px 24px; background: var(--warn); font-size: 18px; line-height: 1.45; text-align: center; text-wrap: balance; }
-    .beta strong { margin-right: 8px; padding: 3px 11px; border-radius: 99px; background: var(--warn-fg); color: var(--warn); font-size: 16px; }
-    .beta a { color: inherit; font-weight: 600; white-space: nowrap; }
+    .hero { position: relative; } .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 96px 100%; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 56px; align-items: center; padding-block: 52px 48px; }
+    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; } .t { color: var(--teal); } .g { color: var(--green); } .lead { margin-top: 18px; max-width: 33em; font-size: 20px; line-height: 1.5; text-wrap: pretty; } .facts { margin-top: 20px; font-size: 15px; color: var(--muted); } .logo { display: block; width: 100%; height: auto; } .run, .cell { opacity: 0; }
 
-    .hero { position: relative; }
-    .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 100% 40px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 96px 100%; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); pointer-events: none; }
-    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; align-items: center; padding-block: 60px 44px; }
-    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
-    .t { color: var(--teal); } .g { color: var(--green); }
-    .lead { margin-top: 20px; font-size: 20px; line-height: 1.55; max-width: 36em; }
-    .facts { margin-top: 26px; font-size: 15px; color: var(--muted); }
-    .go { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 28px; }
-    .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; }
-    .btn:hover { text-decoration: underline; }
-    .logo { width: 100%; height: auto; display: block; }
-    .run { stroke: #7ff0dc; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 9 80; stroke-dashoffset: 10; opacity: 0; }
-    .cell { fill: #a7f3c9; opacity: 0; }
-    @media (prefers-reduced-motion: no-preference) {
-      .run { animation: run 8s ease-in-out 1.5s infinite; } .cell { animation: cell 8s ease-out 1.5s infinite; }
-      @keyframes run { 0% { stroke-dashoffset: 10; opacity: 0; } 2% { opacity: 1; } 14% { stroke-dashoffset: -26; opacity: 1; } 17%, 100% { stroke-dashoffset: -30; opacity: 0; } }
-      @keyframes cell { 0%, 15% { opacity: 0; } 20% { opacity: 1; } 42%, 100% { opacity: 0; } }
+    section { padding-bottom: 68px; scroll-margin-top: 64px; } section > .wrap::before { content: ""; display: block; margin-bottom: 52px; border-top: 1px solid var(--line); } #why > .wrap::before { border: 0; margin-bottom: 0; }
+    .num { font-size: 15px; font-weight: 600; color: var(--teal); } h2 { margin-top: 4px; font-size: clamp(27px, 3.3vw, 38px); line-height: 1.16; letter-spacing: -.022em; text-wrap: balance; } .intro { margin-top: 12px; max-width: 40em; font-size: 18px; color: var(--muted); text-wrap: pretty; } h3 { font-size: 19px; line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
+    .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--teal); color: var(--on); font-weight: 600; text-decoration: none; } .btn:hover { text-decoration: underline; }
+
+    /* The files and people, as on the How it works page */
+    .card { width: 100%; overflow: hidden; border-radius: 14px; background: #fff; color: #17211f; box-shadow: var(--cs); font-size: 15px; line-height: 1.35; text-align: left; } .ttl { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 7px 0 14px; font-weight: 650; white-space: nowrap; } .ttl svg { width: 28px; height: 28px; flex: none; }
+    .card table { width: 100%; border-collapse: collapse; } .card td { height: 31px; padding: 0 12px; border-top: 1px solid #dfe5e3; white-space: nowrap; } .card td + td { border-left: 1px solid #dfe5e3; } .card .hd td { height: 29px; background: #107c41; border-color: #107c41; color: #fff; font-weight: 600; } .sheet td:last-child { width: 88px; } .big .card td { padding: 0 10px; }
+    .text { border-radius: 14px; } .meta { padding: 5px 14px; background: #eaf3f6; font: 13px/20px var(--mono); color: #37555f; } .ln { padding: 7px 14px 11px; border-top: 1px solid #dfe5e3; } .meta + .ln { border: 0; } .ln p { line-height: 26px; white-space: nowrap; } .ln s { color: #8b9a96; text-decoration: none; } .card em { margin: 0 -5px; padding: 1px 5px; border-radius: 4px; font-style: normal; font-weight: 650; box-shadow: 0 0 0 2px var(--c); background: color-mix(in srgb, var(--c) 13%, #fff); } .ln em { margin: 0; }
+    .who { display: grid; justify-items: center; gap: 5px; font-size: 15px; line-height: 1.25; text-align: center; } .face { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; } .box .face { border-radius: 12px; } .face svg { width: 27px; height: 27px; } .row { display: flex; justify-content: center; gap: 22px; }
+    .held { width: 100%; padding: 0 4px 4px; border-radius: 17px; background: var(--c); } .held > p { padding: 5px 12px; color: #fff; font-size: 14.5px; font-weight: 600; }
+
+    /* Three still pictures in a row */
+    .frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin-top: 32px; } .frames li { display: grid; grid-template-rows: subgrid; grid-row: span 3; } .pic { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 232px; margin-bottom: 20px; } .frames h3 i { margin-right: 9px; font-style: normal; color: var(--teal); } .frames li > p { margin-top: 4px; color: var(--muted); text-wrap: pretty; }
+    .vs { display: grid; justify-items: center; gap: 0; } .vs svg { width: 60px; height: 92px; } .drift { gap: 0; }
+
+    /* What it is */
+    .big { display: grid; grid-template-columns: 104px 44px minmax(0, 1fr) 132px minmax(0, 1fr) 44px 104px; gap: 0 10px; align-items: center; margin-top: 36px; } .side { display: grid; gap: 18px; } .arr { width: 44px; height: 14px; } .arr path { fill: none; stroke: var(--soft); stroke-width: 2.5; stroke-linecap: round; } .arr .h { fill: var(--soft); stroke: none; } .arr.l { transform: scaleX(-1); }
+    .link { text-align: center; font-weight: 650; line-height: 1.3; } .link > svg { display: block; margin: 0 auto; } .link .lm { width: 58px; height: 58px; } .link .dots { width: 112px; height: 44px; margin-top: 8px; } .dots path { fill: none; stroke: var(--teal); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1 8; } .dots .h { fill: var(--teal); stroke: none; }
+    .says { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 40px; } .says p { margin-top: 4px; color: var(--muted); text-wrap: pretty; }
+
+    /* The short version of how it works */
+    .three { width: 100%; display: grid; gap: 9px; } .three div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 11px 14px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; line-height: 1.3; } .three b { font-weight: 650; } .three .chg { box-shadow: inset 0 0 0 2px #e0752f; } .three .mid { background: none; box-shadow: inset 0 0 0 1px var(--teal); }
+    .ends { width: 100%; display: grid; gap: 14px; } .ends div { display: grid; grid-template-columns: 34px 1fr; gap: 0 12px; align-items: center; font-size: 16px; line-height: 1.35; } .ends svg { width: 34px; height: 34px; } .ends span { color: var(--muted); } .ends b { display: block; }
+    .more { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0 48px; align-items: center; margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); } .more p { margin-top: 4px; color: var(--muted); } .more ol { margin: 16px 0 20px; } .more li a { display: flex; gap: 12px; padding: 5px 0; color: var(--fg); text-decoration: none; } .more li a:hover { text-decoration: underline; } .more li i { min-width: 1ch; font-style: normal; font-weight: 700; color: var(--teal); }
+    .snip { --ok: #0b6b3a; --warn: #9a4d05; --bad: #b42318; --shadow: 0 0 0 1px #c5d1ce, 0 8px 22px rgba(0, 0, 0, .12); display: block; overflow: hidden; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); text-decoration: none; } html.dark .snip { --ok: #4ade80; --warn: #fbbf24; --bad: #ff8a80; --shadow: 0 10px 26px rgba(0, 0, 0, .5); } .snip:hover { box-shadow: inset 0 0 0 2px var(--teal); }
+    .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 20px 0; line-height: 1.3; } .cap i { font-style: normal; font-size: 15px; color: var(--muted); white-space: nowrap; } .snip { container-type: inline-size; } .view { --k: tan(atan2(96cqw, 1200px)); --x: 2.6cqw; display: block; height: 50cqw; margin-top: 12px; }
+
+    .rules { counter-reset: r; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; margin-top: 36px; } .rules li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; } .rules li::before { content: counter(r); font-size: 26px; line-height: 1; font-weight: 700; color: var(--teal); } .rules p { margin-top: 3px; font-size: 16px; color: var(--muted); }
+
+    /* Inside the files */
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 36px; } .fname { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font: 600 18px var(--mono); } .fname svg { width: 34px; height: 40px; }
+    .leaf { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 22px; } .band { display: grid; place-items: center; min-height: 92px; padding: 8px; background: #fff; border-top: 1px dashed #a9b9b5; } .band svg { width: 130px; height: 56px; } .band path { fill: none; stroke: #8fc4a6; stroke-width: 1.5; } .band .fill { fill: #107c41; stroke: none; } .band .ln2 { stroke-width: 4.5; stroke-linecap: round; stroke: #b9c6c3; } .band.head2 { background: #eaf3f6; } .band.head2 .ln2 { stroke: #0e7490; } .band.hid { background: #e3eae8; } .band.hid .ln2 { stroke: #8b9a96; }
+    .band.top { border: 0; border-radius: 10px 0 0 0; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%); } .band.bot { border-radius: 0 0 10px 10px; } .bt { align-self: center; padding: 8px 0; } .bt p { font-size: 16px; line-height: 1.4; color: var(--muted); text-wrap: pretty; } .foot2 { margin-top: 32px; }
+
+    /* Tiles */
+    .grp { display: flex; align-items: baseline; gap: 12px; margin-top: 36px; } .grp + ul { margin-top: 14px; } .grp span { font-size: 16px; color: var(--muted); }
+    .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .tile { display: grid; grid-template-columns: 1fr auto; align-content: start; height: 100%; padding: 18px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); text-decoration: none; } a.tile:hover { box-shadow: inset 0 0 0 2px var(--teal); } .lg svg { display: block; width: 38px; height: 38px; } .tile b { grid-column: 1 / -1; margin-top: 14px; font-size: 18px; line-height: 1.3; } .tile .d { grid-column: 1 / -1; margin-top: 3px; font-size: 15px; line-height: 1.42; color: var(--muted); }
+    .tag { align-self: start; padding: 2px 9px; border-radius: 99px; font-size: 13.5px; font-weight: 600; line-height: 1.45; white-space: nowrap; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); } .ready .tag { color: var(--green); box-shadow: inset 0 0 0 1px currentColor; } .soon .tag { color: var(--amber); box-shadow: inset 0 0 0 1px currentColor; } li:not(.ready) .tile { background: none; } .fine { margin-top: 20px; font-size: 15px; color: var(--muted); }
+
+    .st h3 { padding-bottom: 8px; border-bottom: 2px solid var(--green); } .st.not h3 { border-color: var(--soft); } .st li { padding: 10px 0; border-bottom: 1px solid var(--line); } .about { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; margin-top: 40px; } .about dt { font-size: 15px; font-weight: 600; color: var(--teal); } .about dd { margin-top: 2px; font-size: 16px; line-height: 1.45; }
+    .ways { gap: 28px 56px; } .ways p { margin-top: 3px; color: var(--muted); max-width: 32em; }
+    .last { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; } .last p { margin-top: 8px; color: var(--muted); font-size: 18px; max-width: 34em; }
+    footer { border-top: 1px solid var(--line); padding-block: 30px 44px; font-size: 15px; color: var(--muted); } footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; } footer ul { display: flex; flex-wrap: wrap; gap: 8px 22px; } .coffee { padding: 9px 14px; border-radius: 9px; background: #fd0; color: #000; font-weight: 700; line-height: 1.35; text-decoration: none; }
+
+    @media (max-width: 1000px) { nav { display: none; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .about { grid-template-columns: 1fr 1fr; } .frames { gap: 0 24px; } .big { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; max-width: 340px; margin-inline: auto; } .side { display: flex; gap: 24px; } .arr { transform: rotate(90deg); margin: 14px 0; } .arr.l { transform: rotate(-90deg); } .link { display: flex; align-items: center; gap: 12px; } .link .dots { transform: rotate(90deg); width: 60px; margin: 10px 0; } .link .lm { width: 44px; height: 44px; } .two { gap: 40px 32px; } .leaf { grid-template-columns: 110px minmax(0, 1fr); gap: 0 16px; } .band svg { width: 94px; } }
+    @media (max-width: 800px) {
+      .wrap { padding-inline: 20px; } .hero .wrap { grid-template-columns: 1fr; gap: 20px; padding-block: 28px 40px; } .logo { order: -1; width: 112px; } .lead { font-size: 18px; } section { padding-bottom: 52px; } section > .wrap::before { margin-bottom: 44px; }
+      .frames, .says, .rules, .two { grid-template-columns: minmax(0, 1fr); } .frames li { display: block; max-width: 380px; } .frames li + li { margin-top: 40px; } .pic { min-height: 0; margin-bottom: 16px; }
+      .more { grid-template-columns: minmax(0, 1fr); gap: 32px; } .more ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .leaf { grid-template-columns: 120px minmax(0, 1fr); gap: 0 16px; } .band svg { width: 104px; }
     }
+    @media (max-width: 520px) { .cap { padding: 14px 14px 0; } .cap i { display: none; } .view { --k: .62; --x: calc(50cqw - 372px); height: 380px; } .tiles { gap: 10px; } .tile { padding: 14px; } .tile .tag { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-top: 10px; } .tile b { margin-top: 8px; } .about { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-    section { padding-block: 60px; scroll-margin-top: 64px; }
-    section + section > .wrap::before { content: ""; display: block; border-top: 1px solid var(--line); margin-bottom: 60px; }
-    section + section { padding-top: 0; }
-    .num { font-size: 15px; font-weight: 600; color: var(--teal); }
-    h2 { font-size: clamp(27px, 3.3vw, 38px); line-height: 1.16; letter-spacing: -.022em; margin-top: 6px; max-width: 22em; text-wrap: balance; }
-    h3 { text-wrap: balance; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; }
-    .intro { margin-top: 14px; max-width: 42em; color: var(--muted); font-size: 18px; }
-    .muted { color: var(--muted); } .small { font-size: 15px; }
-    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; margin-top: 36px; }
-    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 36px; }
-    .stack > * + * { margin-top: 14px; }
-    .pts li + li { margin-top: 18px; }
-    .pts strong { display: block; }
-
-    table { border-collapse: collapse; width: 100%; }
-    .cmp { margin-top: 48px; font-size: 16px; }
-    .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); }
-    .cmp thead th { color: var(--muted); font-size: 15px; font-weight: 600; padding-block: 0 10px; }
-    .cmp th[scope=row] { width: 27%; font-weight: 600; }
-    .cmp td { width: 36.5%; }
-    .mk { display: grid; grid-template-columns: 24px 1fr; }
-    .mk b { font-weight: 700; } .no { color: var(--red); } .yes { color: var(--green); }
-
-    .files { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 34px; }
-    .file { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 17px; font-weight: 600; }
-    .file svg { width: 34px; height: 40px; flex: none; }
-    .arrow { color: var(--muted); font-size: 15px; }
-    .story { padding-bottom: 72px; } .story h2 { margin-top: 0; } .story .intro { margin-top: 8px; }
-    .story iframe { display: block; width: 100%; height: clamp(600px, calc(100vh - 100px), 740px); margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); box-shadow: 0 12px 40px -18px rgba(15, 27, 26, .35); }
-    .story ol { display: none; counter-reset: p; margin-top: 20px; border-top: 1px solid var(--line); } .story li a { display: flex; gap: 14px; padding: 12px 2px; border-bottom: 1px solid var(--line); color: var(--fg); font-weight: 600; text-decoration: none; } .story li a::before { counter-increment: p; content: counter(p); min-width: 1ch; color: var(--teal); } .story li a:hover { text-decoration: underline; }
-    @media (max-width: 859px) { .story iframe { display: none; } .story ol { display: block; } .story { padding-bottom: 52px; } }
-    .look { padding-bottom: 60px; }
-    .look a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 40px -18px rgba(15, 27, 26, .35); }
-    .look img { width: 100%; } .look .dark, html.dark .look .light { display: none; } html.dark .look .dark { display: block; }
-    .look figcaption { display: grid; grid-template-columns: 19.6% 44.4% 36%; margin-top: 18px; font-size: 15px; color: var(--muted); }
-    .look figcaption p { padding-right: 24px; }
-    .look strong { display: block; color: var(--fg); }
-    .facts4 { gap: 30px 56px; } .facts4 p { margin-top: 6px; color: var(--muted); max-width: 34em; }
-
-    .rules { counter-reset: r; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 40px; }
-    .rules li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; }
-    .rules li::before { content: counter(r); font-size: 26px; line-height: 1; font-weight: 700; color: var(--teal); }
-    .rules li:last-child { grid-column: 1 / -1; }
-    .rules p { max-width: 46em; margin-top: 4px; color: var(--muted); font-size: 16px; }
-
-    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .opts button { min-height: 44px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--fg); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
-    .opts button:hover { border-color: var(--teal); }
-    .opts button[aria-pressed=true] { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); font-weight: 600; }
-    .say { margin: 18px 0 20px; min-height: 4.8em; max-width: 46em; }
-    .pair { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-    .pane { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
-    .pane-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; min-height: 48px; padding: 4px 14px; font-weight: 600; font-size: 15px; border-bottom: 1px solid var(--line); }
-    .pane-h.x { background: #107c41; color: #fff; border: 0; }
-    .sw { display: flex; gap: 14px; }
-    .sw button { min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
-    .sw button[aria-pressed=true] { color: var(--fg); border-color: var(--teal); font-weight: 600; }
-    .scroll { overflow-x: auto; }
-    .xl { font-size: 14px; background: #fff; color: #111; }
-    .xl th, .xl td { border: 1px solid #d6d9dd; padding: 7px 8px; text-align: left; white-space: nowrap; }
-    .xl thead th { background: #107c41; color: #fff; }
-    .xl .n { text-align: right; }
-    .xl .area { background: #e6f3ea; font-weight: 700; text-align: center; }
-    .xl .late { background: #ffc7ce; color: #9c0006; } .xl .done { background: #c6efce; color: #006100; }
-    .xl td.lit:not(.late, .done, .area) { background: #d3f1ea; }
-    .xl td.lit:is(.late, .done, .area) { box-shadow: inset 0 0 0 2px #0f766e; }
-    .chart { background: #fff; color: #111; padding: 14px 16px 16px; font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
-    .chart b { grid-column: 1 / -1; }
-    .chart i { display: flex; align-items: center; gap: 6px; font-style: normal; }
-    .chart i::before { content: ""; height: 15px; width: var(--w); background: #0f766e; }
-    .chart.lit { background: #d3f1ea; }
-    .inside { padding: 14px 16px; font-size: 15px; border-top: 1px solid var(--line); }
-    .inside.lit, .pane-h.lit { box-shadow: inset 0 0 0 2px var(--lit-line); } .inside.lit { background: var(--lit); }
-    .pane-h.x.lit { box-shadow: inset 0 0 0 3px #a7f3c9; }
-    .md { margin: 0; padding: 12px 0; font-size: 13.5px; line-height: 1.6; overflow-x: auto; }
-    .md > div { min-width: max-content; }
-    .md span { display: block; padding: 0 16px; border-left: 3px solid transparent; white-space: pre; min-height: 1.6em; }
-    .md span.lit { background: var(--lit); border-color: var(--lit-line); }
-
-    pre.out { margin: 0; padding: 16px 18px; background: var(--surface); border-radius: 8px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .note { margin-top: 28px; max-width: 46em; }
-
-    .st li { padding: 13px 0; border-bottom: 1px solid var(--line); }
-    .st h3 { padding-bottom: 8px; border-bottom: 2px solid var(--green); } .st.not h3 { border-color: var(--muted); }
-    .links li { margin-top: 10px; }
-    .run-in th[scope=row] { width: 25%; } .run-in td { width: auto; } .run-in td:last-child { width: 19%; padding-right: 0; }
-    .run-in .grp th { padding: 34px 0 8px; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; border-bottom: 2px solid var(--muted); }
-    .run-in .grp.now th { border-color: var(--green); } .run-in tbody:first-of-type .grp th { padding-top: 0; }
-    .run-in thead th { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
-    #setup .body { display: grid; min-height: 236px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px 48px; margin-top: 24px; align-items: start; }
-    #setup .body p + p { margin-top: 14px; }
-    .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 14px; }
-
-    footer { border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 15px; color: var(--muted); }
-    footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; justify-content: space-between; }
-    footer ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-    footer .coffee { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #151515; border-radius: 9px; background: #ffdd00; color: #000; font-weight: 700; line-height: 1.35; text-decoration: none; white-space: nowrap; }
-
-    @media (max-width: 1060px) { nav { gap: 14px; } }
-    @media (max-width: 1000px) { nav { display: none; } }
-    @media (max-width: 860px) {
-      .two, .three, .rules, .pair, .spec, #setup .body { grid-template-columns: minmax(0, 1fr); }
-      .rules { gap: 26px; }
-      .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 36px 44px; }
-      .hero .logo { width: 150px; order: -1; margin-left: -12px; }
-      section { padding-block: 52px; } section + section > .wrap::before { margin-bottom: 52px; }
-      #setup .body { min-height: 0; gap: 20px; }
-    }
-    @media (max-width: 640px) {
-      .wrap { padding-inline: 20px; }
-      .lead { font-size: 18px; }
-      .cmp thead { display: none; } .cmp tr { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
-      .cmp th[scope=row], .cmp td { display: block; width: auto; padding: 0 0 8px; border: 0; }
-      .cmp .grp { padding: 0; border: 0; } .run-in .grp th { display: block; } .run-in td:last-child { width: auto; }
-      .look { padding-bottom: 52px; } .look figcaption { grid-template-columns: 1fr; gap: 12px; }
-      .files { flex-direction: column; align-items: flex-start; }
-      .xl th, .xl td { padding: 6px; font-size: 13px; }
-    }
   </style>
-  <script>
-    (function () {
-      let saved = null; try { saved = localStorage.getItem('sheetmd.theme'); } catch {}
-      if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
-    })();
-  </script>
+  <script>(function () { let s = null; try { s = localStorage.getItem('sheetmd.theme'); } catch {} if (s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark'); })();</script>
 </head>
 <body>
-
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36" />SheetMD</a>
-      <nav aria-label="Main">
-        <a href="#why">Why</a>
-        <a href="#story">How it works</a>
-        <a href="#rules">Seven rules</a>
-        <a href="#start">Get started</a>
-        <a href="#tools">Where it runs</a>
-        <a href="#format">The format</a>
-        <a href="#status">Status</a>
-        <a href="#join">Contribute</a>
-      </nav>
-      <a class="ed" href="editor/">Editor</a>
-      <div class="icons">
-        <a class="icon" href="https://github.com/sheetmd/sheetmd" rel="noopener" aria-label="SheetMD on GitHub"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a>
-        <button id="theme" class="icon" type="button" aria-label="Switch between light and dark">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mini"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs><symbol id="logo" viewBox="0 0 64 64"><g clip-path="url(#mini)" fill="none"><path d="M0 0h38L21 64H0Z" fill="#0F766E"/><path d="M38 0h26v64H21Z" fill="#107C41"/><path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/><path d="M38.500 0 21.500 64" stroke="#fff" stroke-width="3"/><path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M32 30h18v20H27M29.500 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></symbol><symbol id="xl" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#107c41"/><path d="M9 11h22v18H9zM9 17h22M9 23h22M16.500 11v18M24 11v18" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"/></symbol><symbol id="md" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0e7490"/><path d="M10.500 12h13M10.500 17.500h19M10.500 23h19M10.500 28.500h11" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></symbol><symbol id="bot" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="20" height="14" rx="4.500"/><path d="M16 11V6.500M12 17v2M20 17v2M3 16.500v3M29 16.500v3"/><circle cx="16" cy="5" r="1.300" fill="currentColor"/></symbol><symbol id="man" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="11" r="5.700"/><path d="M5 28c0-6 4.900-9.500 11-9.500S27 22 27 28z"/></symbol><symbol id="tool" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l6 6-6 6M16 23h9"/></symbol>
+    <symbol id="f-xl" viewBox="0 0 34 40"><path d="M4 0h20l10 10v26a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#107c41"/><path d="M24 0l10 10H26a2 2 0 0 1-2-2z" fill="#6fc492"/><path d="M7 17h20v15H7zM7 24.500h20M17 17v15" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+    <symbol id="f-md" viewBox="0 0 34 40"><path d="M4 0h20l10 10v26a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#0f766e"/><path d="M24 0l10 10H26a2 2 0 0 1-2-2z" fill="#6cc0b8"/><path d="M8 19h18M8 25h18M8 31h11" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></symbol>
+    <symbol id="l-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"><rect x="1.500" y="3" width="21" height="18" rx="3"/><path d="M1.500 8.500h21M12 8.500V21"/><path d="M5 5.800h.01M8 5.800h.01" stroke-width="2.400" stroke-linecap="round"/></symbol>
+    <symbol id="l-excel" viewBox="0 0 24 24"><path fill="currentColor" d="M23 1.5q.41 0 .7.3.3.29.3.7v19q0 .41-.3.7-.29.3-.7.3H7q-.41 0-.7-.3-.3-.29-.3-.7V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h5V2.5q0-.41.3-.7.29-.3.7-.3zM6 13.28l1.42 2.66h2.14l-2.38-3.87 2.34-3.8H7.46l-1.3 2.4-.05.08-.04.09-.64-1.28-.66-1.29H2.59l2.27 3.82-2.48 3.85h2.16zM14.25 21v-3H7.5v3zm0-4.5v-3.75H12v3.75zm0-5.25V7.5H12v3.75zm0-5.25V3H7.5v3zm8.25 15v-3h-6.75v3zm0-4.5v-3.75h-6.75v3.75zm0-5.25V7.5h-6.75v3.75zm0-5.25V3h-6.75v3Z"/></symbol><symbol id="l-vs" viewBox="0 0 24 24"><path fill="currentColor" d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/></symbol><symbol id="l-win" viewBox="0 0 24 24"><path fill="currentColor" d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></symbol><symbol id="l-gs" viewBox="0 0 24 24"><path fill="currentColor" d="M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z"/></symbol><symbol id="l-obsidian" viewBox="0 0 24 24"><path fill="currentColor" d="M19.355 18.538a68.967 68.959 0 0 0 1.858-2.954.81.81 0 0 0-.062-.9c-.516-.685-1.504-2.075-2.042-3.362-.553-1.321-.636-3.375-.64-4.377a1.707 1.707 0 0 0-.358-1.05l-3.198-4.064a3.744 3.744 0 0 1-.076.543c-.106.503-.307 1.004-.536 1.5-.134.29-.29.6-.446.914l-.31.626c-.516 1.068-.997 2.227-1.132 3.59-.124 1.26.046 2.73.815 4.481.128.011.257.025.386.044a6.363 6.363 0 0 1 3.326 1.505c.916.79 1.744 1.922 2.415 3.5zM8.199 22.569c.073.012.146.02.22.02.78.024 2.095.092 3.16.29.87.16 2.593.64 4.01 1.055 1.083.316 2.198-.548 2.355-1.664.114-.814.33-1.735.725-2.58l-.01.005c-.67-1.87-1.522-3.078-2.416-3.849a5.295 5.295 0 0 0-2.778-1.257c-1.54-.216-2.952.19-3.84.45.532 2.218.368 4.829-1.425 7.531zM5.533 9.938c-.023.1-.056.197-.098.29L2.82 16.059a1.602 1.602 0 0 0 .313 1.772l4.116 4.24c2.103-3.101 1.796-6.02.836-8.3-.728-1.73-1.832-3.081-2.55-3.831zM9.32 14.01c.615-.183 1.606-.465 2.745-.534-.683-1.725-.848-3.233-.716-4.577.154-1.552.7-2.847 1.235-3.95.113-.235.223-.454.328-.664.149-.297.288-.577.419-.86.217-.47.379-.885.46-1.27.08-.38.08-.72-.014-1.043-.095-.325-.297-.675-.68-1.06a1.6 1.6 0 0 0-1.475.36l-4.95 4.452a1.602 1.602 0 0 0-.513.952l-.427 2.83c.672.59 2.328 2.316 3.335 4.711.09.21.175.43.253.653z"/></symbol><symbol id="l-npm" viewBox="0 0 24 24"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></symbol><symbol id="l-git" viewBox="0 0 24 24"><path fill="currentColor" d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/></symbol><symbol id="l-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol><symbol id="l-python" viewBox="0 0 24 24"><path fill="currentColor" d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></symbol><symbol id="l-lo" viewBox="0 0 24 24"><path fill="currentColor" d="M16.365 0a.597.597 0 00-.555.352.582.582 0 00.128.635l4.985 4.996a.605.605 0 00.635.133.59.59 0 00.363-.53V.577A.605.605 0 0021.335 0zM2.661 0a.59.59 0 00-.582.59v22.82a.59.59 0 00.582.59h18.67a.59.59 0 00.59-.59V8.716a.59.59 0 00-.17-.42L13.674.182a.59.59 0 00-.42-.181zm.59 1.184h9.754l7.733 7.77v13.863H3.251z"/></symbol><symbol id="l-linux" viewBox="0 0 24 24"><path fill="currentColor" d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol><symbol id="l-js" viewBox="0 0 24 24"><path fill="currentColor" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></symbol><symbol id="l-claude" viewBox="0 0 24 24"><path fill="currentColor" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol><symbol id="l-cursor" viewBox="0 0 24 24"><path fill="currentColor" d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></symbol><symbol id="l-mcp" viewBox="0 0 24 24"><path fill="currentColor" d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#top"><svg class="" aria-hidden="true"><use href="#logo"/></svg>SheetMD</a>
+    <nav aria-label="Main"><a href="#why">Why</a><a href="#what">What it is</a><a href="#rules">Seven rules</a><a href="#files">The files</a><a href="#runs">Where it runs</a><a href="#status">Status</a><a href="#help">Help build it</a></nav>
+    <div class="icons"><a class="icon" href="https://github.com/sheetmd/sheetmd" aria-label="SheetMD on GitHub"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a><button id="theme" class="icon" type="button" aria-label="Switch between light and dark">
           <svg id="sun" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
+        </button></div>
+  </div></header>
 
   <main id="top">
-
-    <p class="beta" role="note"><strong>Beta</strong> SheetMD is still being developed, and things may change. Keep a copy of any file before you link it. <a href="#status">See what works today</a></p>
-
-    <div class="hero">
-      <div class="wrap">
-        <div>
-          <h1>The open bridge between <span class="t">Markdown</span> and <span class="g">Excel</span></h1>
-          <p class="lead">SheetMD is a free, open protocol for keeping an Excel sheet and a Markdown text file matched. People keep working in Excel, AI tools and developers keep working in text, and neither quietly overwrites the other.</p>
-          <div class="go">
-            <a class="btn" href="editor/#guide">Try it in your browser</a>
-            <a href="how-it-works/">See how it works, step by step</a>
-            <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a>
-          </div>
-          <p class="facts">Free and open source, Apache-2.0 licence. Working draft, version 0.2. An initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>.</p>
-          <p class="facts" style="margin-top:8px"><strong>Contributors welcome.</strong> You don’t need to write code. <a href="#join">See how you can help</a>.</p>
-        </div>
-        <svg class="logo" viewBox="6 4 118 120" fill="none" role="img" aria-label="SheetMD logo: one page, half Markdown lines and half Excel cells">
+    <p class="beta" role="note"><strong>Beta</strong> SheetMD is still being developed, and things may change. <a href="#status">See what works today</a></p>
+    <div class="hero"><div class="wrap">
+      <div><h1>The open bridge between <span class="t">Markdown</span> and <span class="g">Excel</span></h1>
+        <p class="lead">Business runs on spreadsheets. AI works best in text. SheetMD is an open set of rules that keeps the two matched, with people in charge of what changes.</p>
+        <p class="facts">Free and open source. An initiative of <a href="https://ergoswift.tools">Ergoswift</a>.</p></div>
+      <svg class="logo" viewBox="6 4 118 120" fill="none" role="img" aria-label="SheetMD logo: one page, half Markdown lines and half Excel cells">
           <defs>
             <clipPath id="doc">
               <path d="M22 18a10 10 0 0 1 10-10h54l26 26v72a10 10 0 0 1-10 10H32a10 10 0 0 1-10-10V18Z"/>
@@ -277,288 +140,132 @@
           <rect x="64" y="96" width="56" height="24" rx="12" fill="#107C41" stroke="#FFFFFF" stroke-width="3"/>
           <text x="92" y="112.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="800">.XLSX</text>
         </svg>
+    </div></div>
+
+    <section id="why"><div class="wrap"><p class="num">01</p><h2>One list, kept in two places</h2>
+      <ul class="frames">
+        <li><div class="pic"><div class="card sheet"><div class="ttl"><span>Budget.xlsx</span><svg class="" aria-hidden="true"><use href="#xl"/></svg></div><table><tr class="hd"><td>Item</td><td>Status</td></tr><tr><td>Espresso machine</td><td>On track</td></tr><tr><td>Cool room</td><td>Late</td></tr><tr><td>Counter</td><td>On track</td></tr></table></div><div class="row"><div class="who" style="--c:#c2500a"><span class="face"><svg class="" aria-hidden="true"><use href="#man"/></svg></span><b>Priya</b></div><div class="who" style="--c:#4a5bd0"><span class="face"><svg class="" aria-hidden="true"><use href="#man"/></svg></span><b>Tom</b></div></div></div><h3>People keep it in Excel</h3><p>It’s what they know, and it does the job.</p></li>
+        <li><div class="pic"><div class="card text"><div class="ttl"><span>budget-copy.md</span><svg class="" aria-hidden="true"><use href="#md"/></svg></div><div class="ln"><p><s># </s><b>Café fit-out</b></p><p><s>- </s><b>Espresso machine</b><s>:</s> On track</p><p><s>- </s><b>Cool room</b><s>:</s> Late</p><p><s>- </s><b>Counter</b><s>:</s> On track</p></div></div><div class="row"><div class="who" style="--c:#2563eb"><span class="face"><svg class="" aria-hidden="true"><use href="#bot"/></svg></span><b>Agent 1</b></div><div class="who" style="--c:#7c3aed"><span class="face"><svg class="" aria-hidden="true"><use href="#bot"/></svg></span><b>Agent 2</b></div><div class="who" style="--c:#8a5a34"><span class="face"><svg class="" aria-hidden="true"><use href="#bot"/></svg></span><b>Agent 3</b></div></div></div><h3>AI tools want it as text</h3><p>So someone copies the sheet into a text file.</p></li>
+        <li><div class="pic"><div class="pic drift" style="margin:0;width:100%"><div class="card sheet"><div class="ttl"><span>Budget.xlsx</span><svg class="" aria-hidden="true"><use href="#xl"/></svg></div><table><tr><td>Cool room</td><td><em style="--c:#c2500a">Done</em></td></tr></table></div><div class="vs"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 5v82" fill="none" stroke="var(--red)" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 8"/><circle cx="30" cy="46" r="17" fill="var(--red)"/><path d="M24 40l12 12m0-12l-12 12" stroke="var(--bg)" stroke-width="3.200" stroke-linecap="round"/></svg></div><div class="card text"><div class="ttl"><span>budget-copy.md</span><svg class="" aria-hidden="true"><use href="#md"/></svg></div><div class="ln"><p><s>- </s><b>Cool room</b><s>:</s> <em style="--c:#7c3aed">Late</em></p></div></div></div></div><h3>Then the two drift apart</h3><p>One gets edited, the other doesn’t, and nobody knows which is right.</p></li>
+      </ul></div></section>
+
+    <section id="what"><div class="wrap"><p class="num">02</p><h2>SheetMD keeps them matched</h2><p class="intro">It isn’t another app to move to. It’s a protocol: a set of rules that Excel add-ins, editors and AI tools can all follow.</p>
+      <div class="big">
+        <div class="side"><div class="who" style="--c:#c2500a"><span class="face"><svg class="" aria-hidden="true"><use href="#man"/></svg></span><b>Priya</b></div><div class="who" style="--c:#4a5bd0"><span class="face"><svg class="" aria-hidden="true"><use href="#man"/></svg></span><b>Tom</b></div></div><svg class="arr " viewBox="0 0 44 14" aria-hidden="true"><path d="M3 7h31"/><path class="h" d="M43 7l-11 -6v12z"/></svg>
+        <div class="card sheet"><div class="ttl"><span>Budget.md.xlsx</span><svg class="" aria-hidden="true"><use href="#xl"/></svg></div><table><tr class="hd"><td>ID</td><td>Item</td><td>Status</td></tr><tr><td>B-01</td><td>Espresso machine</td><td>On track</td></tr><tr><td>B-02</td><td>Cool room</td><td>Late</td></tr><tr><td>B-03</td><td>Counter</td><td>On track</td></tr></table></div>
+        <div class="link"><svg class="lm" aria-hidden="true"><use href="#logo"/></svg>SheetMD<svg class="dots" viewBox="0 0 112 44" aria-hidden="true"><path d="M4 12h92"/><path class="h" d="M108 12l-13 -8v16z"/><path d="M108 33H16"/><path class="h" d="M4 33l13 -8v16z"/></svg></div>
+        <div class="card text"><div class="ttl"><span>Budget.sheet.md</span><svg class="" aria-hidden="true"><use href="#md"/></svg></div><div class="meta">workbook: Budget.md.xlsx</div><div class="ln"><p><s># </s><b>Café fit-out</b></p><p><s>- </s>B-01 <b>Espresso machine</b><s>:</s> On track</p><p><s>- </s>B-02 <b>Cool room</b><s>:</s> Late</p><p><s>- </s>B-03 <b>Counter</b><s>:</s> On track</p></div></div>
+        <svg class="arr l" viewBox="0 0 44 14" aria-hidden="true"><path d="M3 7h31"/><path class="h" d="M43 7l-11 -6v12z"/></svg><div class="side"><div class="who" style="--c:#2563eb"><span class="face"><svg class="" aria-hidden="true"><use href="#bot"/></svg></span><b>AI agents</b></div><div class="who box" style="--c:#475569"><span class="face"><svg class="" aria-hidden="true"><use href="#tool"/></svg></span><b>Scripts</b></div></div>
       </div>
-    </div>
+      <div class="says">
+        <div><h3>The spreadsheet stays in charge</h3><p>It’s still an ordinary workbook. Anyone can open it in Excel with nothing installed.</p></div>
+        <div><h3>SheetMD is the agreement</h3><p>It sets out how rows line up, how changes are compared, and when a person has to decide.</p></div>
+        <div><h3>The text file stays readable</h3><p>It’s plain text, so an AI tool, a script or a person can read it as it is.</p></div>
+      </div></div></section>
 
-    <div class="wrap story" id="story">
-      <h2>See how it works</h2>
-      <p class="intro">One café budget, from an ordinary spreadsheet to a linked pair. Walk through it one step at a time.</p>
-      <iframe src="how-it-works/?embed" title="How SheetMD works, step by step" loading="lazy"></iframe>
-      <ol><li><a href="how-it-works/#part1">A spreadsheet</a></li><li><a href="how-it-works/#part2">Add SheetMD</a></li><li><a href="how-it-works/#part3">Names and headers</a></li><li><a href="how-it-works/#part4">Side by side</a></li><li><a href="how-it-works/#part5">Others edit</a></li><li><a href="how-it-works/#part6">History</a></li><li><a href="how-it-works/#part7">With Git</a></li><li><a href="how-it-works/#part8">Best practice</a></li></ol>
-    </div>
+    <section id="how"><div class="wrap"><p class="num">03</p><h2>What happens when something changes</h2>
+      <ol class="frames">
+        <li><div class="pic"><div class="held" style="--c:#c2500a"><p>Priya is editing</p><div class="card sheet"><div class="ttl"><span>Budget.md.xlsx</span><svg class="" aria-hidden="true"><use href="#xl"/></svg></div><table><tr class="hd"><td>Item</td><td>Status</td></tr><tr><td>Espresso machine</td><td>On track</td></tr><tr><td>Cool room</td><td><em style="--c:#c2500a">Done</em></td></tr><tr><td>Counter</td><td>On track</td></tr></table></div></div></div><h3><i>1</i>Someone edits either file</h3><p>Priya marks the cool room as Done.</p></li>
+        <li><div class="pic"><div class="three"><div class="chg"><span>The spreadsheet</span><b>Done</b></div><div class="mid"><span>The last copy both agreed on</span><b>Late</b></div><div><span>The text file</span><b>Late</b></div></div></div><h3><i>2</i>SheetMD compares three copies</h3><p>That shows which side changed, so it never has to guess.</p></li>
+        <li><div class="pic"><div class="ends"><div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="var(--teal)"/><path d="M10 17.500l5 5 9-11" fill="none" stroke="var(--bg)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Only the spreadsheet changed</b><span>The text file is updated</span></p></div><div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="var(--amber)"/><path d="M13 11v12M21 11v12" fill="none" stroke="var(--bg)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>The text was edited elsewhere</b><span>It waits for a person to accept it</span></p></div><div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="var(--red)"/><path d="M11 11l12 12M23 11l-12 12" fill="none" stroke="var(--bg)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Both changed the same cell</b><span>A person picks one</span></p></div></div></div><h3><i>3</i>It crosses, or a person decides</h3><p>The newest edit never wins just because it’s newest.</p></li>
+      </ol>
+      <div class="more"><div><h3>That’s the short version</h3><p>The full story follows one café budget through 39 pictures.</p>
+        <ol><li><a href="how-it-works/#part1"><i>1</i>A spreadsheet</a></li><li><a href="how-it-works/#part2"><i>2</i>Add SheetMD</a></li><li><a href="how-it-works/#part3"><i>3</i>Names and headers</a></li><li><a href="how-it-works/#part4"><i>4</i>Side by side</a></li><li><a href="how-it-works/#part5"><i>5</i>Others edit</a></li><li><a href="how-it-works/#part6"><i>6</i>History</a></li><li><a href="how-it-works/#part7"><i>7</i>With Git</a></li><li><a href="how-it-works/#part8"><i>8</i>Best practice</a></li></ol><a class="btn" href="how-it-works/">See it step by step</a></div>
+        <a class="snip" href="how-it-works/#27" aria-label="Step 27 of the full story: if both files changed the same cell, a person picks"><span class="cap"><b>If both files changed the same cell, a person picks</b><i>27 of 39</i></span><span class="view" aria-hidden="true"><template shadowrootmode="open"><style>*{box-sizing:border-box}p,ul{margin:0;padding:0;list-style:none}em{font-style:normal}:host{display:block;position:relative;overflow:hidden} .scene { position: absolute; left: 0; top: 0; width: 1200px; height: 600px; transform-origin: 0 0; text-align: left; font-size: 16px; line-height: 1.3; }
+ .scene > * { position: absolute; } 
+ .off { opacity: 0; pointer-events: none; visibility: hidden; } 
+ .wires { left: 0; top: 0; width: 1200px; height: 600px; overflow: visible; } .wires path { fill: none; stroke-width: 3; stroke-linecap: round; }
+ 
+ .run { animation: run .7s linear infinite; } 
 
-    <div class="wrap">
-      <figure class="look">
-        <a href="editor/#sample" aria-label="Open this sample in the browser editor"><picture class="light"><source media="(max-width: 640px)" srcset="img/editor-small-light.webp" width="780" height="1240"><img src="img/editor-light.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture><picture class="dark"><source media="(max-width: 640px)" srcset="img/editor-small-dark.webp" width="780" height="1240"><img src="img/editor-dark.webp" width="2640" height="1320" loading="lazy" alt="The SheetMD browser editor. A café budget is open as a spreadsheet, with the same table beside it as text. Priya and an AI assistant have each suggested a change, with buttons to accept or reject it."></picture></a>
-        <figcaption>
-          <p><strong>Who changed what</strong>Each suggestion has a name on it. It waits until a person accepts it.</p>
-          <p><strong>The workbook</strong>An ordinary Excel file. Formulas, colours and charts stay in it.</p>
-          <p><strong>The same sheet as text</strong>A Markdown file that Git, AI tools and text editors can read.</p>
-        </figcaption>
-      </figure>
-    </div>
+ .frame { left: 380px; width: 440px; border: 4px solid var(--c, var(--soft)); border-radius: 24px; background: var(--surface); } .frame > div { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; font-size: 15px; font-weight: 600; } .frame svg { width: 22px; height: 22px; } .frame i { margin-left: auto; padding: 1px 10px; border-radius: 99px; background: var(--c); color: #fff; font-style: normal; font-size: 14.5px; } .frame.plain i { background: none; color: var(--muted); padding: 0; }
+ .file { left: 400px; width: 400px; overflow: hidden; border-radius: 22px; corner-shape: squircle; background: #fff; color: #17211f; box-shadow: var(--shadow); }
+ .top { display: flex; align-items: center; height: 46px; padding: 0 8px 0 16px; font-weight: 650; } .top svg { width: 34px; height: 34px; margin-left: auto; } .lock { display: none; margin-left: 9px; color: #0f1b1a; } .lock svg { width: 20px; height: 20px; margin: 0; } .locked .lock { display: flex; }
+ .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; } .sheet td { height: 32px; padding: 0 9px; border: 1px solid #dfe5e3; white-space: nowrap; } .sheet td:first-child { border-left: 0; padding-left: 14px; } .sheet td:last-child { border-right: 0; } .sheet .hd td { background: #107c41; border-color: #107c41; color: #fff; font-weight: 600; } .n { text-align: right; }
+ .foot { display: flex; align-items: center; gap: 7px; height: 39px; padding: 0 12px 0 14px; font-size: 14.5px; color: #45534f; background: #f3f6f5; } .foot svg { width: 17px; height: 17px; } code { font: 600 14px var(--mono); color: #17211f; }
+ .meta { position: relative; padding: 5px 16px; background: #eaf3f6; font: 14px/21px var(--mono); color: #37555f; } .text p { padding: 0 16px; line-height: 25px; white-space: nowrap; } .text .t { padding-top: 5px; line-height: 27px; font-weight: 700; } .text { padding-bottom: 9px; } .text s { color: #8b9a96; text-decoration: none; }
+ .pill { margin-left: auto; padding: 1px 9px; border-radius: 99px; font: 600 13.5px/20px var(--sans); white-space: nowrap; } .meta .pill { position: absolute; right: 12px; top: 15px; } .pill.good { background: #d9f0e1; color: #0a5a30; } .pill.wait { background: #fde7bd; color: #7a3c02; } .pill.stop { background: #fddcd9; color: #98190f; }
+ .v { padding: 1px 5px; margin: 0 -5px; } .text .v { margin: 0 -4px; padding: 1px 4px; } .text .v.hot { margin: 0 3px 0 0; border-radius: 5px; } .hot { box-shadow: 0 0 0 2.5px var(--c); background: color-mix(in srgb, var(--c) 13%, #fff); font-weight: 650; }
+ .zoom { box-shadow: 0 0 0 3px #0e7490; border-radius: 4px; }
 
-    <section id="why">
-      <div class="wrap">
-        <p class="num">01</p>
-        <h2>Why this exists, and why it’s open</h2>
-        <div class="two">
-          <div class="stack">
-            <h3>Businesses work in Excel. AI tools and developers work in text.</h3>
-            <p>Often the same information is needed in both, and keeping the two matched by hand doesn’t last.</p>
-            <p>SheetMD is a set of agreed rules for doing it properly: how a sheet is written as text, how changes are compared, and when a person has to decide. The editor and tools here are a working example of those rules.</p>
-          </div>
-          <ul class="pts">
-            <li><strong>It’s a shared problem.</strong> One set of rules is better than everyone writing their own converter.</li>
-            <li><strong>Your files shouldn’t depend on one company.</strong> Both are ordinary files. If SheetMD disappeared tomorrow, you could still open them.</li>
-            <li><strong>Where Ergoswift fits.</strong> Ergoswift started SheetMD and is building a paid Excel add-in that uses it. You don’t need the add-in, and anyone can build their own.</li>
-          </ul>
-        </div>
+ .act { width: 0; height: 0; } .act .face { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 0 0 3px var(--bg); } .act.box .face { border-radius: 14px; } .face svg { width: 32px; height: 32px; } .act .say { position: absolute; top: 0; width: 178px; transform: translateY(-50%); } .act.l .say { right: 38px; text-align: right; } .act.n .say { left: -70px; top: 33px; width: 140px; text-align: center; transform: none; } .act.r .say { left: 40px; width: 228px; }
+ .say b { display: block; font-size: 17px; } .say span { display: block; color: var(--muted); text-wrap: balance; } .say .no { color: var(--bad); } .say .part { color: var(--warn); } .say .ok { color: var(--ok); } .act.dim { opacity: .28; } .gone { transform: translateX(80px); } .act.l.gone { transform: translateX(-80px); }
+ .smd { position: absolute; right: -9px; bottom: -7px; width: 27px; height: 27px; border-radius: 8px; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); } .act.r .smd { right: auto; left: -9px; } .smd svg { width: 22px; height: 22px; }
 
-        <table class="cmp">
-          <thead><tr><th scope="col">When this happens</th><th scope="col">Without shared rules</th><th scope="col">With SheetMD</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">An AI tool updates your tracker</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script can rebuild the whole workbook and lose its charts, colours, dropdowns and formulas.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit waits for a person. When it’s accepted, only the changed cells are written.</span></div></td></tr>
-            <tr><th scope="row">Two people change the same cell</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>The last save wins, and the other change is gone.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>Both values are kept, and neither is used until a person picks one.</span></div></td></tr>
-            <tr><th scope="row">An edit uses a status that isn’t in the dropdown</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>A script or a paste gets past the dropdown, and nobody notices until a report misses the row.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The edit is held back, with the line to fix and the values that are allowed.</span></div></td></tr>
-            <tr><th scope="row">You copy a sheet into a text file</th><td><div class="mk"><b class="no" aria-hidden="true">✕</b><span>It’s out of date as soon as either one changes, and the formulas and colours are left behind.</span></div></td><td><div class="mk"><b class="yes" aria-hidden="true">✓</b><span>The two can be compared and matched again at any time, and the formulas and colours are written down too.</span></div></td></tr>
-          </tbody>
-        </table>
+ .panel { left: 872px; width: 300px; } .card { padding: 13px 15px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); } .card > b { display: block; margin-bottom: 6px; } .card ul { display: grid; gap: 9px; } .card li { display: flex; align-items: center; gap: 10px; line-height: 1.25; } .card li svg { flex: none; width: 24px; height: 24px; color: var(--teal); } .card p + p { margin-top: 6px; } .big { font-size: 18px; } .big s { color: var(--muted); }
+ .btns { display: flex; gap: 8px; margin-top: 11px; } .btns span { flex: 1; padding: 6px 4px; border-radius: 7px; text-align: center; font-weight: 600; box-shadow: inset 0 0 0 1px var(--soft); } .btns .do { background: var(--teal); color: var(--on); box-shadow: none; }
+ .msg { padding: 12px 14px; border-radius: 10px; background: #fff; color: #17211f; box-shadow: var(--shadow); font-size: 15px; } .msg b { display: block; color: #107c41; margin-bottom: 3px; }
+.scene{transform:translateX(var(--x,0px)) scale(var(--k))}</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="doc"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs><symbol id="xl" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#107c41"/><path d="M9 11h22v18H9zM9 17h22M9 23h22M16.500 11v18M24 11v18" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="4.500" y="10.500" width="15" height="10.500" rx="2.500" fill="currentColor"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.400"/></symbol><symbol id="md" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0e7490"/><path d="M10.500 12h13M10.500 17.500h19M10.500 23h19M10.500 28.500h11" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></symbol><symbol id="man" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="11" r="5.700"/><path d="M5 28c0-6 4.900-9.500 11-9.500S27 22 27 28z"/></symbol><symbol id="logo" viewBox="0 0 64 64"><g clip-path="url(#doc)" fill="none"><path d="M0 0h38L21 64H0Z" fill="#0F766E"/><path d="M38 0h26v64H21Z" fill="#107C41"/><path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/><path d="M38.500 0 21.500 64" stroke="#fff" stroke-width="3"/><path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M32 30h18v20H27M29.500 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></symbol></svg><div class="scene"><svg class="wires" aria-hidden="true"><g><path class="" d="M570 262V356" stroke-dasharray="1 8" style="stroke:var(--bad);stroke-width:3.5"></path><path d="M570 366l-8 -12h16z" style="fill:var(--bad);stroke:none"></path><path class="" d="M630 366V272" stroke-dasharray="1 8" style="stroke:var(--bad);stroke-width:3.5"></path><path d="M630 262l-8 12h16z" style="fill:var(--bad);stroke:none"></path><circle cx="600" cy="314" r="18" style="fill:var(--bad)"></circle><path d="M-6 -6l12 12M6 -6l-12 12" transform="translate(600 314)" style="stroke:var(--bg);stroke-width:3.5"></path></g><g><path d="M250 466C324 466 324 474 398 474" style="stroke:#5d7a0c"></path><path d="M398 474l-11 -6v12z" style="fill:#5d7a0c;stroke:none"></path></g><g><path d="M250 140C324 140 324 150 398 150" style="stroke:#64748b"></path><path d="M398 150l-11 -6v12z" style="fill:#64748b;stroke:none"></path></g><g><path d="M648 314C758 314 758 314 868 314" style="stroke:var(--teal)"></path><path d="M868 314l-11 -6v12z" style="fill:var(--teal);stroke:none"></path></g></svg>
+        <div class="file sheet" style="top:44px"><div class="top"><span class="fn">Budget<em>.md</em>.xlsx</span><svg aria-hidden="true" class=""><use href="#xl"></use></svg></div><table><colgroup><col style="width:64px"><col><col style="width:78px"><col style="width:92px"></colgroup><tbody><tr class="hd"><td>ID</td><td>Item</td><td class="n">Quote</td><td>Status</td></tr><tr><td>B-01</td><td>Espresso machine</td><td class="n"><span class="v">14,200</span></td><td class=""><span class="v">Late</span></td></tr><tr><td>B-02</td><td>Cool room</td><td class="n"><span class="v hot" style="--c: #64748b;">12,900</span></td><td class=""><span class="v">Done</span></td></tr><tr><td>B-03</td><td>Counter</td><td class="n"><span class="v">18,500</span></td><td class=""><span class="v">Done</span></td></tr></tbody></table><div class="foot"><svg aria-hidden="true" class=""><use href="#lock"></use></svg>Agreed copy inside <code>58aa</code><span class="pill stop">✕ Clash</span></div></div>
+        <div class="file text" style="top:372px"><div class="top"><span>Budget<em>.sheet</em>.md</span><span class="lock"><svg aria-hidden="true" class=""><use href="#lock"></use></svg></span><svg aria-hidden="true" class=""><use href="#md"></use></svg></div><div class="meta"><div>workbook: Budget.md.xlsx</div><div>hash: <code>58aa</code></div><span class="pill stop">✕ Clash</span></div><p class="t"><s># </s>Café fit-out</p><p><s>- </s><b>B-01 Espresso machine</b><s>:</s> <span class="v">14200</span><s>,</s>&nbsp; <span class="v">Late</span></p><p><s>- </s><b>B-02 Cool room</b><s>:</s> <span class="v hot" style="--c: #5d7a0c;">13400</span><s>,</s>&nbsp; <span class="v">Done</span></p><p><s>- </s><b>B-03 Counter</b><s>:</s> <span class="v">18500</span><s>,</s>&nbsp; <span class="v">Done</span></p></div>
+        <div class="act l" style="--c: #5d7a0c; left: 216px; top: 466px;"><div class="face"><svg aria-hidden="true" class=""><use href="#man"></use></svg></div><div class="say"><b>Joe</b><span class="">Typed 13,400 in Notepad</span></div></div><div class="act r" style="--c: #d0157f; left: 930px; top: 204px;"><div class="face"><svg aria-hidden="true" class=""><use href="#man"></use></svg><span class="smd"><svg aria-hidden="true" class=""><use href="#logo"></use></svg></span></div><div class="say"><b>Rick</b><span class="">Has the final say</span></div></div><div class="act l" style="--c: #64748b; left: 216px; top: 140px;"><div class="face"><svg aria-hidden="true" class=""><use href="#man"></use></svg></div><div class="say"><b>Tom’s boss</b><span class="">Typed 12,900 in plain Excel</span></div></div><div class="panel" style="top: 254px;"><div class="card"><b>Which quote is right?</b><p>Cool room, agreed at 12,500</p><div class="btns"><span>12,900</span><span class="do">13,400</span></div></div></div></div></template></span></a></div></div></section>
+
+    <section id="rules"><div class="wrap"><p class="num">04</p><h2>Seven rules SheetMD will never break</h2><p class="intro">These hold for anything built on SheetMD. The full wording is in the <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/MANIFESTO.md">manifesto</a>.</p>
+      <ol class="rules"><li><div><h3>Nothing is dropped silently</h3><p>If text can’t show it, like a colour or a chart, it’s written in a note or kept in the workbook.</p></div></li><li><div><h3>Files stay standard</h3><p>Both open in the programs you already have, with or without SheetMD.</p></div></li><li><div><h3>No server and no second master</h3><p>The workbook is the one agreed record. Its history travels inside it.</p></div></li><li><div><h3>The newest edit doesn’t automatically win</h3><p>If both files changed the same cell, you see both values.</p></div></li><li><div><h3>An edit that breaks a rule is held back whole</h3><p>You’re told which line to fix.</p></div></li><li><div><h3>Agents propose. Humans dispose.</h3><p>AI tools put their name on each suggestion, and a person decides.</p></div></li><li><div><h3>Compare meaning, not punctuation</h3><p>Two ways of writing the same thing count as the same.</p></div></li></ol></div></section>
+
+    <section id="files"><div class="wrap"><p class="num">05</p><h2>What’s inside the two files</h2>
+      <div class="two">
+        <div><p class="fname"><svg class="" aria-hidden="true"><use href="#f-xl"/></svg>Budget.md.xlsx</p><div class="leaf">
+          <div class="band top"><svg viewBox="0 0 130 56" aria-hidden="true"><path class="fill" d="M8 6h114v11H8z"/><path d="M8 6h114v44H8zM8 17h114M8 28h114M8 39h114M42 6v44M88 6v44"/></svg></div><div class="bt"><b>Your sheets</b><p>Just as you left them, with colours, formulas and charts.</p></div>
+          <div class="band hid"><svg viewBox="0 0 130 56" aria-hidden="true"><path class="ln2" d="M12 12h78M12 23h100M12 34h62"/></svg></div><div class="bt"><b>The last agreed copy</b><p>Hidden inside. It’s what every change is compared with.</p></div>
+          <div class="band hid bot"><svg viewBox="0 0 130 56" aria-hidden="true"><path class="ln2" d="M12 12h48M12 23h48M12 34h48M12 45h48"/></svg></div><div class="bt"><b>The history</b><p>Also hidden. What changed, and who changed it.</p></div>
+        </div></div>
+        <div><p class="fname"><svg class="" aria-hidden="true"><use href="#f-md"/></svg>Budget.sheet.md</p><div class="leaf">
+          <div class="band top head2"><svg viewBox="0 0 130 56" aria-hidden="true"><path class="ln2" d="M12 12h70M12 23h90M12 34h52"/></svg></div><div class="bt"><b>A short header</b><p>Names its workbook, and has a code that shows if someone altered the file.</p></div>
+          <div class="band "><svg viewBox="0 0 130 56" aria-hidden="true"><path class="ln2" d="M12 12h100M12 23h84M12 34h106M12 45h76"/></svg></div><div class="bt"><b>Your rows</b><p>As a table or a document. Each row keeps its ID.</p></div>
+          <div class="band hid bot"><svg viewBox="0 0 130 56" aria-hidden="true"><path class="ln2" d="M12 12h92M12 23h60M12 34h80"/></svg></div><div class="bt"><b>A note at the end</b><p>Holds what plain text can’t show, such as colours and formulas.</p></div>
+        </div></div>
       </div>
-    </section>
+      <p class="foot2"><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md">See the format line by line</a></p></div></section>
 
-    <section id="how">
-      <div class="wrap">
-        <p class="num">02</p>
-        <h2>One workbook and one text file</h2>
-        <p class="intro">Start with a workbook you already have and choose a sheet to link.</p>
-        <div class="files">
-          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#107c41"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2"/></svg>Budget.xlsx</span>
-          <span class="arrow">becomes</span>
-          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#107c41"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 18h20v14H7ZM7 25h20M17 18v14" fill="none" stroke="#fff" stroke-width="2"/></svg>Budget.md.xlsx</span>
-          <span class="arrow">matched with</span>
-          <span class="file"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 0h19l11 11v25a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#0f766e"/><path d="M23 0v8a3 3 0 0 0 3 3h8Z" fill="#fff" fill-opacity=".35"/><path d="M7 19h20M7 25h20M7 31h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Budget.md</span>
-        </div>
-        <div class="two facts4">
-          <div><h3>It’s still an Excel file</h3><p>The new name, <code>.md.xlsx</code>, only tells people it has a linked Markdown file. It opens in Excel with nothing to install.</p></div>
-          <div><h3>You choose what to link</h3><p>Each linked sheet gets its own <code>.md</code> file, and the sheet needs a column of unique IDs. Leave the other sheets alone if you like.</p></div>
-          <div id="sync"><h3>It knows which side changed</h3><p>SheetMD compares the sheet, the Markdown, and the last copy both sides agreed on. If only one side moved, the other can follow. If both did, a person picks.</p></div>
-          <div><h3>You can send just the workbook</h3><p>A copy of the Markdown and the history of changes travel inside it.</p></div>
-        </div>
-        <p class="note">See <a href="how-it-works/">how it works, step by step</a>, in pictures. To look at the files yourself, download <a href="sample/Budget.md.xlsx" download>Budget.md.xlsx</a> and <a href="sample/Budget.md" download>Budget.md</a>.</p>
+    <section id="runs"><div class="wrap"><p class="num">06</p><h2>Where you can run it</h2>
+      <div class="grp"><h3>Ready now</h3></div>
+      <ul class="tiles">
+        <li class="ready"><a href="editor/#guide" class="tile"><span class="lg" style="color:var(--teal)"><svg class="" aria-hidden="true"><use href="#l-web"/></svg></span><b>Web browser</b><span class="d">Edit both files side by side. Nothing to install.</span></a></li>
+        <li class="ready"><a href="https://www.npmjs.com/package/sheetmd" class="tile"><span class="lg" style="color:#cb3837"><svg class="" aria-hidden="true"><use href="#l-npm"/></svg></span><b>npm</b><span class="d">Link, sync and check files from the command line.</span></a></li>
+        <li class="ready"><a href="https://github.com/sheetmd/sheetmd#3-connect-an-ai-assistant-via-mcp-claude-desktop-cursor-copilot-studio" class="tile"><span class="lg" style="color:#d97757"><svg class="" aria-hidden="true"><use href="#l-claude"/></svg></span><b>Claude</b><span class="d">Reads a linked sheet and suggests edits.</span></a></li>
+        <li class="ready"><a href="https://github.com/sheetmd/sheetmd#4-optional-add-agent-skills--hooks-to-a-repo" class="tile"><span class="lg" style="color:var(--fg)"><svg class="" aria-hidden="true"><use href="#l-cursor"/></svg></span><b>Cursor</b><span class="d">Learns the rules, so it edits linked files properly.</span></a></li>
+        <li class="ready"><a href="https://github.com/sheetmd/sheetmd#3-connect-an-ai-assistant-via-mcp-claude-desktop-cursor-copilot-studio" class="tile"><span class="lg" style="color:var(--fg)"><svg class="" aria-hidden="true"><use href="#l-mcp"/></svg></span><b>Other AI apps</b><span class="d">Any app that can use MCP, the common way to add tools to AI.</span></a></li>
+        <li class="ready"><a href="https://github.com/sheetmd/sheetmd#2-inspect-rules--propose-a-validated-edit-as-a-human-script-or-ai-agent" class="tile"><span class="lg" style="color:#f05032"><svg class="" aria-hidden="true"><use href="#l-git"/></svg></span><b>Git</b><span class="d">Check that both files match before you commit.</span></a></li>
+        <li class="ready"><a href="https://github.com/sheetmd/sheetmd#5-embed-sheetmd-into-your-own-app-obsidian-vs-code-web-tools" class="tile"><span class="lg" style="color:#e3c800"><svg class="" aria-hidden="true"><use href="#l-js"/></svg></span><b>JavaScript</b><span class="d">Build SheetMD into your own app.</span></a></li>
+        <li class="ready"><div class="tile"><span class="lg" style="color:#1a8ae0"><svg class="" aria-hidden="true"><use href="#l-win"/></svg></span><b>Windows</b><span class="d">Where SheetMD is built and tested.</span></div></li>
+      </ul>
+      <div class="grp"><h3>Still to come</h3><span>Want one sooner? <a href="#help">Help build it</a></span></div>
+      <ul class="tiles">
+        <li class="soon"><div class="tile"><span class="lg" style="color:#21a366"><svg class="" aria-hidden="true"><use href="#l-excel"/></svg></span><span class="tag">Coming</span><b>Excel add-in</b><span class="d">The workbook opens in Excel today. The add-in will keep both files matched as you work. Paid, from Ergoswift.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:#1f93dd"><svg class="" aria-hidden="true"><use href="#l-vs"/></svg></span><span class="tag">Help wanted</span><b>VS Code</b><span class="d">Opens the text file today. An extension would keep it matched.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:#8b5cf6"><svg class="" aria-hidden="true"><use href="#l-obsidian"/></svg></span><span class="tag">Help wanted</span><b>Obsidian</b><span class="d">A plugin for editing linked files in your notes.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:#34a853"><svg class="" aria-hidden="true"><use href="#l-gs"/></svg></span><span class="tag">Help wanted</span><b>Google Sheets</b><span class="d">The same link, for a Google spreadsheet.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:#35b81f"><svg class="" aria-hidden="true"><use href="#l-lo"/></svg></span><span class="tag">Help wanted</span><b>LibreOffice</b><span class="d">The same link, without Excel.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:#4b8bbe"><svg class="" aria-hidden="true"><use href="#l-python"/></svg></span><span class="tag">Help wanted</span><b>Python</b><span class="d">For scripts and data work.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:var(--fg)"><svg class="" aria-hidden="true"><use href="#l-apple"/></svg></span><span class="tag">Not tested</span><b>Mac</b><span class="d">The browser editor and command line should work.</span></div></li>
+        <li class="want"><div class="tile"><span class="lg" style="color:var(--fg)"><svg class="" aria-hidden="true"><use href="#l-linux"/></svg></span><span class="tag">Not tested</span><b>Linux</b><span class="d">The browser editor and command line should work.</span></div></li>
+      </ul>
+      <p class="fine">Logos belong to their owners. They show what SheetMD works with or hopes to, and don’t mean those companies endorse it.</p></div></section>
+
+    <section id="status"><div class="wrap"><p class="num">07</p><h2>Where it’s up to</h2>
+      <div class="two">
+        <div class="st"><h3>Works today</h3><ul><li>Linking a sheet and making its text file</li><li>Holding back an edit that breaks a rule</li><li>AI suggestions, with a name on each one</li><li>Accepting or rejecting them in the browser editor</li></ul></div>
+        <div class="st not"><h3>Not yet</h3><ul><li>Updating a workbook while it’s open in Excel</li><li>Going back to an old version with one click</li><li>Stopping a Git commit automatically</li><li>The name <b>Budget.sheet.md</b>. Today it’s Budget.md</li></ul></div>
       </div>
-    </section>
+      <dl class="about">
+        <div><dt>Version</dt><dd>0.2, a working draft. Keep a copy of any file before you link it.</dd></div>
+        <div><dt>Licence</dt><dd>Apache-2.0. Free to use, change and build on.</dd></div>
+        <div><dt>Your files</dt><dd>SheetMD doesn’t upload them. An AI tool you connect sees what you give it.</dd></div>
+        <div><dt>Who’s behind it</dt><dd><a href="https://ergoswift.tools">Ergoswift</a> started it and is making the paid add-in. You don’t need the add-in.</dd></div>
+      </dl></div></section>
 
-    <section id="rules">
-      <div class="wrap">
-        <p class="num">03</p>
-        <h2>Seven rules SheetMD will never break</h2>
-        <p class="intro">These hold for anything built on the protocol. The full wording is in the <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/MANIFESTO.md" rel="noopener">manifesto</a>.</p>
-        <ol class="rules">
-          <li><div><h3>Nothing is dropped silently</h3><p>Values and merges go in the Markdown. Colours, formulas, lists and charts go in a hidden note at the end of it. Pivots, slicers and macros stay in the workbook.</p></div></li>
-          <li><div><h3>Files stay standard</h3><p>The workbook opens in ordinary Excel. The Markdown opens in GitHub, Obsidian, VS Code or Notepad.</p></div></li>
-          <li><div><h3>No server and no second master</h3><p>The workbook is the one agreed record. The matching state and history travel inside it.</p></div></li>
-          <li><div><h3>The newest edit doesn’t automatically win</h3><p>Each check compares the sheet, the Markdown and the last agreed copy, one field at a time. If both sides changed, both values are shown.</p></div></li>
-          <li><div><h3>An edit that breaks a rule is held back whole</h3><p>A deleted row, a changed formula or a value that isn’t in the dropdown stops the entire edit, and the reply gives the line to fix.</p></div></li>
-          <li><div><h3>Agents propose. Humans dispose.</h3><p>AI tools put their name on each suggestion. A text edit can’t delete an agreed row.</p></div></li>
-          <li><div><h3>Compare meaning, not punctuation</h3><p><code>*word*</code> and <code>_word_</code> are the same italics. Text that starts with <code>=</code> stays text and never runs as a formula.</p></div></li>
-        </ol>
-      </div>
-    </section>
+    <section id="help"><div class="wrap"><p class="num">08</p><h2>Help us build it</h2>
+      <div class="two ways">
+        <div><h3>Try it on a real workbook</h3><p>Tell us what broke or confused you. <a href="https://github.com/sheetmd/sheetmd/issues/new">Report a problem</a></p></div>
+        <div><h3>Question the rules</h3><p>It’s a draft, so now’s the time to change it. <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md">Read the spec</a></p></div>
+        <div><h3>Build a missing piece</h3><p>Take on anything marked “Help wanted”. <a href="https://github.com/sheetmd/sheetmd/blob/main/CONTRIBUTING.md">How to contribute</a></p></div>
+        <div><h3>Support the project</h3><p>Star it on GitHub, or <a href="mailto:hello@ergoswift.tools?subject=SheetMD">email us</a> about sponsoring it or testing it with your team.</p></div>
+      </div></div></section>
 
-    <section id="start">
-      <div class="wrap">
-        <p class="num">04</p>
-        <h2>Start with what you already use</h2>
-        <p class="intro">You don’t need to install anything to read or edit the two files. To keep them matched, something has to compare them. That’s the engine, a small open source program, and you can run it in any of these ways.</p>
-        <div id="setup" style="scroll-margin-top:88px">
-          <div class="opts" id="setups" role="group" aria-label="Ways to use SheetMD" style="margin-top:28px">
-            <button type="button" data-set="web">In your browser</button>
-            <button type="button" data-set="link">Command line</button>
-            <button type="button" data-set="mcp">AI tools (MCP)</button>
-            <button type="button" data-set="git">Skills and Git</button>
-            <button type="button" data-set="unzip">Zero-Tool Unzip</button>
-          </div>
-          <div class="body"><div id="s-text" aria-live="polite"></div><pre class="out" id="s-code" tabindex="0" aria-label="Steps or commands"></pre></div>
-        </div>
-        <div class="three" id="engine">
-          <div class="stack"><h3>When does it run?</h3><p class="muted">When you open the editor or run a command, and not in between unless you ask it to watch a folder. Each time, it finds everything that changed since the last time.</p></div>
-          <div class="stack"><h3>What if nobody runs it?</h3><p class="muted">Both files still open and can be edited as usual. Nothing warns you when they stop matching, until someone’s engine next looks.</p></div>
-          <div class="stack"><h3>Can it run inside Excel?</h3><p class="muted">Not yet. An Excel add-in is <a href="#tools">on the way</a>, and anyone can put the engine in their own editor or app. <a href="demo/#install">See what that could look like</a>.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tools">
-      <div class="wrap">
-        <p class="num">05</p>
-        <h2>Where you can run it</h2>
-        <p class="intro">Everywhere the SheetMD engine works now, and what’s on the way.</p>
-        <table class="cmp run-in" style="margin-top:36px">
-          <thead><tr><th scope="col">Where</th><th scope="col">What it’s for</th><th scope="col">Get it</th></tr></thead>
-          <tbody>
-            <tr class="grp now"><th colspan="3" scope="rowgroup">Ready to use</th></tr>
-            <tr><th scope="row">Web browser</th><td>Open both files side by side, link a sheet, edit either one, and accept or reject suggestions. Nothing to install.</td><td><a href="editor/">Open the editor</a></td></tr>
-            <tr><th scope="row">Command line (npm)</th><td>Link a sheet, match the files, watch a folder, or check files before a Git commit.</td><td><a href="#setup" data-go="link">Set up the command line</a></td></tr>
-            <tr><th scope="row">AI apps (MCP)</th><td>Let Claude Desktop, Cursor and other apps that support MCP read a linked sheet and suggest edits.</td><td><a href="#setup" data-go="mcp">Connect an AI app</a></td></tr>
-            <tr><th scope="row">Agent skills</th><td>Teach coding agents such as Claude Code and Cursor how to edit linked files properly.</td><td><a href="#setup" data-go="git">Add the skills</a></td></tr>
-            <tr><th scope="row">Your own app (JavaScript)</th><td>Use the engine in your own code, from the same npm package. It has no dependencies.</td><td><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">See the engine</a></td></tr>
-          </tbody>
-          <tbody>
-            <tr class="grp"><th colspan="3" scope="rowgroup">Coming soon</th></tr>
-            <tr><th scope="row">Ergoswift add-in for Excel</th><td>Work on the sheet and its Markdown without leaving Excel. This one will be a paid product.</td><td><a href="https://ergoswift.tools" rel="noopener">Visit Ergoswift</a></td></tr>
-            <tr><th scope="row">VS Code extension</th><td>Edit and match linked files inside VS Code. We’d like help with this one.</td><td><a href="#join">Help build it</a></td></tr>
-          </tbody>
-          <tbody>
-            <tr class="grp"><th colspan="3" scope="rowgroup">Looking for someone to build it</th></tr>
-            <tr><th scope="row">Google Sheets, LibreOffice, Obsidian, Python</th><td>We haven’t started these. The rules and the engine are free to use, so you can build one without asking.</td><td><a href="#join">Take one on</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="format">
-      <div class="wrap">
-        <p class="num">06</p>
-        <h2>How a sheet is written as text</h2>
-        <p class="intro">For anyone building on SheetMD, or curious about what’s in the file. Pick a part to see where it lives on each side.</p>
-        <div class="opts" id="parts" role="group" aria-label="Part of the file" style="margin-top:28px">
-          <button type="button" data-part="data">Values</button>
-          <button type="button" data-part="merge">Merged cells</button>
-          <button type="button" data-part="look">Colours, formulas and charts</button>
-          <button type="button" data-part="link">The link</button>
-          <button type="button" data-part="inside">Inside the workbook</button>
-        </div>
-        <p class="say" id="part-say" aria-live="polite"></p>
-        <div class="pair">
-          <div class="pane">
-            <div class="pane-h x" data-x="link">Budget.md.xlsx</div>
-            <div class="scroll" tabindex="0" role="group" aria-label="The Budget sheet">
-              <table class="xl">
-                <thead><tr><th scope="col">ID</th><th scope="col">Area</th><th scope="col">Item</th><th scope="col" class="n">Quote</th><th scope="col" class="n">Paid</th><th scope="col" class="n">Left to pay</th><th scope="col">Status</th></tr></thead>
-                <tbody>
-                  <tr><td data-x="data">B-01</td><td class="area" rowspan="2" data-x="merge">Kitchen</td><td data-x="data">Espresso machine</td><td class="n" data-x="data">$14,200</td><td class="n" data-x="data">$7,100</td><td class="n" data-x="look">$7,100</td><td class="" data-x="look">On track</td></tr>
-                  <tr><td data-x="data">B-02</td><td data-x="data">Cool room</td><td class="n" data-x="data">$11,800</td><td class="n" data-x="data">$2,950</td><td class="n" data-x="look">$8,850</td><td class="late" data-x="look">Late</td></tr>
-                  <tr><td data-x="data">B-03</td><td class="area" rowspan="2" data-x="merge">Front</td><td data-x="data">Counter</td><td class="n" data-x="data">$18,500</td><td class="n" data-x="data">$9,250</td><td class="n" data-x="look">$9,250</td><td class="" data-x="look">On track</td></tr>
-                  <tr><td data-x="data">B-04</td><td data-x="data">Signage</td><td class="n" data-x="data">$3,200</td><td class="n" data-x="data">$3,200</td><td class="n" data-x="look">$0</td><td class="done" data-x="look">Done</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="chart" data-x="look" role="img" aria-label="Bar chart of Left to pay: espresso machine $7,100, cool room $8,850, counter $9,250, signage $0"><b>Left to pay</b><span>Espresso machine</span><i style="--w:58%">$7,100</i><span>Cool room</span><i style="--w:72%">$8,850</i><span>Counter</span><i style="--w:75%">$9,250</i><span>Signage</span><i style="--w:0">$0</i></div>
-            <div class="inside" data-x="inside"><strong>Stored inside the file, out of sight in Excel:</strong> a plain copy of the Markdown, the last agreed values, the history of changes, and a readme.</div>
-          </div>
-          <div class="pane">
-            <div class="pane-h"><span>Budget.md</span>
-              <div class="sw" id="layout" role="group" aria-label="Markdown layout"><button type="button" data-l="table">As a table</button><button type="button" data-l="doc">As a document</button></div>
-            </div>
-            <pre class="md" id="md-table" tabindex="0" aria-label="Budget.md as a table"><div><span data-z="link">---</span><span data-z="link">excel: Budget.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.</span><span data-z="link">sheet: Budget</span><span data-z="link">id: ID  # stamp d1f73e4fc3bbfb0e0b269952</span><span data-z="link">---</span><span data-z=""></span><span data-z="data"># Budget</span><span data-z=""></span><span data-z="data">| ID | Area | Item | Quote | Paid | Left to pay | Status |</span><span data-z="data">| --- | --- | --- | --- | --- | --- | --- |</span><span data-z="data">| B-01 | Kitchen | Espresso machine | 14200 | 7100 | 7100 | On track |</span><span data-z="data merge">| B-02 | ↑ | Cool room | 11800 | 2950 | 8850 | Late |</span><span data-z="data">| B-03 | Front | Counter | 18500 | 9250 | 9250 | On track |</span><span data-z="data merge">| B-04 | ↑ | Signage | 3200 | 3200 | 0 | Done |</span><span data-z=""></span><span data-z="look">&lt;!-- excel</span><span data-z="look">style head: fill #107C41, text #FFFFFF, bold</span><span data-z="look">style green: fill #E6F3EA, bold</span><span data-z="look">style red: fill #FFC7CE, text #9C0006</span><span data-z="look">style green-2: fill #C6EFCE, text #006100</span><span data-z="look">paint head: headings &gt; all</span><span data-z="look">paint green: all &gt; Area</span><span data-z="look">rule red: Status is Late</span><span data-z="look">rule green-2: Status is Done</span><span data-z="look">width: ID = 7; Area = 11; Item = 20; Quote = 11; Paid = 11; Left to pay = 13; Status = 12</span><span data-z="look">number: Quote = "\"$\"#,##0"</span><span data-z="look">number: Paid = "\"$\"#,##0"</span><span data-z="look">number: Left to pay = "\"$\"#,##0"</span><span data-z="look">formula: Left to pay = [@Quote]-[@Paid]</span><span data-z="look">list: Status = On track, Late, Done</span><span data-z="look">freeze: headings</span><span data-z="look">chart Left to pay: bar, title Left to pay, categories Item, values Left to pay, colour #0F766E</span><span data-z="look">--&gt;</span></div></pre>
-            <pre class="md hidden" id="md-doc" tabindex="0" aria-label="Budget.md as a document"><div><span data-z="link">---</span><span data-z="link">excel: Budget.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.</span><span data-z="link">sheet: Budget</span><span data-z="link">id: ID  # stamp 24325b06252d382c93590530</span><span data-z="link">---</span><span data-z=""></span><span data-z="data"># Budget</span><span data-z=""></span><span data-z="data">## B-01 — Espresso machine</span><span data-z=""></span><span data-z="data merge">- **Area:** Kitchen</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 14200 | 7100 | 7100 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-01 --&gt;</span><span data-z=""></span><span data-z="data">## B-02 — Cool room</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Late</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 11800 | 2950 | 8850 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-02 --&gt;</span><span data-z=""></span><span data-z="data">## B-03 — Counter</span><span data-z=""></span><span data-z="data merge">- **Area:** Front</span><span data-z="data">- **Status:** On track</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 18500 | 9250 | 9250 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-03 --&gt;</span><span data-z=""></span><span data-z="data">## B-04 — Signage</span><span data-z=""></span><span data-z="data merge">- **Area:**</span><span data-z="data">- **Status:** Done</span><span data-z=""></span><span data-z="data">| Quote | Paid | Left to pay |</span><span data-z="data">| --- | --- | --- |</span><span data-z="data">| 3200 | 3200 | 0 |</span><span data-z=""></span><span data-z="data">&lt;!-- end B-04 --&gt;</span><span data-z=""></span><span data-z="look">&lt;!-- excel</span><span data-z="look">layout: items, heading 2</span><span data-z="look">show heading: ID, Item</span><span data-z="look">show list: Area, Status</span><span data-z="look">show table: Quote, Paid, Left to pay</span><span data-z="merge">merge: B-01 &gt; Area = 2 x 1</span><span data-z="merge">merge: B-03 &gt; Area = 2 x 1</span><span data-z="look">style head: fill #107C41, text #FFFFFF, bold</span><span data-z="look">style green: fill #E6F3EA, bold</span><span data-z="look">style red: fill #FFC7CE, text #9C0006</span><span data-z="look">style green-2: fill #C6EFCE, text #006100</span><span data-z="look">paint head: headings &gt; all</span><span data-z="look">paint green: all &gt; Area</span><span data-z="look">rule red: Status is Late</span><span data-z="look">rule green-2: Status is Done</span><span data-z="look">width: ID = 7; Area = 11; Item = 20; Quote = 11; Paid = 11; Left to pay = 13; Status = 12</span><span data-z="look">number: Quote = "\"$\"#,##0"</span><span data-z="look">number: Paid = "\"$\"#,##0"</span><span data-z="look">number: Left to pay = "\"$\"#,##0"</span><span data-z="look">formula: Left to pay = [@Quote]-[@Paid]</span><span data-z="look">list: Status = On track, Late, Done</span><span data-z="look">freeze: headings</span><span data-z="look">chart Left to pay: bar, title Left to pay, categories Item, values Left to pay, colour #0F766E</span><span data-z="look">--&gt;</span></div></pre>
-          </div>
-        </div>
-        <p class="note small muted">Both layouts are part of the format and carry the same information. The browser editor lets you choose one, and how each column is written. The <code>link</code> command writes the document layout.</p>
-        <ul class="links spec">
-          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Overview and conformance levels</a></li>
-          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/FORMAT.md" rel="noopener">How sheets are written as Markdown</a></li>
-          <li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/PROTOCOL.md" rel="noopener">How changes are compared</a></li>
-          <li><a href="https://github.com/sheetmd/sheetmd/tree/main/core" rel="noopener">The JavaScript engine</a>, with no dependencies</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="status">
-      <div class="wrap">
-        <p class="num">07</p>
-        <h2>Where it’s up to</h2>
-        <p class="intro">SheetMD is a working draft, version 0.2. Details may still change, so keep a copy of anything important before you link it.</p>
-        <div class="two">
-          <div class="st"><h3>Works today</h3><ul>
-            <li>Linking a sheet and making its Markdown file</li>
-            <li>Checking each edit, and holding back one that breaks a rule</li>
-            <li>Letting an AI tool suggest an edit, with its name on it</li>
-            <li>Reading the Markdown and history out of a workbook</li>
-            <li>In the browser editor: making a text file from a spreadsheet, or one spreadsheet from several text files. Then accepting or rejecting suggestions, and showing both sides of a conflict as rows</li>
-            <li>Also in the browser editor: setting dropdowns and other rules in the spreadsheet, the way Excel does. A dropdown limits what can go in the text too</li>
-            <li>Also in the browser editor: switching SheetMD off in either editor, to see what happens when someone edits a file without it</li>
-          </ul></div>
-          <div class="st not"><h3>Not yet</h3><ul>
-            <li>Accepting a suggestion from the command line. Use the browser editor.</li>
-            <li>Showing charts, pictures and pivot tables in the browser editor. They stay in the workbook, and Excel shows them.</li>
-            <li>Two people editing at the same moment. Share the files with Git or a shared folder.</li>
-            <li>Updating a workbook while it’s open in Excel. Close it first.</li>
-          </ul></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="join">
-      <div class="wrap">
-        <p class="num">08</p>
-        <h2>Help us build it</h2>
-        <p class="intro">SheetMD is open to everyone, and we’re looking for contributors. Excel is full of odd corners, and people who use it differently will find gaps that we won’t.</p>
-        <div class="two facts4">
-          <div><h3>Try it on a real workbook</h3><p>Tell us what broke, what went missing or what was confusing. Reports are public, so take out anything private first. <a href="https://github.com/sheetmd/sheetmd/issues/new" rel="noopener">Report a problem</a></p></div>
-          <div><h3>Question the rules</h3><p>The spec is still a draft, so this is a good time to change it. Merged cells, unusual formulas and odd layouts are the hardest parts. <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a></p></div>
-          <div><h3>Write some code</h3><p>Fix a bug, improve the engine or the browser editor, or build SheetMD into <a href="#tools">an app that doesn’t have it yet</a>.</p></div>
-          <div><h3>Support the project</h3><p>Star it on GitHub, or tell someone who keeps copying between Excel and text. To sponsor the work or test it with your team, <a href="mailto:hello@ergoswift.tools?subject=SheetMD">email us</a>.</p></div>
-        </div>
-        <div class="go" style="margin-top:36px">
-          <a class="btn" href="https://github.com/sheetmd/sheetmd/blob/main/CONTRIBUTING.md" rel="noopener">How to contribute</a>
-          <a href="https://github.com/sheetmd/sheetmd" rel="noopener">SheetMD on GitHub</a>
-        </div>
-        <p class="note small muted" style="margin-top:20px">You need a free GitHub account to report a problem or send code. If you don’t have one, email <a href="mailto:hello@ergoswift.tools?subject=SheetMD">hello@ergoswift.tools</a>.</p>
-      </div>
-    </section>
-
+    <section id="try"><div class="wrap"><div class="last"><div><h2>Ready to try it?</h2><p>The guide uses a pretend café budget, so none of your own files are involved.</p></div><a class="btn" href="editor/#guide">Open the guide</a></div></div></section>
   </main>
-
-  <footer>
-    <div class="wrap">
-      <span>SheetMD is an initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>. Apache-2.0.</span>
-      <ul><li><a href="editor/">Browser editor</a></li><li><a href="how-it-works/">How it works</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a></li><li><a href="view/">File viewer</a></li><li><a href="#join">Contribute</a></li></ul>
-      <a class="coffee" href="https://buymeacoffee.com/danielmoriarty" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span> Buy me a coffee</a>
-    </div>
-  </footer>
-
-  <script>
-    const $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)];
-    const press = (box, key, v) => all('button', $(box)).forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === v));
-    const choose = (box, key, fn) => { $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset[key]); }); };
-
-    // Light and dark
-    const icons = () => { const d = document.documentElement.classList.contains('dark'); $('sun').classList.toggle('hidden', !d); $('moon').classList.toggle('hidden', d); };
-    icons();
-    $('theme').addEventListener('click', () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} icons(); });
-
-    // 06: the format
-    const PARTS = {
-      data: 'Each row of the sheet is a row of the Markdown. Rows are found by their ID, so sorting the sheet or adding a row doesn’t mix anything up. Bold, italics, links and line breaks carry across too.',
-      merge: { table: 'The arrow ↑ means “joined to the cell above”, so Kitchen covers B-01 and B-02. An arrow pointing left does the same for the cell beside it.', doc: 'Kitchen covers B-01 and B-02, so B-02 leaves its Area blank. The note at the end records the size of each merged block.' },
-      look: 'Markdown has no way to show these, so they’re listed in a note at the end. It’s written as a comment, which GitHub and Obsidian don’t display. A formula can be read here but only changed in Excel.',
-      link: 'The first lines name the workbook, the sheet and the ID column. The stamp is a short code worked out from the text. If something edits the file without using SheetMD, the code no longer fits and the tools can tell.',
-      inside: 'An Excel file is really a zip file, and Excel has a standard place in it for extra information. SheetMD keeps its records there, so they move with the workbook when you copy or email it.'
-    };
-    let part = 'data', layout = 'table';
-    function showPart() {
-      const p = PARTS[part]; $('part-say').textContent = p[layout] || p;
-      press('parts', 'part', part); press('layout', 'l', layout);
-      $('md-table').classList.toggle('hidden', layout !== 'table'); $('md-doc').classList.toggle('hidden', layout !== 'doc');
-      all('[data-z]').forEach(s => s.classList.toggle('lit', s.dataset.z.split(' ').includes(part)));
-      all('[data-x]').forEach(s => s.classList.toggle('lit', s.dataset.x === part));
-      const box = $('md-' + layout), first = box.querySelector('.lit'); if (first) box.scrollLeft = 0;
-    }
-    choose('parts', 'part', v => { part = v; showPart(); }); choose('layout', 'l', v => { layout = v; showPart(); }); showPart();
-
-    // 04: ways to use it
-    const SETUP = {
-      web: { text: '<p>Nothing to install and no account. Your files stay in your browser and are never uploaded.</p><p><a class="btn" href="editor/">Open the editor</a></p><p class="small muted">Haven’t got a workbook handy? <a href="editor/#guide">Try it with a pretend project</a>. It shows you each step.</p>', code: '1. Drag in your workbook\n2. Press “Link this sheet”, check the preview, then Link\n3. Edit either side. The other one follows\n4. Save, then download both files to keep them' },
-      link: { text: '<p>You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer. Close the workbook in Excel first. Everything runs on your computer.</p><p>Your workbook is renamed to <code>Budget.md.xlsx</code>. The Markdown file and a backup zip are saved beside it.</p>', code: '# Link the sheet called Budget\nnpx sheetmd link Budget.xlsx Budget\n\n# After editing in Excel, update the Markdown\nnpx sheetmd sync .\n\n# See what’s matched and what isn’t\nnpx sheetmd status .' },
-      mcp: { text: '<p>MCP is a common way to give an AI app extra tools. Add this to the settings of an app that supports it, such as Claude Desktop or Cursor. You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer.</p><p>The AI can then read a linked sheet, suggest an edit and see why one was refused. Anything it reads goes to whichever AI service you use.</p>', code: '{\n  "mcpServers": {\n    "sheetmd": {\n      "command": "npx",\n      "args": ["-y", "sheetmd", "mcp"]\n    }\n  }\n}' },
-      git: { text: '<p><code>guard</code> adds instructions to a folder so that coding agents such as Claude Code and Cursor know how to edit linked files.</p><p><code>check</code> looks for broken rules and for files edited without SheetMD. It reports a failure if it finds any, so you can use it before a commit or on a build server.</p>', code: '# Add instructions for coding agents to this folder\nnpx sheetmd guard .\n\n# Check every linked file in this folder\nnpx sheetmd check .' },
-      unzip: { text: '<p>If someone sends you a <code>.md.xlsx</code>, you can get the Markdown out with nothing installed. You can also open it in the <a href="view/">file viewer</a>, which reads it in your browser without uploading it.</p><p>Microsoft Copilot, ChatGPT or Claude can pull it out too, but that sends the file to their service. Don’t do that with a confidential workbook.</p>', code: '1. Make a copy of Budget.md.xlsx\n2. Rename the copy to Budget.zip and open it\n3. Open the customXml folder\n4. Open the item files in Notepad or TextEdit\n   until you find path="markdown/budget.md"' }
-    };
-    function showSetup(k) { press('setups', 'set', k); $('s-text').innerHTML = SETUP[k].text; $('s-code').textContent = SETUP[k].code; }
-    choose('setups', 'set', showSetup); showSetup('web');
-    all('[data-go]').forEach(a => a.addEventListener('click', () => showSetup(a.dataset.go)));
-  </script>
+  <footer><div class="wrap"><span>An initiative of <a href="https://ergoswift.tools">Ergoswift</a>. Apache-2.0.</span><ul><li><a href="how-it-works/">How it works</a></li><li><a href="editor/">Browser editor</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd">GitHub</a></li><li><a href="view/">File viewer</a></li></ul><a class="coffee" href="https://buymeacoffee.com/danielmoriarty">☕ Buy me a coffee</a></div></footer>
+  <script>const $ = i => document.getElementById(i), icons = () => { const d = document.documentElement.classList.contains('dark'); $('sun').classList.toggle('hidden', !d); $('moon').classList.toggle('hidden', d); }; icons(); $('theme').onclick = () => { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('sheetmd.theme', d ? 'dark' : 'light'); } catch {} icons(); };</script>
 </body>
 </html>
