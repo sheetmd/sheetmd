@@ -173,7 +173,7 @@ Open it in Excel as usual. To get the text out, run `npx sheetmd extract Budget.
 
 <table>
   <tr>
-    <td align="center" width="210"><img src="assets/readme/icons/sheet.svg" width="40" alt=""><br><b>Excel add-in</b><br><sub>Coming. Paid, from Ergoswift</sub></td>
+    <td align="center" width="210"><img src="assets/readme/icons/sheet.svg" width="40" alt=""><br><b>Excel add-in</b><br><sub>Coming. Basic version free</sub></td>
     <td align="center" width="210"><img src="assets/readme/icons/code.svg" width="40" alt=""><br><b>VS Code</b><br><sub>Help wanted</sub></td>
     <td align="center" width="210"><img src="assets/readme/icons/notes.svg" width="40" alt=""><br><b>Obsidian</b><br><sub>Help wanted</sub></td>
     <td align="center" width="210"><img src="assets/readme/icons/cloud.svg" width="40" alt=""><br><b>Google Sheets</b><br><sub>Help wanted</sub></td>
@@ -241,7 +241,7 @@ npm run preview  # open the website at http://localhost:4322
 
 ## Who’s behind it
 
-[Ergoswift](https://ergoswift.tools) started SheetMD and is making the paid Excel add-in. You don’t need the add-in: the spec, engine, command line and editor are free and open source under the [Apache-2.0 licence](LICENSE).
+[Ergoswift](https://ergoswift.tools) started SheetMD and is making the Excel add-in. The basic version will be free. A premium version, which also includes an editor, will be paid. You don’t need either one: the spec, engine, command line and editor are free and open source under the [Apache-2.0 licence](LICENSE).
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/danielmoriarty)
 
