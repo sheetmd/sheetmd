@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp b8735f4b25517ff526569222
+id: ID  # stamp b60ebeb2956c12b545c3f89d by Claude
 ---
 
 # Tasks
@@ -32,7 +32,7 @@ Pull request 3
 - **Status:** In review
 - **Who:**
 
-On the docs-site branch
+Pull request 4
 
 <!-- end T-03 -->
 
@@ -42,14 +42,14 @@ On the docs-site branch
 - **Status:** In review
 - **Who:**
 
-On the project-registers branch
+Pull request 5
 
 <!-- end T-04 -->
 
 ## T-05 — Publish version 0.3.0 to npm
 
 - **Area:** Command line
-- **Status:** To do
+- **Status:** Done
 - **Who:** Owner
 
 Do this before merging pull request 3, because the new docs tell people to use it
