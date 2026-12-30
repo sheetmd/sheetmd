@@ -10,6 +10,7 @@ import { addSample, SAMPLE } from './sample.mjs';
 import { setup } from './setup.mjs';
 import { tour as makeTour } from './guide.mjs';
 import { arranger, previewer, ruler } from './arrange.mjs';
+import { stepper } from './steps.mjs';
 import * as Out from './outside.mjs';
 import { Zip } from '../../core/zip.mjs';
 import { newWorkbook } from '../../core/xlsx.mjs';
@@ -303,8 +304,9 @@ async function guide(path, sheet, dir) {
 }
 /* How rows are written, for a pair that's already linked. */
 async function layoutDialog(k) {
-  if (k.live.waiting.length || k.live.problems.length) return toast('Sort out what’s waiting first, then change the layout.', { act: 'Show', run: () => tabTo('changes'), bad: true }); const s = k.sheet, look = k.live.model.look; if (!s) return; let now; const pv = previewer(s, { name: base(k.path) }), a = arranger({ sheet: s, look: { ...s.look, layout: look.layout, level: look.level, show: look.show }, onchange: v => { now = v; pv.draw(v); }, onpoint: c => pv.point(c) }); now = a.get(); setTimeout(() => pv.draw(now));
-  if (await dialog({ title: `Row layout for ${base(k.path)}`, wide: true, body: () => h('div', { class: 'two2' }, a.el, pv.el), onopen: d => d.classList.add('wide2'), buttons: [{ label: 'Cancel' }, { label: 'Use this layout', main: true, run: async () => { const r = await work.setLayout(k, { ...now, types: look.types, checks: look.checks }); if (!r) throw Error('The layout couldn’t be changed.'); return true; } }] })) toast('The text was rewritten in the new layout. The workbook hasn’t changed.');
+  if (k.live.waiting.length || k.live.problems.length) return toast('Sort out what’s waiting first, then change the layout.', { act: 'Show', run: () => tabTo('changes'), bad: true }); const s = k.sheet, look = k.live.model.look; if (!s) return; let now; const pv = previewer(s, { name: base(k.path) }), a = arranger({ sheet: s, look: { ...s.look, layout: look.layout, level: look.level, show: look.show }, onchange: v => { now = v; pv.draw(v); st.draw(); }, onpoint: c => pv.point(c) }); now = a.get();
+  const st = stepper([{ id: 'look', title: 'Choose how the text looks', body: a.shape, sum: () => a.said.shape(), why: h('p', {}, 'Pick one and watch the output change. The spreadsheet stays as it is.') }, { id: 'cols', title: 'Choose what goes in', body: h('div', { class: 'fill' }, a.cols), sum: () => a.said.cols(), why: () => h('p', {}, a.items ? 'Untick a column to leave it out.' : 'Untick a column to leave it out of the text. It stays in the spreadsheet.', a.items ? ' Use the menu beside it to change how it’s written, and drag to reorder.' : '') }]); setTimeout(() => pv.draw(now));
+  if (await dialog({ title: `Row layout for ${base(k.path)}`, wide: true, body: () => h('div', { class: 'two2' }, st.el, h('div', { class: 'fill' }, pv.el)), onopen: d => d.classList.add('wide2'), buttons: [{ label: 'Cancel' }, { label: 'Use this layout', main: true, run: async () => { const r = await work.setLayout(k, { ...now, types: look.types, checks: look.checks }); if (!r) throw Error('The layout couldn’t be changed.'); return true; } }] })) toast('The text was rewritten in the new layout. The workbook hasn’t changed.');
 }
 /* Rules written in the text file itself, from before they were set in the spreadsheet. New ones are made with the spreadsheet's own data validation. */
 async function rulesDialog(k) {

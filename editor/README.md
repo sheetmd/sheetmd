@@ -23,8 +23,9 @@ Run `npm run preview` in the main folder to open the site locally with the same 
 | `app.mjs` | The page: file explorer, changes, history, profiles, dialogs |
 | `work.mjs` | Opens, saves, links and matches files, one job at a time |
 | `link.mjs` | One linked sheet: what's agreed, what's waiting, what's wrong |
-| `setup.mjs`, `linking.css` | The window for linking files: a text file from a sheet, or one workbook from several text files |
-| `arrange.mjs` | Which columns go in, how each row is written in the text, and the preview |
+| `setup.mjs`, `linking.css` | The window for linking files, in numbered steps: a text file from a sheet, or one workbook from several text files |
+| `steps.mjs` | The numbered steps themselves, one open at a time |
+| `arrange.mjs` | Which columns go in, how each row is written in the text, and the Output panel |
 | `book.mjs` | New workbooks with several sheets, and new IDs for rows that have none |
 | `guide.mjs`, `guide.css`, `guide/` | The guide for newcomers, and the files in its pretend project |
 | `outside.mjs` | The “Try a scenario” examples: edits written straight to a file, the way another program would |

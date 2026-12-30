@@ -112,10 +112,10 @@ const inline_ = ViewPlugin.fromClass(class { constructor(v) { this.set = inline(
 const colours = HighlightStyle.define([{ tag: [t.processingInstruction, t.meta, t.contentSeparator], color: 'var(--c-mark)' }, { tag: t.heading, color: 'var(--c-head)', fontWeight: '600' }, { tag: t.strong, fontWeight: '650' }, { tag: t.emphasis, fontStyle: 'italic' }, { tag: t.strikethrough, textDecoration: 'line-through' }, { tag: [t.link, t.url], color: 'var(--c-link)' }, { tag: t.monospace, color: 'var(--c-code)' }, { tag: t.comment, color: 'var(--c-mark)' }]);
 
 /* ---------- The editor ---------- */
-export function startText(parent, { onEdit, onCursor, onAct, onLocked, onMenu, onStep = () => false }) {
+export function startText(parent, { onEdit, onCursor, onAct, onLocked, onMenu, onStep = () => false, inside = false }) {
   const gutter = new Compartment(), locked = new Compartment(), attrs = new Compartment(); let timer, hold = false;
   const options = ctx => { const m = ctx.state.field(marksField), f = m.fields?.find(x => x.list && ctx.pos >= x.at[0] && ctx.pos <= x.at[1]); if (!f) return null; return { from: f.at[0], to: f.at[1], filter: false, options: f.list.map(o => ({ label: o, apply: (v, c, a, b) => { v.dispatch({ changes: { from: a, to: b, insert: (a === b && v.state.sliceDoc(a - 1, a) === '*' ? ' ' : '') + o }, userEvent: 'input.complete' }); } })) }; };
-  const extensions = [
+  const extensions = [inside ? EditorView.scrollHandler.of((v, r) => { const b = v.lineBlockAt(r.head), s = v.scrollDOM; if (b.top < s.scrollTop || b.bottom > s.scrollTop + s.clientHeight) s.scrollTop = Math.max(0, b.top - 60); return true; }) : [],
     focused, marksField, rawField, view_, inline_, history(), drawSelection(), highlightSpecialChars(), EditorView.lineWrapping, indentUnit.of('  '), markdown({ base: markdownLanguage, addKeymap: false }), syntaxHighlighting(colours), search({ top: true }), highlightSelectionMatches(), highlightActiveLine(),
     autocompletion({ override: [options], icons: false, activateOnTyping: true, optionClass: () => 'opt' }), placeholder('Start writing'), gutter.of([]), locked.of([]), attrs.of([]),
     Prec.high(keymap.of([{ key: 'Mod-b', run: v => (wrap(v, '**'), true) }, { key: 'Mod-i', run: v => (wrap(v, '*'), true) }, { key: 'Mod-z', run: () => onStep(-1), shift: () => onStep(1) }, { key: 'Mod-y', run: () => onStep(1) }])), keymap.of([...completionKeymap, ...searchKeymap, ...historyKeymap, ...markdownKeymap, ...defaultKeymap, indentWithTab]),
