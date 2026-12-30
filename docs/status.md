@@ -21,7 +21,7 @@ This is SheetMD 0.3, a working draft. Keep a copy of any workbook before you lin
 | Web browser | Ready |
 | Command line on Windows | Ready. This is where it's built and tested |
 | Command line on Mac and Linux | Should work, but isn't tested |
-| Excel add-in | Coming, from Ergoswift. It will be paid, and you don't need it |
+| Excel add-in | Coming, from Ergoswift. A basic version will be free, and a premium one with an editor will be paid. You don't need either |
 | VS Code, Obsidian, Google Sheets, LibreOffice, Python | [Help wanted](contribute.md) |
 
 ## Limits
