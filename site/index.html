@@ -223,7 +223,7 @@
           <h1>The open bridge between <span class="t">Markdown</span> and <span class="g">Excel</span></h1>
           <p class="lead">SheetMD is a free, open protocol for keeping an Excel sheet and a Markdown text file matched. People keep working in Excel, AI tools and developers keep working in text, and neither quietly overwrites the other.</p>
           <div class="go">
-            <a class="btn" href="editor/#sample">Try it in your browser</a>
+            <a class="btn" href="editor/#guide">Try it in your browser</a>
             <a href="demo/">See how it works, step by step</a>
             <a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Read the spec</a>
           </div>
@@ -458,7 +458,8 @@
             <li>Checking each edit, and holding back one that breaks a rule</li>
             <li>Letting an AI tool suggest an edit, with its name on it</li>
             <li>Reading the Markdown and history out of a workbook</li>
-            <li>In the browser editor: setting up a link step by step from either file, choosing how each column is written, accepting or rejecting suggestions, and showing both sides of a conflict as rows</li>
+            <li>In the browser editor: making a text file from a spreadsheet, or one spreadsheet from several text files. Then accepting or rejecting suggestions, and showing both sides of a conflict as rows</li>
+            <li>Also in the browser editor: setting dropdowns and other rules in the spreadsheet, the way Excel does. A dropdown limits what can go in the text too</li>
             <li>Also in the browser editor: switching SheetMD off in either editor, to see what happens when someone edits a file without it</li>
           </ul></div>
           <div class="st not"><h3>Not yet</h3><ul>
@@ -530,7 +531,7 @@
 
     // 04: ways to use it
     const SETUP = {
-      web: { text: '<p>Nothing to install and no account. Your files stay in your browser and are never uploaded.</p><p><a class="btn" href="editor/">Open the editor</a></p><p class="small muted">Haven’t got a workbook handy? <a href="editor/#sample">Open the sample project</a>.</p>', code: '1. Drag in your workbook\n2. Choose “Link files”, and follow the steps\n3. Edit either side. The other one follows\n4. Save, then download both files to keep them' },
+      web: { text: '<p>Nothing to install and no account. Your files stay in your browser and are never uploaded.</p><p><a class="btn" href="editor/">Open the editor</a></p><p class="small muted">Haven’t got a workbook handy? <a href="editor/#guide">Try it with a pretend project</a>. It shows you each step.</p>', code: '1. Drag in your workbook\n2. Press “Link this sheet”, check the preview, then Link\n3. Edit either side. The other one follows\n4. Save, then download both files to keep them' },
       link: { text: '<p>You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer. Close the workbook in Excel first. Everything runs on your computer.</p><p>Your workbook is renamed to <code>Budget.md.xlsx</code>. The Markdown file and a backup zip are saved beside it.</p>', code: '# Link the sheet called Budget\nnpx sheetmd link Budget.xlsx Budget\n\n# After editing in Excel, update the Markdown\nnpx sheetmd sync .\n\n# See what’s matched and what isn’t\nnpx sheetmd status .' },
       mcp: { text: '<p>MCP is a common way to give an AI app extra tools. Add this to the settings of an app that supports it, such as Claude Desktop or Cursor. You need <a href="https://nodejs.org" rel="noopener">Node.js</a> 20 or newer.</p><p>The AI can then read a linked sheet, suggest an edit and see why one was refused. Anything it reads goes to whichever AI service you use.</p>', code: '{\n  "mcpServers": {\n    "sheetmd": {\n      "command": "npx",\n      "args": ["-y", "sheetmd", "mcp"]\n    }\n  }\n}' },
       git: { text: '<p><code>guard</code> adds instructions to a folder so that coding agents such as Claude Code and Cursor know how to edit linked files.</p><p><code>check</code> looks for broken rules and for files edited without SheetMD. It reports a failure if it finds any, so you can use it before a commit or on a build server.</p>', code: '# Add instructions for coding agents to this folder\nnpx sheetmd guard .\n\n# Check every linked file in this folder\nnpx sheetmd check .' },

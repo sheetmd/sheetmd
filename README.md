@@ -72,7 +72,7 @@ Requires **Node 20+** (zero npm dependencies to install).
 node cli/sheetmd.mjs link Budget.xlsx Risks
 ```
 
-*(Rather not install anything? Do the same in the **[browser editor](https://sheetmd.org/editor/)**. Your files stay in your browser. Don't have a workbook handy? Open its [sample project](https://sheetmd.org/editor/#sample), or try [`examples/project/`](examples/project/).)*
+*(Rather not install anything? Do the same in the **[browser editor](https://sheetmd.org/editor/)**. Your files stay in your browser. Don't have a workbook handy? Its [guide](https://sheetmd.org/editor/#guide) walks you through a pretend project, or try [`examples/project/`](examples/project/).)*
 
 ### 2. Inspect rules & propose a validated edit (as a human, script, or AI agent)
 

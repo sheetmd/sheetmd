@@ -329,7 +329,7 @@ Written to Budget.md. It’s waiting for a person to accept it, and Budget.md.xl
         go() { const kept = picked; load(NOTES); off = new Set(kept); wire = 'both'; $('stage').classList.add('ids'); draw({ ids: 1 }); fine('<b>Linked</b>4 rows match 4 records'); done(['Try scenario 1', '#md-open']); } }
     };
     let picked = ['Private notes'];
-    const next = () => buttons(['Next', '#' + SCREENS[cur].next]), done = a => { buttons(['Try it with real files', '../editor/#sample'], a); $('say').innerHTML += ' <a href="../#status">See what works today</a>'; };
+    const next = () => buttons(['Next', '#' + SCREENS[cur].next]), done = a => { buttons(['Try it with real files', '../editor/#guide'], a); $('say').innerHTML += ' <a href="../#status">See what works today</a>'; };
     const pick = i => { focus = i; draw(); if (cur === 'match') engine('', SAME, `<b>${X[i][0]} is ${X[i][0]}</b>The same item in both files`); };
     const shared = () => { const n = D.cols.length - off.size; engine('', OK, `<b>${n} columns shared</b>${off.size ? [...off].join(', ') + (off.size > 1 ? ' stay' : ' stays') + ' in the workbook' : 'Nothing kept back'}`); };
     function show() {

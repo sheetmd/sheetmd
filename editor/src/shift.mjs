@@ -8,6 +8,8 @@ export function shift(g, moves) {
     if (row) { r = a; r2 = b; } else { c = a; c2 = b; } }
   return { r, r2, c, c2 };
 }
+/* The choices in a typed dropdown. The grid keeps them as a,b,c or as ["a","b","c"]. */
+export function listItems(f) { f = String(f ?? '').trim(); if (f[0] === '[') try { const l = JSON.parse(f); if (Array.isArray(l)) return l.map(x => String(x).trim()).filter(Boolean); } catch { /* an ordinary list that starts with a bracket */ } return f.split(',').map(x => x.trim()).filter(Boolean); }
 /* Which way round this person writes a date: 15/03/2027, 3/15/2027 or 2027-03-15. */
 export const dateOrder = (() => { try { return new Intl.DateTimeFormat(globalThis.navigator?.language || undefined).formatToParts(new Date(2027, 2, 15)).filter(p => /day|month|year/.test(p.type)).map(p => p.type[0]).join(''); } catch { return 'dmy'; } })();
 export const shortDate = { mdy: 'm/d/yyyy', ymd: 'yyyy-mm-dd' }[dateOrder] || 'd/mm/yyyy';
