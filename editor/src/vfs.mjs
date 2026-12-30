@@ -26,7 +26,7 @@ export class Files {
   set(k, v) { this.meta.set(k, v); return this.#put('meta', k, v); }
   drop(k) { this.meta.delete(k); return this.#put('meta', k); }
   /* A name nobody has used yet: "Budget.md.xlsx" becomes "Budget 2.md.xlsx". */
-  free(p, taken = x => this.f.has(x)) { if (!taken(p)) return p; const m = /^(.*?)((?:\.md)?\.[^./]+)?$/.exec(p); for (let i = 2; ; i++) { const q = `${m[1].replace(/ \d+$/, '')} ${i}${m[2] || ''}`; if (!taken(q)) return q; } }
+  free(p, taken = x => this.f.has(x)) { if (!taken(p)) return p; const m = /^(.*?)((?:\.md|\.sheet)?\.[^./]+)?$/.exec(p); for (let i = 2; ; i++) { const q = `${m[1].replace(/ \d+$/, '')} ${i}${m[2] || ''}`; if (!taken(q)) return q; } }
 }
 
 /* Edits that haven't been saved yet, laid over the files as they are. Reading gives the newest version. Nothing reaches the files until flush(). */

@@ -98,7 +98,7 @@ h1, h2, h3, h4, p { margin: 0; } :where(button, input) { font: inherit; color: i
 
 /* ---------- Switches, saving and undo ---------- */
 .sw1 { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 7px; border: 0; border-radius: 5px; background: none; font-weight: 500; white-space: nowrap; flex: none; } .sw1:hover { background: var(--hover); } .sw1 i { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--c-mark); flex: none; } .sw1 i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; } .sw1[aria-checked=true] i { background: var(--acc); } .sw1[aria-checked=true] i::after { left: 14px; } .sw1[aria-checked=false] { color: var(--dim); }
-.on1 { display: inline-flex; align-items: center; gap: 2px; flex: none; } .pane:not(.has) .ph > :is(.on1, .sw1) { display: none; } .noSheet #sheetPane .ph, .noText #textPane .ph { background: var(--hover); }
+.on1 { display: inline-flex; align-items: center; gap: 2px; flex: none; } .pane:not(.has) .ph > :is(.on1, .sw1) { display: none; }
 #strip { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--who) 12%, var(--face)); flex: none; } #strip > span:not(.av) { flex: 1; } .may { color: var(--dim); font-size: 12px; } .may.sg { color: var(--warn); font-weight: 600; }
 .bar.warn { background: var(--warnbg); } .bar.warn > svg { color: var(--warn); } .bar.news > svg { color: var(--ok); } .bar.off { background: var(--hover); } .bar .acts { display: flex; flex-wrap: wrap; gap: 6px; flex: none; } .bar .acts:empty { display: none; }
 /* ---------- Marks in the file list ---------- */
@@ -119,4 +119,30 @@ h1, h2, h3, h4, p { margin: 0; } :where(button, input) { font: inherit; color: i
 #textPane { container: textpane / inline-size; } #textPane .tools .seg { position: sticky; right: 0; z-index: 1; box-shadow: -8px 0 8px var(--face); } @container textpane (max-width: 540px) { #layoutBtn .w, #textPane .tools .line { display: none; } #layoutBtn .cap1 { display: inline-block; } #layoutBtn .cap1::first-letter { text-transform: uppercase; } }
 .dlg .seg.words { width: fit-content; max-width: 100%; } #swFiles { align-self: stretch; margin: 0 6px 4px; color: var(--dim); font-weight: 400; flex: none; } #legend { border-top: 0; padding-top: 0; } #tree { padding-bottom: 12px; }
 #textPane .tools .seg { right: -8px; box-shadow: -8px 0 8px var(--face), 8px 0 0 var(--face); }
+/* ---------- A colour for each window ----------
+   Grey for the files, green for the spreadsheet, teal for the text. --hd is the header, and --sub the row of buttons under it.
+   The top bar is the other way round from the page: dark on light, and light on dark. */
+:root { --hd1: #59645f; --hd2: #107c41; --hd3: #0f766e; --sub1: #e3e7e5; --sub2: #dff0e4; --sub3: #d8edee; --page: #ffffff; --lift: #ffffff; }
+/* In dark colours the spreadsheet's cells are Univer's gray-900, so the page of text is the same. */
+:root[data-theme=dark] { --hd1: #4b5652; --hd2: #0f6d3a; --hd3: #0e6962; --sub1: #252c2a; --sub2: #1c3d2b; --sub3: #173c3d; --page: #1a2621; --lift: #ffffff24; }
+#top { --face: #101514; --ink: #f1f5f4; --dim: #aab6b2; --hover: #ffffff21; --line: #ffffff33; --acc: #2dd4bf; --c-mark: #6b7774; --warn: #f2c078; --lift: #ffffff30; color: var(--ink); border-color: #101514; color-scheme: dark; }
+:root[data-theme=dark] #top { --face: #a9c9c0; --ink: #0c1614; --dim: #36463f; --hover: #0c161420; --line: #0c161438; --acc: #0f766e; --c-mark: #5c6d67; --warn: #7a4100; --lift: #ffffff8c; border-color: #a9c9c0; color-scheme: light; }
+#top .seg [aria-pressed=true] { background: var(--lift); box-shadow: none; }
+#side { --hd: var(--hd1); --sub: var(--sub1); } #sheetPane { --hd: var(--hd2); --sub: var(--sub2); } #textPane { --hd: var(--hd3); --sub: var(--sub3); }
+/* With SheetMD off, an editor's header loses most of its colour. */
+.noSheet #sheetPane, .noText #textPane { --hd: color-mix(in srgb, var(--hd2) 22%, #636d6a); } .noText #textPane { --hd: color-mix(in srgb, var(--hd3) 22%, #636d6a); }
+#sideTabs, .ph { --face: var(--hd); --ink: #ffffff; --dim: #ffffffd9; --hover: #ffffff2b; --line: #ffffff59; --acc: #ffffff; --on: var(--hd); --pick: #ffffff38; --c-mark: #ffffff52; background: var(--hd); color: var(--ink); border-color: var(--hd); }
+#sideTabs [aria-selected=true]::after { bottom: 0; height: 3px; } .ph .fi { background: #ffffff; color: var(--hd); } .ph .sw1[aria-checked=true] i::after { background: var(--hd); } .ph .save:enabled { background: #ffffff; color: var(--hd); font-weight: 600; }
+#side .tools, #textPane > .tools, #grid :is([data-u-comp=headerbar], [data-u-comp=formula-bar]) { background: var(--sub) !important; }
+#side .tools { --hover: color-mix(in srgb, var(--ink) 11%, transparent); } #side .tools .btn:hover { background: var(--hover); } #nest[aria-pressed=true] { background: var(--lift); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+#textPane > .tools { --face: var(--sub); --hover: color-mix(in srgb, var(--hd) 17%, var(--sub)); --dim: color-mix(in srgb, var(--ink) 78%, var(--sub)); } #textPane > .tools .seg [aria-pressed=true] { background: var(--lift); }
+#text { --face: var(--page); } :root[data-theme=dark] #text { --soft: #131c18; --line: #34443c; }
+/* Room for a whole name such as Budget.sheet.md. The number and the colour already say which window it is. */
+@container textpane (max-width: 520px) { .ph { gap: 5px; } .ph .fi { display: none; } .ph .sw1 { padding-inline: 4px; gap: 5px; } }
+/* Where a window is narrow, "Saved" makes way for the file name (the line at the bottom says it too). "Save" still appears when there is something to save. */
+.ph { container: ph / inline-size; } @container ph (max-width: 480px) { .save:disabled { display: none; } } @container textpane (max-width: 420px) { .ph { gap: 3px; } .ph .ib { width: 26px; } }
+/* In a narrow file list, "not saved" is a dot, so the end of each name can still be read. */
+#side { container: side / inline-size; } @container side (max-width: 300px) { .uns { font-size: 0; } .uns::before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); } }
+/* ---------- Tree view: a linked text file under its spreadsheet ---------- */
+.row.kid .tw { position: relative; align-self: stretch; } .row.kid .tw::before { content: ''; position: absolute; left: 1px; top: -1px; width: 9px; height: calc(50% + 1px); border: solid color-mix(in srgb, var(--dim) 55%, transparent); border-width: 0 0 1px 1px; border-bottom-left-radius: 3px; } .row.kid:has(+ .kid) .tw::after { content: ''; position: absolute; left: 1px; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--dim) 55%, transparent); }
 @media (max-width: 460px) { .ph { gap: 4px; padding-inline: 8px 2px; } .ph > .fi, .ph [data-close] { display: none; } .ph h2 { flex: 0 1 auto; min-width: 70px; } }

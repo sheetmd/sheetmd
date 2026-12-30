@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browser editor – SheetMD</title>
 <meta name="description" content="Edit an Excel workbook and its Markdown file side by side in your browser. SheetMD keeps the two matched and checks every change. Files stay on your device.">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
 <link rel="canonical" href="https://sheetmd.org/editor/">
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="boot" data-view="both" data-pane="files">
 <header id="top">
-  <a class="brand" href="/" title="SheetMD home"><img src="/icon.svg" width="22" height="22" alt=""><span>SheetMD</span></a>
+  <a class="brand" href="/" title="SheetMD home"><img src="/icon.svg?v=2" width="26" height="26" alt=""><span>SheetMD</span></a>
   <h1>Browser editor</h1>
   <button type="button" role="switch" id="auto" class="sw1" title="Save by itself after every change"><i></i>AutoSave</button>
   <div class="seg" role="group" aria-label="Which editors to show">
@@ -35,7 +35,7 @@
       <button type="button" role="tab" data-tab="history">History</button>
     </div>
     <section id="files">
-      <div class="tools"><button type="button" id="add" class="btn sm" aria-haspopup="menu" data-i="plus" data-s="14">Add</button><button type="button" id="linkUp" class="btn sm" data-i="link" data-s="14" title="Link a spreadsheet and its text files">Link files…</button><span class="grow"></span><button type="button" id="treeMore" class="ib" title="More" aria-label="More file options" aria-haspopup="menu" data-i="more"></button></div>
+      <div class="tools"><button type="button" id="add" class="btn sm" aria-haspopup="menu" data-i="plus" data-s="14">Add</button><button type="button" id="linkUp" class="btn sm" data-i="link" data-s="14" title="Link a spreadsheet and its text files">Link files…</button><span class="grow"></span><button type="button" id="nest" class="ib" aria-pressed="false" aria-label="Tree view" data-i="tree"></button><button type="button" id="treeMore" class="ib" title="More" aria-label="More file options" aria-haspopup="menu" data-i="more"></button></div>
       <div id="tree" role="tree" aria-label="Files"></div>
       <p id="noFiles" class="none" hidden>No files yet. Drag some in, or use Add.</p>
       <button type="button" role="switch" id="swFiles" class="sw1"><i></i>Mark files that need a look</button>
