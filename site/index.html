@@ -158,8 +158,9 @@
     .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 14px; }
 
     footer { border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 15px; color: var(--muted); }
-    footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+    footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; justify-content: space-between; }
     footer ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    footer .coffee { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #151515; border-radius: 9px; background: #ffdd00; color: #000; font-weight: 700; line-height: 1.35; text-decoration: none; white-space: nowrap; }
 
     @media (max-width: 1060px) { nav { gap: 14px; } }
     @media (max-width: 1000px) { nav { display: none; } }
@@ -497,6 +498,7 @@
     <div class="wrap">
       <span>SheetMD is an initiative of <a href="https://ergoswift.tools" rel="noopener">Ergoswift</a>. Apache-2.0.</span>
       <ul><li><a href="editor/">Browser editor</a></li><li><a href="demo/">Walkthrough</a></li><li><a href="https://github.com/sheetmd/sheetmd/blob/main/spec/SPEC.md" rel="noopener">Spec</a></li><li><a href="https://github.com/sheetmd/sheetmd" rel="noopener">GitHub</a></li><li><a href="view/">File viewer</a></li><li><a href="#join">Contribute</a></li></ul>
+      <a class="coffee" href="https://buymeacoffee.com/danielmoriarty" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span> Buy me a coffee</a>
     </div>
   </footer>
 
