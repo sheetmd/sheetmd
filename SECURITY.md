@@ -2,9 +2,9 @@
 
 ## Report a problem
 
-There's no private way to report a security problem here yet. [Open an issue](https://github.com/sheetmd/sheetmd/issues/new) that says you've found one and which part it's in, such as "password-protected files". Leave out how it works until a maintainer has replied and agreed on a private way to talk.
+[Report it privately on GitHub](https://github.com/sheetmd/sheetmd/security/advisories/new). Only the maintainers can see it. Please don't open a public issue for a security problem.
 
-Never put a real workbook, a password or a private link in an issue.
+Say what you did, what happened, and which version you used. A small made-up workbook helps. Never send a real workbook, a password or a private link.
 
 ## Experimental parts
 

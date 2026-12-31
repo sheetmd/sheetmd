@@ -10,6 +10,8 @@ SheetMD is free, open source, and started by [Ergoswift](https://ergoswift.tools
 
 [Tell us on GitHub](https://github.com/sheetmd/sheetmd/issues/new) what you did, what you expected and what happened. Leave out anything private. A small made-up workbook that shows the problem helps most.
 
+For a security problem, [report it privately](https://github.com/sheetmd/sheetmd/security/advisories/new) instead, so it can be fixed before everyone knows.
+
 ## Fix these docs
 
 Every page has an **Edit this page** link at the bottom. It opens the page's file on GitHub, where you can suggest a change.
