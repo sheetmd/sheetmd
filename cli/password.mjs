@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const WIN = process.platform === 'win32', terminal = () => !!(process.stdin.isTTY && process.stderr.isTTY), script = fileURLToPath(new URL('./password.ps1', import.meta.url));
 /* A server or a script can say there's nobody to ask. Then everything that needs a person stops. */
 const nobody = () => process.env.SHEETMD_NO_PROMPT === '1' || !!process.env.CI;
-const windows = o => new Promise(done => {
+export const windows = o => new Promise(done => {
   const c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); let s = ''; c.stdout.setEncoding('utf8'); c.stdout.on('data', d => { s += d; }); c.stdin.on('error', () => {});
   c.on('error', () => done(null)); c.on('close', () => { try { done(JSON.parse(s).value ?? null); } catch { done(null); } }); c.stdin.end(JSON.stringify({ ...o, from: process.pid }));
 });

@@ -22,12 +22,12 @@ public static bool Delete(string t) { return CredDeleteW(t, 1, 0); }
 
 # do: ask (a password, or a new one typed twice), confirm (yes or no) or show (a password to pass on)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -Namespace SheetMD -Name Dpi -MemberDefinition '[DllImport("user32")] public static extern bool SetProcessDPIAware();'; [void][SheetMD.Dpi]::SetProcessDPIAware()
+Add-Type -Namespace SheetMD -Name Win -MemberDefinition '[DllImport("user32")] public static extern bool SetProcessDPIAware(); [DllImport("user32")] public static extern bool ShowWindow(IntPtr h, int how); [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32")] public static extern bool IsWindowVisible(IntPtr h);'; [void][SheetMD.Win]::SetProcessDPIAware()
 [Windows.Forms.Application]::EnableVisualStyles()
-$f = New-Object Windows.Forms.Form; $f.Text = 'SheetMD'; $f.Font = New-Object Drawing.Font('Segoe UI', 10); $f.AutoScaleMode = 'Dpi'; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.MinimizeBox = $false; $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.AutoSize = $true; $f.AutoSizeMode = 'GrowAndShrink'; $f.Padding = New-Object Windows.Forms.Padding 16
-$p = New-Object Windows.Forms.FlowLayoutPanel; $p.FlowDirection = 'TopDown'; $p.WrapContents = $false; $p.AutoSize = $true; $p.AutoSizeMode = 'GrowAndShrink'; $f.Controls.Add($p); $wide = [int](440 * $f.CreateGraphics().DpiX / 96)
+$f = New-Object Windows.Forms.Form; $f.Text = 'SheetMD'; $f.Font = New-Object Drawing.Font('Segoe UI', 10); $f.AutoScaleMode = 'Dpi'; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false; $f.MinimizeBox = $false; $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.AutoSize = $true; $f.AutoSizeMode = 'GrowAndShrink'; $scale = $f.CreateGraphics().DpiX / 96; $gap = [int](18 * $scale); $f.Padding = New-Object Windows.Forms.Padding 0, 0, $gap, $gap
+$p = New-Object Windows.Forms.FlowLayoutPanel; $p.FlowDirection = 'TopDown'; $p.WrapContents = $false; $p.AutoSize = $true; $p.AutoSizeMode = 'GrowAndShrink'; $p.Location = New-Object Drawing.Point $gap, $gap; $f.Controls.Add($p); $wide = [int](440 * $scale)
 function Add-Words($text, $bold, $colour) { if (!$text) { return }; $l = New-Object Windows.Forms.Label; $l.Text = $text; $l.UseMnemonic = $false; $l.AutoSize = $true; $l.MaximumSize = New-Object Drawing.Size $wide, 0; $l.Margin = New-Object Windows.Forms.Padding 0, 0, 0, 10; if ($bold) { $l.Font = New-Object Drawing.Font('Segoe UI Semibold', 12) }; if ($colour) { $l.ForeColor = $colour }; $p.Controls.Add($l) }
-function Add-Box($label, $name) { $l = New-Object Windows.Forms.Label; $l.Text = $label; $l.AutoSize = $true; $p.Controls.Add($l); $b = New-Object Windows.Forms.TextBox; $b.Name = $name; $b.AccessibleName = $label; $b.UseSystemPasswordChar = $true; $b.Width = $wide; $b.Margin = New-Object Windows.Forms.Padding 0, 2, 0, 10; $p.Controls.Add($b); $b }
+function Add-Box($label, $name) { $l = New-Object Windows.Forms.Label; $l.Text = $label; $l.AutoSize = $true; $l.Margin = New-Object Windows.Forms.Padding 0; $p.Controls.Add($l); $b = New-Object Windows.Forms.TextBox; $b.Name = $name; $b.AccessibleName = $label; $b.UseSystemPasswordChar = $true; $b.Width = $wide; $b.Margin = New-Object Windows.Forms.Padding 0, 2, 0, 10; $p.Controls.Add($b); $b }
 Add-Words $in.title $true; Add-Words $in.words
 if ($in.lines) { $x = New-Object Windows.Forms.TextBox; $x.Multiline = $true; $x.ReadOnly = $true; $x.TabStop = $false; $x.ScrollBars = 'Vertical'; $x.Text = $in.lines -join "`r`n"; $x.Width = $wide; $x.Height = [Math]::Min(9, @($in.lines).Count + 1) * $f.Font.Height + 8; $x.Margin = New-Object Windows.Forms.Padding 0, 0, 0, 12; $p.Controls.Add($x) }
 Add-Words $in.note $false ([Drawing.Color]::Firebrick)
@@ -46,5 +46,11 @@ $go.Add_Click({
 })
 # If the program that asked has gone, the box goes too.
 $t = New-Object Windows.Forms.Timer; $t.Interval = 1000; $t.Add_Tick({ if (!(Get-Process -Id $in.from -ErrorAction SilentlyContinue)) { $f.Close() } }); $t.Start()
-$f.Add_Shown({ $f.Activate(); if ($one) { $one.Focus(); if ($in.do -eq 'show') { $one.SelectAll() } } })
+# For a test: open far off the screen, say whether the window could be seen, and close.
+if ($in.probe) { $f.StartPosition = 'Manual'; $f.Location = New-Object Drawing.Point -20000, -20000 }
+# This program is started hidden so no console flashes up, and Windows then hides its first window too. Without the next line the box waits where nobody can see it.
+$f.Add_Shown({
+  [void][SheetMD.Win]::ShowWindow($f.Handle, 5); if (![SheetMD.Win]::IsWindowVisible($f.Handle)) { $f.Close(); return }; [void][SheetMD.Win]::SetForegroundWindow($f.Handle)
+  if ($in.probe) { $script:answer = 'visible'; $f.Close(); return }
+  $f.Activate(); if ($one) { $one.Focus(); if ($in.do -eq 'show') { $one.SelectAll() } } })
 [void]$f.ShowDialog(); $t.Stop(); if ($in.do -eq 'show') { $script:answer = $true }; Send-Answer $script:answer
