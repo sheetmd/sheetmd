@@ -89,6 +89,6 @@ To skip the check once, use Git's own `--no-verify`. The push and the pull reque
 
 Anyone who can see the repository can read a linked workbook and its text. To stop that, [lock them with a password](passwords.md). The check still works, and doesn't need the password.
 
-Other ways of encrypting files in Git, such as git-crypt, turn them back into readable files on each computer. SheetMD can only check those where that tool is set up.
+Other ways of encrypting files in Git, such as git-crypt, turn them back into readable files on each computer. The check only works on those where that tool is set up.
 
 The exact rules are in the [Git spec](../spec/GIT.md).

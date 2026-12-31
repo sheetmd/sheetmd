@@ -4,16 +4,21 @@ nav: Passwords
 description: Keep a workbook and its text private, even in Git, and choose who can read, suggest and accept.
 ---
 
-You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password. You need SheetMD 0.5 or newer.
+You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password.
+
+SheetMD's [locking rules](../spec/LOCKING.md) work with any tool. This page is about one of them, the Node package, which you run with `npx sheetmd`.
+
+> [!NOTE]
+> It isn't released yet. It's coming in version 0.5 of the Node package, and 0.4 doesn't have these commands.
 
 > [!WARNING]
-> This is experimental. It uses well-known encryption, but nobody independent has checked how SheetMD uses it. Don't rely on it yet for anything that would do real harm if it got out.
+> This is experimental. It uses well-known encryption, but nobody independent has checked how it's used here. Don't rely on it yet for anything that would do real harm if it got out.
 
 ## The two passwords
 
 | | Workbook password | Reading password |
 | --- | --- | --- |
-| Who makes it | You | SheetMD |
+| Who makes it | You | The Node package, at random |
 | Opens the workbook in Excel | Yes | No |
 | Reads the text | Yes | Yes |
 | Suggests a change | Yes | Yes |
@@ -27,7 +32,9 @@ You can share the reading password with people who should read the text, but not
 npx sheetmd lock Budget.md.xlsx
 ```
 
-On Windows a box asks you to choose the workbook password. Elsewhere it's asked for in the terminal. Use at least 12 characters, and keep it somewhere safe.
+On Windows a box asks you to choose the workbook password. Elsewhere it's asked for in the terminal. It needs at least 12 characters. Keep it somewhere safe.
+
+The reading password is then saved on this computer, on Windows only. Programs here can still read the text, including AI agents. To stop that, run `npx sheetmd unlock Budget.md.xlsx --forget`.
 
 > [!WARNING]
 > If you lose the workbook password, nobody can get the workbook back.
@@ -65,11 +72,13 @@ Once a computer is unlocked, an agent there can read the text and suggest change
 
 Never type a password into a chat, or into a browser that an agent is using.
 
-An app connected through [MCP](ai.md) can only read locked files in folders you name. Add them to the end of its command:
+An AI app such as Claude Desktop starts the Node package's [MCP server](ai.md) from its settings file. That server refuses locked files until you add a folder to the end of the command. It then works in that folder and nowhere else:
 
 ```json
 "args": ["-y", "sheetmd", "mcp", "C:/work/budget"]
 ```
+
+This doesn't limit an agent that can run commands itself, such as Claude Code. Once the computer is unlocked, that agent can read any locked text you've unlocked there.
 
 ## Send the text to someone
 

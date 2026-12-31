@@ -178,7 +178,7 @@ Budget.sheet.md updated.
 <u>✓ Both files match. Committed.</u></div><div class="card" style="margin-top:14px"><b>Or allow it, with a reason</b><p>SheetMD records the name, the reason and these exact versions, where reviewers can see them. It ends when either file changes again.</p></div>`;
     const PULL = `<div class="card pull"><small>Pull request</small><b>Update counter price</b><p class="bad2">✕ SheetMD check failed</p><p>Budget.sheet.md was edited on its own.</p><div class="btns"><span class="stop">Can’t merge yet</span></div></div>`;
     const chip = k => `<span class="chip k${k}">${use('key')}</span>`, ask = k => `<div class="ask k${k}">${chip(k)}••••••••••••</div>`;
-    const TRIAL = '<b>Experimental:</b> Nobody independent has checked this yet. <a href="../docs/passwords/" target="_blank" rel="noopener">How to use it ↗</a>';
+    const TRIAL = '<b>Experimental:</b> It’s coming in version 0.5 of the Node package. Nobody independent has checked it yet. <a href="../docs/passwords/" target="_blank" rel="noopener">How to use it ↗</a>';
     const KEYS = `<div class="head keys pair green"><i>${chip('g')}Workbook password</i><p>Opens the workbook.</p><p>Accepts changes.</p><p>Reads the text too.</p></div><div class="head keys pair two"><i>${chip('b')}Reading password</i><p>Reads the text.</p><p>Suggests changes.</p><p>Can’t open the workbook.</p></div>`;
     const PUSH = `<div class="term"><b>$ git push</b>
 <u>✓ Both files are locked.</u>

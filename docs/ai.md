@@ -37,7 +37,7 @@ Restart the app, then ask it something like “Mark the cool room as done in Bud
 > [!WARNING]
 > Whatever an AI reads goes to that AI's service. Don't connect one to a sheet that has to stay private.
 
-To keep the app inside one folder, add the folder to the end of `args`, after `"mcp"`. It can only read [locked files](passwords.md) if you do this.
+To keep the app inside one folder, add the folder to the end of `args`, after `"mcp"`. It can only read [locked files](passwords.md) if you do this. Both are coming in version 0.5.
 
 ## A coding agent
 

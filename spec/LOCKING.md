@@ -4,6 +4,8 @@ Draft v0.2 · **Experimental: nobody independent has reviewed this yet.** · Ref
 
 A project can choose to lock a workbook and its text files. Both stay in the same folder and the same repository, and neither can be read without a password. A project that doesn't turn this on works exactly as before.
 
+This page says what has to happen, and not how. Any tool can do it: an Excel add-in, an editor extension, a build server or a command line. The Node package is one example, and nothing here depends on it.
+
 This is an exception to the rule that files open with nothing installed. A locked text file needs a program that knows this format, and a locked workbook needs Excel or another program that opens Excel's passwords.
 
 ## Who can do what
@@ -17,6 +19,23 @@ This is an exception to the rule that files open with nothing installed. A locke
 | Accept a change | No | No | Yes |
 
 The workbook password leads to the reading password, because the workbook holds it. It doesn't work the other way round.
+
+## What a tool has to provide
+
+A tool only needs the jobs for what it does. A viewer needs the first two. A check needs none of the passwords.
+
+| Job | What has to happen | How the Node package does it | Other ways |
+| --- | --- | --- | --- |
+| Ask for a password | Only a person can see or type it | A box on Windows, or the terminal | The tool's own window. Excel already asks for the workbook's |
+| Open a locked text | Follow [the text file's rules](#the-text-file) | `core/lock.mjs` | Any library that reads JWE |
+| Open and save a locked workbook | Follow [the workbook's rules](#the-workbook) | `cli/office.mjs` | Excel itself |
+| Remember the reading password | Optional, and only in the computer's own password store | Windows Credential Manager | macOS Keychain, or asking each time |
+| Show a change before it's accepted | The person sees it before they agree | The same box | A side panel, or a page |
+| Check the files | Follow [the check's rules](#checking-without-a-password) | A Git hook runs it | A Git app, a build server, or an add-in when a file is saved |
+
+Git never handles a password. It only starts the check.
+
+An AI agent must never be the person in this table. A tool that connects one should let a person choose which locked files it can read.
 
 ## The workbook
 
@@ -62,7 +81,7 @@ A suggestion is waiting.
 
 ## Passwords
 
-1. A person chooses the workbook password. A tool must ask for at least 12 characters, and must never save it.
+1. A person chooses the workbook password, and a tool must never save it. Excel takes one of any length, so a tool that sets one should ask for at least 12 characters.
 2. A tool makes the reading password: 20 random letters and digits. There's one for each workbook.
 3. A tool may save the reading password in the computer's own password store, when a person says so.
 4. A password must never appear in a command, a log, an error message, or anything an AI can read.
@@ -72,7 +91,7 @@ A suggestion is waiting.
 ## Accepting
 
 1. The workbook is saved first, then every linked text with the workbook's new `book` value. If something stops halfway, the check notices, and accepting again finishes it.
-2. A tool must show the change to the person, from inside the lock, before it asks for the password.
+2. A tool must show the person the change, read from inside the lock, before they agree to it.
 3. The agreed text must be what the workbook holds. If `book` fits but the text differs, someone with the reading password may have faked it. The tool must stop.
 
 ## Checking without a password
@@ -87,7 +106,7 @@ The [Git check](GIT.md) passes only when all of these are true:
 
 Anything damaged or unknown stops the commit. It never counts as a match.
 
-A person can `allow` a pair to differ, or a lock to come off. Nobody can allow a pair that's half locked, because one of them would be readable by mistake.
+A person can let a pair differ, or let a lock come off, [as with any linked files](GIT.md#differences-someone-has-allowed). Nobody can let through a pair that's half locked, because one of them would be readable by mistake.
 
 ## What a tool may write
 

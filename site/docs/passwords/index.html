@@ -31,14 +31,17 @@
       <h1>Lock files with a password</h1>
       <p class="lead">Keep a workbook and its text private, even in Git, and choose who can read, suggest and accept.</p>
       <article>
-<p>You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password. You need SheetMD 0.5 or newer.</p>
-<aside class="note warn"><b>Take care</b><div><p>This is experimental. It uses well-known encryption, but nobody independent has checked how SheetMD uses it. Don't rely on it yet for anything that would do real harm if it got out.</p></div></aside>
+<p>You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password.</p>
+<p>SheetMD's <a href="../spec/locking/">locking rules</a> work with any tool. This page is about one of them, the Node package, which you run with <code>npx sheetmd</code>.</p>
+<aside class="note "><b>Note</b><div><p>It isn't released yet. It's coming in version 0.5 of the Node package, and 0.4 doesn't have these commands.</p></div></aside>
+<aside class="note warn"><b>Take care</b><div><p>This is experimental. It uses well-known encryption, but nobody independent has checked how it's used here. Don't rely on it yet for anything that would do real harm if it got out.</p></div></aside>
 <h2 id="the-two-passwords">The two passwords<a class="here" href="#the-two-passwords" aria-label="Link to “The two passwords”">#</a></h2>
-<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Workbook password</th><th scope="col">Reading password</th></tr></thead><tbody><tr><td>Who makes it</td><td>You</td><td>SheetMD</td></tr><tr><td>Opens the workbook in Excel</td><td>Yes</td><td>No</td></tr><tr><td>Reads the text</td><td>Yes</td><td>Yes</td></tr><tr><td>Suggests a change</td><td>Yes</td><td>Yes</td></tr><tr><td>Accepts a change</td><td>Yes</td><td>No</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Workbook password</th><th scope="col">Reading password</th></tr></thead><tbody><tr><td>Who makes it</td><td>You</td><td>The Node package, at random</td></tr><tr><td>Opens the workbook in Excel</td><td>Yes</td><td>No</td></tr><tr><td>Reads the text</td><td>Yes</td><td>Yes</td></tr><tr><td>Suggests a change</td><td>Yes</td><td>Yes</td></tr><tr><td>Accepts a change</td><td>Yes</td><td>No</td></tr></tbody></table></div>
 <p>You can share the reading password with people who should read the text, but not open the workbook.</p>
 <h2 id="turn-it-on">Turn it on<a class="here" href="#turn-it-on" aria-label="Link to “Turn it on”">#</a></h2>
 <div class="code"><pre tabindex="0"><code>npx sheetmd lock Budget.md.xlsx</code></pre><button type="button" class="copy">Copy</button></div>
-<p>On Windows a box asks you to choose the workbook password. Elsewhere it's asked for in the terminal. Use at least 12 characters, and keep it somewhere safe.</p>
+<p>On Windows a box asks you to choose the workbook password. Elsewhere it's asked for in the terminal. It needs at least 12 characters. Keep it somewhere safe.</p>
+<p>The reading password is then saved on this computer, on Windows only. Programs here can still read the text, including AI agents. To stop that, run <code>npx sheetmd unlock Budget.md.xlsx --forget</code>.</p>
 <aside class="note warn"><b>Take care</b><div><p>If you lose the workbook password, nobody can get the workbook back.</p></div></aside>
 <p>If older readable copies are beside the workbook, such as a backup or a history file, <code>lock</code> stops and lists them. Move or delete them, then run it again.</p>
 <p><strong>Anything already in Git stays readable.</strong> Locking only covers new versions, and pushing sends the earlier ones too. To keep earlier contents private, start a new repository from the locked files.</p>
@@ -54,8 +57,9 @@
 <p>Once a computer is unlocked, an agent there can read the text and suggest changes. It can't accept them, because that needs the workbook password.</p>
 <aside class="note warn"><b>Take care</b><div><p>Whatever an agent reads goes to the company that runs it. Any program you run can also read a saved password. If an agent mustn't read these files, don't unlock them on that computer.</p></div></aside>
 <p>Never type a password into a chat, or into a browser that an agent is using.</p>
-<p>An app connected through <a href="../ai/">MCP</a> can only read locked files in folders you name. Add them to the end of its command:</p>
+<p>An AI app such as Claude Desktop starts the Node package's <a href="../ai/">MCP server</a> from its settings file. That server refuses locked files until you add a folder to the end of the command. It then works in that folder and nowhere else:</p>
 <div class="code"><pre tabindex="0"><code>&quot;args&quot;: [&quot;-y&quot;, &quot;sheetmd&quot;, &quot;mcp&quot;, &quot;C:/work/budget&quot;]</code></pre><button type="button" class="copy">Copy</button></div>
+<p>This doesn't limit an agent that can run commands itself, such as Claude Code. Once the computer is unlocked, that agent can read any locked text you've unlocked there.</p>
 <h2 id="send-the-text-to-someone">Send the text to someone<a class="here" href="#send-the-text-to-someone" aria-label="Link to “Send the text to someone”">#</a></h2>
 <div class="code"><pre tabindex="0"><code>npx sheetmd send Budget.sheet.md &quot;Budget for Lee.md&quot;</code></pre><button type="button" class="copy">Copy</button></div>
 <p>This makes a locked copy with a password of its own, and shows you the password. Send it separately from the file. Lee opens the copy in the <a href="../../view/" target="_blank" rel="noopener">file viewer<span class="vh"> (opens in a new tab)</span></a>, with nothing to install. The viewer works offline too.</p>
