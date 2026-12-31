@@ -9,6 +9,8 @@ Send them `Budget.md.xlsx`. It opens in Excel like any other workbook, and they 
 > [!WARNING]
 > The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the names of the people and computers that made each change. There's no way to send a clean copy yet.
 
+Excel itself also saves your name and the workbook's folder inside the file. To stop that, open **File > Info > Check for Issues > Inspect Document**, then remove the document properties and personal information.
+
 ## If they edit the text file
 
 Their change waits. The file has a code worked out from its text, and an edit made in another program doesn't match it. `status` then says **Edited on its own**, and a person decides whether to accept it.

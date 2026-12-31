@@ -1,0 +1,104 @@
+---
+excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
+sheet: Problems
+id: ID  # stamp 6e12ffc2cca55e256031e02b
+---
+
+# Problems
+
+## P-01 — If a workbook is renamed outside SheetMD, status still says “Matched”, and check says nothing
+
+- **Area:** Command line
+- **Status:** Open
+- **Fixed in:**
+
+Give the workbook its old name back
+
+<!-- end P-01 -->
+
+## P-02 — restore can’t bring back a deleted text file
+
+- **Area:** Command line
+- **Status:** Open
+- **Fixed in:**
+
+Run: sheetmd extract Budget.md.xlsx --out .
+
+<!-- end P-02 -->
+
+## P-03 — Each accepted change records the name of the computer, which anyone with the workbook can read
+
+- **Area:** Engine
+- **Status:** Open
+- **Fixed in:**
+
+Know this before you share or publish a linked workbook
+
+<!-- end P-03 -->
+
+## P-04 — A hidden column loses its width
+
+- **Area:** Engine
+- **Status:** Fixed
+- **Fixed in:** 0.3.0. The browser editor and viewer need T-06
+
+<!-- end P-04 -->
+
+## P-05 — Excel won’t open a workbook after a row above a formula is deleted from it
+
+- **Area:** Engine
+- **Status:** Fixed
+- **Fixed in:** 0.3.0. The browser editor and viewer need T-06
+
+<!-- end P-05 -->
+
+## P-06 — An AI agent’s suggestion can’t be committed until a person accepts it, so an agent working alone gets stuck
+
+- **Area:** Git
+- **Status:** Open
+- **Fixed in:**
+
+The agent shows you the suggestion, and you say yes or no
+
+<!-- end P-06 -->
+
+## P-07 — Linking from the command line can pick the wrong column for each row’s heading
+
+- **Area:** Command line
+- **Status:** Open
+- **Fixed in:**
+
+Link the sheet in the browser editor, which lets you choose
+
+<!-- end P-07 -->
+
+## P-08 — If the Git check is on for the computer and for one repository, its message appears twice
+
+- **Area:** Git
+- **Status:** Open
+- **Fixed in:**
+
+Nothing. The check still works
+
+<!-- end P-08 -->
+
+## P-09 — Two branches that each add a row give it the same ID, so joining them always needs a person
+
+- **Area:** Git
+- **Status:** Open
+- **Fixed in:**
+
+Run: sheetmd merge --take "T-22=both", with your row’s ID
+
+<!-- end P-09 -->
+
+<!-- excel
+layout: items, heading 2
+show heading: ID, Problem
+show list: Area, Status, Fixed in
+show text: What to do for now
+width: ID = 8; Problem = 56; Area = 16; Status = 12; What to do for now = 44; Fixed in = 30
+list: Area = Engine, Command line, Git, Browser editor, Excel add-in, Website, Docs, Spec, Connectors
+list: Status = Open, Fixed, Won’t fix
+freeze: headings
+-->

@@ -4,3 +4,7 @@
 *.xlsx binary
 *.jpg binary
 *.png binary
+
+# sheetmd:start
+.sheetmd text merge=union
+# sheetmd:end
