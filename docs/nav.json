@@ -1,6 +1,6 @@
 [
   { "group": "Start here", "pages": ["index.md", "get-started.md", "browser-editor.md", "files.md"] },
-  { "group": "Guides", "pages": ["making-changes.md", "layouts.md", "ai.md", "git.md", "sharing.md", "history.md"] },
+  { "group": "Guides", "pages": ["making-changes.md", "layouts.md", "ai.md", "private-link.md", "git.md", "sharing.md", "history.md"] },
   { "group": "Look it up", "pages": ["commands.md", "text-file.md", "javascript.md", "problems.md", "status.md", "words.md"] },
   { "group": "The spec", "pages": ["../spec/SPEC.md", "../spec/MANIFESTO.md", "../spec/FORMAT.md", "../spec/TEMPLATE.md", "../spec/PROTOCOL.md", "../spec/STORAGE.md", "../spec/GIT.md"] },
   { "group": "Take part", "pages": ["contribute.md"] }

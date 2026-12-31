@@ -6,11 +6,24 @@ import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { show, set, add, restore, status, checkAll, extract } from '../cli/sheetmd.mjs';
+import { open, say } from '../cli/open.mjs';
 
-const SERVER_INFO = { name: 'sheetmd', version: '0.3.0' };
+const SERVER_INFO = { name: 'sheetmd', version: '0.4.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
+  {
+    name: 'sheetmd_open',
+    description: 'Open a workbook for a person to see and edit. Returns a private link to the SheetMD editor that only works on this computer. Give the person the link, and open it in your built-in browser or side panel if you have one. What you propose with sheetmd_set and sheetmd_add then shows up there straight away for them to accept or reject. Accept, Reject and Save on that page are the person’s decisions: never press them yourself.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Path to the workbook (e.g. Plan.md.xlsx) or a Markdown file linked to it' },
+        person: { type: 'string', description: 'Optional name of the person who will be editing, if they have told you it. Their changes are saved under it, so never put an agent’s name here.' }
+      },
+      required: ['file']
+    }
+  },
   {
     name: 'sheetmd_show',
     description: 'Inspect a SheetMD-linked Markdown file: shows linked workbook, columns, validation/dropdown rules, and rows (or one specific row by ID).',
@@ -98,6 +111,7 @@ const TOOLS = [
 
 async function runTool(name, args = {}) {
   const capture = async fn => { const lines = []; const n = await fn(l => lines.push(l)); return { n, text: lines.join('\n') || 'All linked files matched.' }; };
+  if (name === 'sheetmd_open') return `${say(await open(args.file, args.person || ''))}\n\nShow the person this link, and open it in your built-in browser if you have one. Accept, Reject and Save on that page are theirs to press, not yours.`;
   if (name === 'sheetmd_show') return await show(args.file, args.id);
   if (name === 'sheetmd_set') return await set(args.file, args.id, args.column, String(args.value ?? ''), args.by || 'mcp-agent');
   if (name === 'sheetmd_add') return await add(args.file, args.values || {}, args.by || 'mcp-agent');

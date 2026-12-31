@@ -28,6 +28,7 @@ Restart the app, then ask it something like “Mark the cool room as done in Bud
 | `sheetmd_show` | See the columns, rules and rows |
 | `sheetmd_set` | Suggest a new value for a cell |
 | `sheetmd_add` | Suggest a new row |
+| `sheetmd_open` | Give you a [private link](private-link.md) to the workbook |
 | `sheetmd_status` | See which files are out of step |
 | `sheetmd_check` | Look for edits made outside SheetMD |
 | `sheetmd_restore` | Put the agreed text back |
@@ -48,7 +49,7 @@ It adds `AGENTS.md`, a skill and safety checks for Claude Code, and a rule for G
 
 ## Review what it suggested
 
-Accept or turn down the change [from the command line](making-changes.md#accept-or-turn-down-a-change), or look at it in the [browser editor](browser-editor.md#review-a-change).
+Ask the AI to open the workbook, and accept or reject each change [beside your chat](private-link.md). You can also do it [from the command line](making-changes.md#accept-or-turn-down-a-change), or in the [browser editor](browser-editor.md#review-a-change).
 
 ## With nothing connected
 

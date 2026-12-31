@@ -58,6 +58,9 @@ export class Linked {
     for (const p of this.problems) { const k = p.code === 'row-missing' ? `gone\n${p.id}` : `${p.id ?? ''}\n${p.col ?? ''}`; if (!known.has(k)) this.blame.set(k, { by: by.text, at }); }
     return this.#sync(sheet, { session, from: 'file', who: { text: by.text, sheet: by.sheet } });
   }
+  /* Everything the text changes, put down to one person, so that it waits for a decision instead of going straight in.
+     Returns what restore() and arrive() take as who. What was already waiting keeps its own name. */
+  claim(text, by, who = {}) { const N = parse(text), o = { ...who }; if (N.faults.length) return o; for (const x of check(this.agreed, text).changes) { const p = this.#from(x, N.model), had = p && o[keyOf(p)]; if (p && (!had || had.bad || p.k === 'cell' && had.to != null && !same(had.to, p.to))) o[keyOf(p)] = { by, at: Date.now() }; } return o; }
   /* The text without anything that's waiting. */
   without() { return this.torn ? this.text : without(this.text, this.waiting.filter(p => !p.gone), this.agreed); }
   /* What to remember about edits that are waiting or blocked. */

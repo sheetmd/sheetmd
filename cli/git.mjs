@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, chmodSync, appendFileSync } from 'node:fs';
 import { join, dirname, basename, resolve, relative } from 'node:path';
-import { homedir, userInfo, hostname } from 'node:os';
+import { homedir, userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { linked, matchOne, at } from './sheetmd.mjs';
 import { judge, concerns, isBook, bookOf, allow, allowedAt, ALLOWED } from '../core/commit.mjs';
@@ -118,7 +118,7 @@ async function textsOf(file) { const f = place(file); if (!isBook(slash(f))) ret
 export async function accept(file, { by, take } = {}, say = console.log) {
   if (take && !['workbook', 'text'].includes(take)) throw Error('--take needs “workbook” or “text”.'); let left = 0;
   for (const f of await textsOf(file)) {
-    const w = await linked(f), who = person(by, 'accept'), t = basename(f), b = basename(w.book), session = newSession({ author: { id: '', name: who }, machine: { id: 'local', name: hostname() } }), extra = { who: { sheet: { id: '', name: 'Someone, in Excel' }, text: { id: '', name: stampBy(w.raw) || 'Someone, in the text file' } }, note: `Accepted by ${who}` };
+    const w = await linked(f), who = person(by, 'accept'), t = basename(f), b = basename(w.book), session = newSession({ author: { id: '', name: who } }), extra = { who: { sheet: { id: '', name: 'Someone, in Excel' }, text: { id: '', name: stampBy(w.raw) || 'Someone, in the text file' } }, note: `Accepted by ${who}` };
     if (w.l.state.state === 'match' && w.stamp === 'good') { say(`${t} and ${b} match already.`); continue; }
     /* For a clash the workbook's value goes into the text first. Then, if the text's was wanted, it goes across as a change of its own, so the history shows both. */
     const clash = (w.l.state.conflicts || []).filter(c => !c.kind), odd = (w.l.state.conflicts || []).filter(c => c.kind);

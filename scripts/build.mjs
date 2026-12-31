@@ -71,8 +71,8 @@ async function buildSampleProject() {
   });
 
   let mdText = linked.text;
-  const dan = newSession({ author: { id: 'A-DAN0001', name: 'Daniel' }, machine: { id: 'M-DAN01', name: 'Workstation' } });
-  const agent = newSession({ author: { id: 'A-CLAUDE1', name: 'claude-code' }, machine: { id: 'M-DAN01', name: 'Workstation' } });
+  const dan = newSession({ author: { id: 'A-DAN0001', name: 'Daniel' } });
+  const agent = newSession({ author: { id: 'A-CLAUDE1', name: 'claude-code' } });
 
   // Step 1: Human marks R-01 Late in Excel
   bytes = await patch(book, await book.sheet('Risks'), { writes: [{ id: 'R-01', col: 'Status', to: 'Late' }] });

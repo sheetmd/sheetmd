@@ -3,7 +3,7 @@ title: What works today
 description: What SheetMD can and can't do in this version, and where it runs.
 ---
 
-This is SheetMD 0.3, a working draft. Keep a copy of any workbook before you link it.
+This is SheetMD 0.4, a working draft. Keep a copy of any workbook before you link it.
 
 | Works today | Not yet |
 | --- | --- |
@@ -13,6 +13,7 @@ This is SheetMD 0.3, a working draft. Keep a copy of any workbook before you lin
 | Accepting or turning down a change | Joining two copies of a workbook without Git |
 | Stopping a Git commit, push or pull request | The name `Budget.sheet.md` from the command line |
 | Joining two Git branches, row by row | |
+| Editing beside an AI, at a [private link](private-link.md) | |
 
 ## Where it runs
 

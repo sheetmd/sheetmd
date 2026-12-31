@@ -36,7 +36,7 @@ The stamp is the first 24 hex chars of SHA-256 over the undressed file text. Any
 
 ## Hash-Chained Audit Trail
 
-Each transaction in `history/<session>.jsonl` records `id`, `at`, `session`, `author`, `machine`, `from`, `link`, `changes`, `prev` (previous transaction hash), and `hash`. Running `verify()` detects missing or modified entries.
+Each transaction in `history/<session>.jsonl` records `id`, `at`, `session`, `author`, `from`, `link`, `changes`, `prev` (previous transaction hash), and `hash`. A program must not record the name of the computer. Entries written before 0.4 have it in `machine`, and still verify. Running `verify()` detects missing or modified entries.
 
 ## Deduplicated Backups & External History (Optional)
 

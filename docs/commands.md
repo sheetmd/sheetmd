@@ -27,6 +27,7 @@ Put `npx` in front, such as `npx sheetmd status`. Commands that take a folder us
 | `sheetmd show Budget.sheet.md B-02` | Shows one row |
 | `sheetmd set Budget.sheet.md B-02 Status "Done"` | Suggests a new value. Use `-` as the value to read it from another command |
 | `sheetmd add Budget.sheet.md Item="Lights" Quote=900` | Suggests a new row, with the next free ID |
+| `sheetmd open Budget.md.xlsx` | Opens the workbook in the editor, at a [private link](private-link.md) on this computer. Add `--for "Ana"` for the name on your changes, or `--stop` to close every link |
 | `sheetmd submit Budget.sheet.md` | Hands in an edit you made in another program |
 
 Add `--by "name"` to say whose suggestion it is. Otherwise it's signed “An agent”.

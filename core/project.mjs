@@ -44,7 +44,7 @@ export async function sync(store, l, sheet, text, { session, strict = false, fro
   if (r.fromSheet.length) saved.push(await log(store, session, as(who.sheet), { from: sheetAs, link: l.id, changes: r.fromSheet, at })); if (r.fromText.length) saved.push(await log(store, session, as(who.text), { from, link: l.id, changes: r.fromText, note, at }));
   if (r.fromSheet.length || r.fromText.length || r.base.text !== base.text) put(store, `accepted/${l.id}.json`, r.base); return { ...r, saved };
 }
-async function log(store, session, as, t) { const x = await record(store, { id: session.id, author: as.author, machine: session.machine, get last() { return session.last; }, set last(v) { session.last = v; } }, t); return x; }
+async function log(store, session, as, t) { const x = await record(store, { id: session.id, author: as.author, get last() { return session.last; }, set last(v) { session.last = v; } }, t); return x; }
 /* A new template for one sheet. Both sides must match first, so nothing half-finished gets rearranged. */
 export async function setTemplate(store, l, look, { session }) {
   const base = accepted(store, l), was = parse(base.text).model.look, next = { ...was, ...look }, text = relayout(base.text, next, base.rows); if (text === base.text) return text;

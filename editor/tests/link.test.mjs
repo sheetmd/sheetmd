@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { Book, newWorkbook, patch, readKept } from '../../core/xlsx.mjs'; import { Store, newSession, load } from '../../core/history.mjs'; import { emptyLook, setValue, parse } from '../../core/table.mjs'; import * as P from '../../core/project.mjs';
 import { Linked, places, catchUp } from '../src/link.mjs';
 
-const ana = { id: 'p1', name: 'Ana' }, ai = { id: 'p2', name: 'AI assistant' }, ses = a => newSession({ author: a, machine: { id: 'b', name: 'Browser' } });
+const ana = { id: 'p1', name: 'Ana' }, ai = { id: 'p2', name: 'AI assistant' }, ses = a => newSession({ author: a });
 const rows = [{ ID: 'B-01', Item: 'Espresso machine', Quote: '14200', Status: 'On track', Notes: 'Ask for 5% off' }, { ID: 'B-02', Item: 'Cool room', Quote: '11800', Status: 'Late', Notes: 'Slow' }, { ID: 'B-03', Item: 'Counter', Quote: '18500', Status: 'On track', Notes: '' }];
 const items = { layout: 'items', level: 3, show: [{ as: 'heading', cols: ['ID', 'Item'] }, { as: 'list', cols: ['Quote', 'Status'] }, { as: 'hidden', cols: ['Notes'] }] };
 async function setUp(look = items) {
@@ -43,6 +43,14 @@ for (const [name, look] of [['headings', items], ['table', { ...items, layout: n
     assert.deepEqual(r.writes.map(x => [x.id, x.col, x.to]), [['B-01', 'Item', 'Coffee machine']]); const [p] = L.list(); assert.deepEqual([p.id, p.was, p.now, p.to, p.clash], ['B-03', 'On track', 'Late', 'Done', true]); assert.match(L.text, /12000/); assert.match(L.text, /Done/); assert.equal(parse(L.agreed).model.rows[2].Status, 'Late');
   });
   test(`${name}: a row taken out of one file and changed in the other isn't lost`, async () => { const w = await setUp(look), L = new Linked(w.store, w.L.l), s = structuredClone(w.sheet); s.rows.splice(1, 1); await L.arrive(edit(w.L.agreed, ['B-02', 'Quote', '12000']), { by: other, session: w.session, sheet: s }); assert.deepEqual(L.problems.map(p => [p.code, p.id]), [['deleted-in-sheet', 'B-02']]); assert.match(L.text, /12000/); });
+  /* Opened from this computer, whatever a program writes waits for a person, with that program's name on it. */
+  test(`${name}: a change signed by a program waits with its name on it`, async () => {
+    const w = await setUp(look), claude = { id: 'c', name: 'Claude' }, t = edit(w.L.agreed, ['B-02', 'Status', 'Done'], ['B-01', 'Quote', '15000']), L = new Linked(w.store, w.L.l), r = await L.arrive(t, { who: L.claim(t, claude), by: { text: claude, sheet: other.sheet }, session: w.session, sheet: w.sheet });
+    assert.equal(r.writes.length, 0); assert.equal(load(w.store).length, 0); assert.deepEqual(L.waiting.map(p => [p.id, p.col, p.to, p.by.name]).sort(), [['B-01', 'Quote', '15000', 'Claude'], ['B-02', 'Status', 'Done', 'Claude']]);
+    /* Somebody else changes one more. The first two keep Claude's name, and a value written over takes the new one. */
+    const sam = { id: 's', name: 'Sam' }, t2 = edit(t, ['B-03', 'Status', 'Late'], ['B-01', 'Quote', '16000']), who = L.claim(t2, sam, L.memo()), M = new Linked(w.store, w.L.l); await M.arrive(t2, { who, by: { text: sam, sheet: other.sheet }, session: w.session, sheet: w.sheet }); assert.deepEqual(M.waiting.map(p => [p.id, p.to, p.by.name]).sort(), [['B-01', '16000', 'Sam'], ['B-02', 'Done', 'Claude'], ['B-03', 'Late', 'Sam']]);
+    const a = await M.accept([M.list().find(p => p.id === 'B-02').key], { by: ana, session: w.session, sheet: w.sheet }); assert.deepEqual(a.writes.map(x => [x.id, x.to]), [['B-02', 'Done']]); const h = load(w.store).at(-1); assert.equal(h.author.name, 'Claude'); assert.equal(h.note, 'Accepted by Ana');
+  });
 }
 test('text that can’t be read is left alone, and catches up once it’s fixed', async () => {
   const w = await setUp(), good = w.L.text, bad = good.replace('<!-- end B-01 -->\n', ''); let r = await w.L.typed(bad, { by: ana, session: w.session, sheet: w.sheet }); assert.ok(r.held); await w.put('B-03', 'Status', 'Done'); assert.equal(w.L.text, bad); r = await w.L.typed(good, { by: ana, session: w.session, sheet: w.sheet }); assert.equal(r.writes.length, 0, 'the sheet’s newer value isn’t undone'); assert.equal(parse(w.L.text).model.rows[2].Status, 'Done');

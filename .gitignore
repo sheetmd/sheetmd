@@ -5,6 +5,7 @@ Thumbs.db
 ~$*
 .env
 handoff/
+cli/editor/
 
 # sheetmd:start
 *.backups.zip

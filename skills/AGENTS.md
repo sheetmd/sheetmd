@@ -10,7 +10,8 @@ A Markdown file whose YAML front matter includes `excel:` and `sheet:` is linked
 - **To read or propose changes**, use the `sheetmd` MCP tools (`sheetmd_show`, `sheetmd_set`, `sheetmd_add`) or the CLI/Skill in `.claude/skills/sheetmd/SKILL.md`:
   - `npx sheetmd show Risks.md`
   - `npx sheetmd set Risks.md R-03 Status "Late" --by "your-name"`
-- Proposed changes wait until a person accepts them in Excel. That is normal — do not attempt to bypass review.
+- Proposed changes wait until a person accepts them, in Excel or in the SheetMD editor. That is normal — do not attempt to bypass review.
+- **To show a person the workbook or let them edit it**, run `npx sheetmd open Plan.md.xlsx` and give them the private link. Accept, Reject and Save on that page are theirs to press, never yours.
 - If Git says SheetMD stopped a commit, show the person the message. Run `npx sheetmd accept` or `npx sheetmd allow` only when they tell you to, and never use `--no-verify`.
 - Never alter the `excel:`, `sheet:`, or `id:` front-matter lines or the `# stamp` comment.
 <!-- sheetmd:end -->

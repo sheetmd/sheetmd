@@ -9,6 +9,7 @@ import {
 } from '../core/index.mjs';
 import { show, set, add, restore, checkAll, extract, guard } from '../cli/sheetmd.mjs';
 import { handleMessage } from '../mcp/server.mjs';
+import { Store, newSession, record, load, sha, verify } from '../core/history.mjs';
 
 const SAMPLE_DIR = new URL('../examples/project/', import.meta.url);
 const SAMPLE_BOOK = new URL('../examples/project/Plan.md.xlsx', import.meta.url);
@@ -44,6 +45,17 @@ test('extractWorkbook extracts linked Markdown and verifies hash-chained history
   assert.equal(info.links[0].sheet, 'Risks');
   assert.ok(info.links[0].markdown.includes('R-01'));
   assert.equal(await stampOf(info.links[0].stampedMarkdown), 'good');
+});
+
+test('history never names the computer, and older entries that do still verify', async () => {
+  const store = new Store(), s = newSession({ author: { id: '', name: 'Ana' }, machine: { id: 'local', name: 'This_PC' } }), change = to => [{ row: 'R-01', col: 'Status', from: 'Open', to }];
+  const old = { id: 'T-OLD', at: '2026-12-01T00:00:00.000Z', session: s.id, author: s.author, machine: { id: 'local', name: 'Old_PC' }, from: 'file', link: 'risks', changes: change('Late'), prev: '' };
+  old.hash = await sha(JSON.stringify(old)); store.append(`history/${s.id}.jsonl`, JSON.stringify(old) + '\n'); s.last = old.hash;
+  await record(store, s, { from: 'file', link: 'risks', changes: change('Done') });
+  const [, added] = load(store), text = JSON.stringify(added);
+  assert.equal(added.author.name, 'Ana'); assert.ok(!('machine' in added)); assert.ok(!text.includes('This_PC'));
+  assert.deepEqual(await verify(store), []);
+  store.write(`history/${s.id}.jsonl`, store.read(`history/${s.id}.jsonl`).replace('Old_PC', 'New_PC')); assert.ok((await verify(store)).length);
 });
 
 test('extractWorkbook provides a clean Markdown preview fallback for plain .xlsx files', async () => {

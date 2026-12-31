@@ -2,7 +2,7 @@
    Git keeps all three versions of a stopped file (before the split, ours, theirs), so nothing here depends on how the merge was started. */
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { hostname, userInfo } from 'node:os';
+import { userInfo } from 'node:os';
 import { git, top, plain, quote, RUN, GitFs } from './git.mjs';
 import { mergeBooks } from '../core/branches.mjs';
 import { isBook, isText, isKept, bookOf } from '../core/commit.mjs';
@@ -47,7 +47,7 @@ export async function mergeAll({ take = [], workbook = null, by } = {}, say = co
     if (existsSync(join(cwd, `${folder}~$${b}`))) { wait(p, `${b} is open in Excel. Close it, then run this again.`); continue; }
     const texts = [...stages.keys()].filter(t => partner(t) === p), v = n => ({ bytes: get(n, p), texts: Object.fromEntries(texts.map(t => [t, textAt(n, t)])) });
     const hand = [p, ...texts].filter(touched); if (hand.length) { wait(p, `${hand.map(name).join(' and ')} ${hand.length > 1 ? 'have' : 'has'} been changed since Git stopped, so this won’t write over ${hand.length > 1 ? 'them' : 'it'}. To start again from where Git stopped: git checkout --merge -- ${[p, ...texts].map(quote).join(' ')}`); continue; }
-    const r = await mergeBooks({ path: p, base: v(1), ours: v(2), theirs: v(3), clean: Object.fromEntries(joined.filter(x => x.b === p).map(x => [x.t, x.raw])), take: picks, workbook, session: newSession({ author: { id: '', name: who }, machine: { id: 'local', name: hostname() } }) });
+    const r = await mergeBooks({ path: p, base: v(1), ours: v(2), theirs: v(3), clean: Object.fromEntries(joined.filter(x => x.b === p).map(x => [x.t, x.raw])), take: picks, workbook, session: newSession({ author: { id: '', name: who } }) });
     if (!r.ok) { wait(p, ask(p, r) + (rebasing && (r.both || r.clashes.length) ? '\n\nIn a rebase, “ours” is the branch you’re moving onto and “theirs” is your own work.' : '')); continue; }
     const put = (x, data) => { mkdirSync(dirname(join(cwd, x)), { recursive: true }); writeFileSync(join(cwd, x), data); git(['add', '--', x], { cwd }); settled.add(x); };
     put(p, r.bytes); for (const [x, t] of Object.entries(r.texts)) if (all.has(x)) put(x, t);

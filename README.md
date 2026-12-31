@@ -115,6 +115,18 @@ It can read a linked sheet, suggest an edit and add a row. Its edits wait for a 
 </details>
 
 <details>
+<summary><b>Edit beside your AI</b></summary>
+<br>
+
+```bash
+npx sheetmd open Budget.md.xlsx
+```
+
+This opens the real workbook from your own computer, with its text underneath. Keep it beside your chat, and accept or reject what the AI suggests as it arrives. Nothing is uploaded. [How it works](https://sheetmd.org/docs/private-link/)
+
+</details>
+
+<details>
 <summary><b>Teach a coding agent</b></summary>
 <br>
 

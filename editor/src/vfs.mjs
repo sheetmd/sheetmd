@@ -32,7 +32,8 @@ export class Files {
 /* Edits that haven't been saved yet, laid over the files as they are. Reading gives the newest version. Nothing reaches the files until flush(). */
 export class Draft {
   constructor(disk) { this.disk = disk; this.f = new Map(); this.m = new Map(); this.t = new Map(); this.n = 0; }
-  get dirty() { return this.f.size > 0 || this.m.size > 0; }
+  /* On real files, who suggested what is worked out from the text file itself, so a note about it isn't something to save. */
+  get dirty() { return this.f.size > 0 || !this.disk.local && this.m.size > 0; }
   peek(p) { return this.f.has(p) ? this.f.get(p) : this.disk.f.get(p) ?? null; }
   /* Putting back exactly what's saved means there's nothing left to save. */
   put(p, b) { if ((b ?? null) === (this.disk.f.get(p) ?? null)) this.f.delete(p); else this.f.set(p, b ?? null); this.t.set(p, ++this.n); }
@@ -47,6 +48,6 @@ export class Draft {
   set(k, v) { if (!Draft.own(k)) return this.disk.set(k, v); if (JSON.stringify(v ?? null) === JSON.stringify(this.disk.get(k))) this.m.delete(k); else this.m.set(k, v ?? null); }
   drop(k) { return this.set(k, null); }
   /* Writes everything, and says which files changed. */
-  async flush() { const out = [...this.f.keys()]; for (const [p, b] of this.f) if (b) await this.disk.write(p, b); else await this.disk.remove(p); for (const [k, v] of this.m) if (v == null) this.disk.drop(k); else this.disk.set(k, v); this.f.clear(); this.m.clear(); return out; }
+  async flush() { const out = [...this.f.keys()]; if (this.disk.batch) await this.disk.batch([...this.f]); else for (const [p, b] of this.f) if (b) await this.disk.write(p, b); else await this.disk.remove(p); for (const [k, v] of this.m) if (v == null) this.disk.drop(k); else this.disk.set(k, v); this.f.clear(); this.m.clear(); return out; }
   clear() { this.f.clear(); this.m.clear(); }
 }
