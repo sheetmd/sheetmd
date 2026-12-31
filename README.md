@@ -23,7 +23,7 @@
   </picture>
 </a>
 
-<sub>Steps marked “Planned” aren’t built yet. The full story takes 39 pictures: <a href="https://sheetmd.org/how-it-works/">see it step by step</a>.</sub>
+<sub>Steps marked “Planned” aren’t built yet. The full story takes 49 pictures: <a href="https://sheetmd.org/how-it-works/">see it step by step</a>.</sub>
 
 ## One list, kept in two places
 
