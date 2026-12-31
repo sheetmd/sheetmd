@@ -7,6 +7,7 @@ import { git, top, plain, quote, RUN, GitFs } from './git.mjs';
 import { mergeBooks } from '../core/branches.mjs';
 import { isBook, isText, isKept, bookOf } from '../core/commit.mjs';
 import { newSession } from '../core/history.mjs';
+import { isLockedBook, isLockedText } from '../core/lock.mjs';
 
 const dec = new TextDecoder(), name = p => p.replace(/^.*\//, '');
 /* --take ours, --take "B-04/Cost=theirs", --take "B-12=both" */
@@ -35,13 +36,16 @@ export async function mergeAll({ take = [], workbook = null, by } = {}, say = co
   const get = (n, p) => (stages.get(p) || []).includes(n) ? git(['cat-file', '--filters', `:${n}:${p}`], { cwd, raw: true }) : null, textAt = (n, p) => { const b = get(n, p); return b && dec.decode(b); };
   const all = new Set(list([])), settled = new Set(), stuck = new Set(), partner = p => { for (const n of [2, 3, 1]) { const t = isText(p) && textAt(n, p); if (t && bookOf(p, t)) return bookOf(p, t); } return null; };
   const who = by || git(['config', 'user.name'], { cwd, ok: true })?.trim() || userInfo().username;
-  const wait = (p, why) => { left++; stuck.add(p); say(why); }, joined = []; for (const t of await new GitFs(cwd).linked()) if (!stages.has(t)) { const raw = dec.decode(git(['cat-file', '--filters', `:${t}`], { cwd, raw: true })), b = bookOf(t, raw); if (b) joined.push({ t, raw, b }); }
+  const wait = (p, why) => { left++; stuck.add(p); say(why); }, joined = []; const now = new GitFs(cwd); for (const t of await now.linked()) if (!stages.has(t)) { const raw = dec.decode(await now.read(t) || new Uint8Array()), b = bookOf(t, raw); if (b) joined.push({ t, raw, b }); }
   /* Someone may have fixed a file by hand since Git stopped. That is never written over. */
   const touched = p => { let now; try { now = readFileSync(join(cwd, p)); } catch { return false; } const sides = [2, 3].map(n => get(n, p)).filter(Boolean); if (isBook(p)) return !sides.some(b => now.equals(b)); const eol = s => s.replace(/\r\n/g, '\n'), s = eol(now.toString('utf8')); return !/^(<{7}|={7}|>{7})/m.test(s) && !sides.some(b => eol(dec.decode(b)) === s); };
   const rebasing = ['rebase-merge', 'rebase-apply'].some(d => existsSync(resolve(cwd, git(['rev-parse', '--git-path', d], { cwd }).trim())));
 
+  /* Joining two versions means reading them both, and a locked workbook needs a person for that. So one version is kept, and the other's changes are made again. */
+  const whole = (p, texts) => { const all = [p, ...texts].map(quote).join(' '); wait(p, [`${name(p)} is locked, so its two versions can’t be joined row by row. Keep one, then make the other’s changes again:`, '', ...table([[`git checkout --ours -- ${all}`, 'keep ours'], [`git checkout --theirs -- ${all}`, 'or keep theirs'], [`git add -- ${all}`, 'then mark it as settled']]), '', `If the two still don’t fit together, run “${RUN} sync”, which needs the workbook password.${rebasing ? ' In a rebase, “ours” is the branch you’re moving onto and “theirs” is your own work.' : ''}`].join('\n')); };
   for (const p of [...stages.keys()].filter(isBook)) {
     const b = name(p), at = stages.get(p), f = quote(p), folder = p.slice(0, -b.length);
+    if ([1, 2, 3].some(n => isLockedBook(get(n, p)))) { const mine = [...stages.keys()].filter(t => partner(t) === p); whole(p, mine); mine.forEach(t => stuck.add(t)); continue; }
     if (at.length < 3) { wait(p, at.includes(1) ? `${b} was deleted on one branch and changed on the other. Keep it with “git add ${f}”, or remove it with Git.` : `${b} was added separately on both branches, so there’s nothing to compare with. Keep one with: git checkout --ours ${f}`); continue; }
     if ([...all].some(x => isKept(x) && x.startsWith(`${folder}.req/${b.replace(/(\.md)?\.xls[xm]$/i, '')}/`))) { wait(p, `${b} keeps its SheetMD data in a .req folder, which this can’t merge yet. Run “${RUN} pack ${f}” on both branches, commit, then merge again.`); continue; }
     if (existsSync(join(cwd, `${folder}~$${b}`))) { wait(p, `${b} is open in Excel. Close it, then run this again.`); continue; }
@@ -56,6 +60,7 @@ export async function mergeAll({ take = [], workbook = null, by } = {}, say = co
   const other = [];
   for (const p of stages.keys()) {
     if (settled.has(p) || stuck.has(p) || stuck.has(partner(p))) continue;
+    if (isText(p) && [1, 2, 3].some(n => { const t = textAt(n, p); return t && isLockedText(t); })) { whole(p, []); continue; }
     if (partner(p) && !stages.has(partner(p))) wait(p, `${name(p)} changed on both branches, but its workbook changed on only one. Keep one text with “git checkout --ours ${quote(p)}” or “--theirs”, then run: ${RUN} accept ${quote(p)}`); else other.push(name(p));
   }
   if (other.length) say(`Still for you to settle: ${other.join(', ')}`);

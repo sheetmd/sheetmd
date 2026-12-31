@@ -5,16 +5,19 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, rea
 import { join, dirname, basename, resolve, relative } from 'node:path';
 import { homedir, userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { linked, matchOne, at } from './sheetmd.mjs';
-import { judge, concerns, isBook, bookOf, allow, allowedAt, ALLOWED } from '../core/commit.mjs';
+import { linked, matchOne, at, DiskFs } from './sheetmd.mjs';
+import { judge, concerns, isBook, isText, bookOf, allow, allowedAt, ALLOWED, PLAIN } from '../core/commit.mjs';
 import { newSession } from '../core/history.mjs';
-import { stampBy } from '../core/vault.mjs';
-import { setValue } from '../core/table.mjs';
+import { stampBy, undress, folder as folderOf } from '../core/vault.mjs';
+import { parse, setValue } from '../core/table.mjs';
+import { doubled } from '../core/diff.mjs';
+import { isLockedBook, fingerprint, peek } from '../core/lock.mjs';
+import { RUN, quote, asker, reader, LockFs, lockSays, changeLines, preview } from './locks.mjs';
+import { person as asked } from './password.mjs';
 
-export const RUN = 'npx sheetmd';
+export { RUN, quote };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 const slash = p => p.replace(/\\/g, '/'), name = p => p.replace(/^.*\//, ''), dec = new TextDecoder();
-export const quote = p => /^[\w./@:+-]+$/.test(p) ? p : `"${p}"`;
 
 /* ---------- Talking to Git ---------- */
 /* ok: any failure gives null. none: only "nothing found" (exit 1) does, so a real failure is never taken for an empty answer. */
@@ -29,10 +32,17 @@ export function top(cwd = process.cwd()) { const t = git(['rev-parse', '--show-t
 export class GitFs {
   constructor(cwd, rev = '') { this.cwd = cwd; this.rev = rev; this.kept = new Map(); }
   async list() { return this.all ||= [...new Set(names(git(this.rev ? ['ls-tree', '-r', '-z', '--name-only', '--full-tree', this.rev] : ['ls-files', '-z'], { cwd: this.cwd })))]; }
-  async linked() { const s = git(['grep', '-l', '-z', '-I', ...(this.rev ? [] : ['--cached']), '-E', '-e', '^excel:', ...(this.rev ? [this.rev] : []), '--', ':(icase,top)*.md'], { cwd: this.cwd, none: true }); return names(s).map(p => this.rev ? p.slice(this.rev.length + 1) : p); }
+  #grep(find) { const s = git(['grep', '-l', '-z', '-I', ...(this.rev ? [] : ['--cached']), '-E', '-e', find, ...(this.rev ? [this.rev] : []), '--', ':(icase,top)*.md'], { cwd: this.cwd, none: true }); return names(s).map(p => this.rev ? p.slice(this.rev.length + 1) : p); }
+  /* The Markdown files that are linked, and any that Git can't tell about: files a Git filter encrypts, and files that aren't text but look as if they belong to SheetMD. */
+  async linked() {
+    const all = await this.list(), md = all.filter(isText); if (!md.length) return []; const out = new Set(this.#grep('^(excel:|-----BEGIN |U2FsdGVkX1|age-encryption)')), rest = md.filter(p => !out.has(p)); if (!rest.length) return [...out];
+    const near = new Set(all.filter(p => /\.md\.xls[xm]$/i.test(p)).map(folderOf)), ours = p => /\.sheet\.md$/i.test(p) || near.has(folderOf(p)), a = (git(['check-attr', '-z', '--stdin', 'filter'], { cwd: this.cwd, input: rest.join('\0'), ok: true }) || '').split('\0');
+    for (let i = 0; i + 2 < a.length; i += 3) if (!/^(unspecified|unset)$/.test(a[i + 2]) && (a[i + 2] !== 'lfs' || ours(a[i]))) out.add(a[i]);
+    const odd = rest.filter(p => ours(p) && !out.has(p)); if (odd.length) { const words = new Set(this.#grep('')); for (const p of odd) if (!words.has(p)) out.add(p); } return [...out];
+  }
   async read(p) {
     if (this.kept.has(p)) return this.kept.get(p); let b = null;
-    if ((await this.list()).includes(p)) { b = git(['cat-file', '--filters', `${this.rev}:${p}`], { cwd: this.cwd, raw: true }); if (b.length < 1024 && dec.decode(b).startsWith('version https://git-lfs')) throw Error(`${name(p)} is kept in Git LFS and hasn’t been downloaded here.`); }
+    if ((await this.list()).includes(p)) { const get = how => git(['cat-file', how, `${this.rev}:${p}`], { cwd: this.cwd, raw: true }); try { b = get('--filters'); } catch (e) { if (!isText(p)) throw e; b = get('blob'); } if (b.length < 1024 && dec.decode(b).startsWith('version https://git-lfs')) throw Error(`${name(p)} is kept in Git LFS and hasn’t been downloaded here.`); }
     this.kept.set(p, b); return b;
   }
   async stamp(p) { return (await this.list()).includes(p) ? '1' : null; }
@@ -45,9 +55,9 @@ class Folder { constructor(cwd, list) { this.cwd = cwd; this.all = list; } async
 async function find(cwd, fs, only, before, { folder = false } = {}) {
   if (only && ![...only].some(concerns)) return []; const all = await fs.list(), out = [];
   for (const x of await judge(fs, { only, before })) {
-    if (folder && x.text) {
+    if (folder && x.text && x.book) {
       const here = [x.book, x.text].filter(p => existsSync(join(cwd, p))); x.left = here.filter(p => !all.includes(p) && git(['check-ignore', '-q', '--', p], { cwd, ok: true }) == null);
-      if (here.length === 2 && !['missing', 'no-book'].includes(x.why)) { const list = [...new Set([...all, ...here])], now = await judge(new Folder(cwd, list), { only: new Set([x.text]) }); x.inFolder = !now.some(y => y.text === x.text); }
+      if (here.length === 2 && !['missing', 'no-book', 'hidden', 'lock-off'].includes(x.why)) { const list = [...new Set([...all, ...here])], now = await judge(new Folder(cwd, list), { only: new Set([x.text]) }); x.inFolder = !now.some(y => y.text === x.text); }
     }
     if (x.why === 'missing' && !x.gone && !x.left?.length) continue; out.push(x);
   }
@@ -66,15 +76,20 @@ function details(x, most = 5) {
 }
 const torn = x => (x.problems || []).some(p => p.code === 'merge-marks');
 function headline(x) {
+  if (x.why === 'hidden') return `${name(x.text)} is encrypted, or isn’t text, so it can’t be checked here.`;
   const t = x.text && name(x.text), b = name(x.book), by = x.by ? ` by ${plain(x.by, 40)}` : ''; if (torn(x)) return `${t} is still in the middle of a merge.`;
   if (x.inFolder) return `${t} and ${b} match in your folder, but this commit has only one of them up to date.`;
+  if (/^lock-/.test(x.why)) return lockSays({ ...x, message: '' });
   return { sheet: `${b} changed, but ${t} doesn’t have the change.`, behind: `${t} is behind. ${b} has moved on.`, text: `${t} has a change${by} that ${b} doesn’t have.`, edited: `${t} was edited without SheetMD, so ${b} doesn’t have the change.`, both: `${t} and ${b} both changed, in different places.`, conflict: `${t} and ${b} both changed the same thing.`,
     held: `${t} breaks a rule of its sheet, so ${b} can’t take the change.`, resaved: `${t} was saved by another program. It still says the same as ${b}, but needs signing again.`, check: `Some of ${b} can’t be matched to ${t}.`, new: `${t} and ${b} have never been matched.`, missing: x.gone ? `${t} was removed, but ${b} still links to it.` : `${b} is linked to ${t}, which isn’t in this commit.`,
     'no-book': `${t} is linked to ${b}, which isn’t in ${x.left ? 'this commit' : 'the repository'}.`, unlisted: `${t} says it’s linked to ${b}, but ${b} doesn’t list it.`, 'no-sheet': `${t} is linked to a sheet that ${b} doesn’t have.`, unreadable: `${b} can’t be opened, so ${t || 'it'} can’t be checked.` }[x.why];
 }
 function ways(x) {
+  if (x.why === 'hidden') return [['git config --list', 'see whether the tool that encrypts it is set up here'], [`${RUN} allow ${quote(x.text)} "reason"`, 'commit it without a check']];
   const q = quote, both = `git add ${q(x.book)} ${q(x.text || '')}`.trim(), t = q(x.text || ''), undo = p => x.left ? [[`git checkout HEAD -- ${q(p)}`, 'put it back']] : [], take = [`${RUN} accept ${t}`, 'put the text’s change in the workbook'], back = [`${RUN} restore ${t}`, 'go back to the workbook’s text'];
-  const W = x.inFolder ? [[both, 'add both files']] : torn(x) ? [[`git checkout --merge -- ${q(x.book)} ${t}`, 'go back to where Git stopped'], [`${RUN} merge`, 'then let SheetMD join them']] : { sheet: [[`${RUN} sync`, 'update the text from the workbook']], behind: [back], text: [take, back], edited: [take, back], both: [[`${RUN} accept ${t}`, 'keep both sets of changes']], conflict: [[`${RUN} accept ${t} --take workbook`, 'keep the workbook’s value'], [`${RUN} accept ${t} --take text`, 'keep the text’s value']], held: [back], resaved: [[`${RUN} accept ${t}`, 'sign it again']], missing: x.left?.length ? [[`git add ${t}`, 'add it']] : undo(x.text), 'no-book': x.left?.length ? [[`git add ${q(x.book)}`, 'add it']] : undo(x.book) }[x.why] || [];
+  const W = x.inFolder ? [[both, 'add both files']] : torn(x) ? [[`git checkout --merge -- ${q(x.book)} ${t}`, 'go back to where Git stopped'], [`${RUN} merge`, 'then let SheetMD join them']] : { sheet: [[`${RUN} sync`, 'update the text from the workbook']], behind: [back], text: [take, back], edited: [take, back], both: [[`${RUN} accept ${t}`, 'keep both sets of changes']], conflict: [[`${RUN} accept ${t} --take workbook`, 'keep the workbook’s value'], [`${RUN} accept ${t} --take text`, 'keep the text’s value']], held: [back], resaved: [[`${RUN} accept ${t}`, 'sign it again']], missing: x.left?.length ? [[`git add ${t}`, 'add it']] : undo(x.text), 'no-book': x.left?.length ? [[`git add ${q(x.book)}`, 'add it']] : undo(x.book),
+    'lock-lost': [[`${RUN} lock ${q(x.book)}`, 'lock it again, or put the password back in Excel'], [`${RUN} lock ${q(x.book)} --off`, 'stop locking these files']], 'lock-text': [[`${RUN} lock ${q(x.book)}`, 'lock the text too']], 'lock-moved': [[`${RUN} sync`, 'match them, which needs the workbook password']], 'lock-waiting': [[`${RUN} accept ${t}`, 'a person puts it in the workbook'], [`${RUN} restore ${t}`, 'or takes it out']], 'lock-stale': [[`${RUN} restore ${t}`, 'take it out, then suggest it again']], 'lock-damaged': [[`${RUN} lock ${q(x.book)}`, 'write the text again from the workbook']], 'lock-copies': [[`git rm --cached ${q(x.file || '')}`, 'leave it out of Git, then delete it or move it']], 'lock-off': [[`${RUN} lock ${q(x.book || '')}`, 'lock it again'], ...(x.text ? [] : [[`${RUN} allow ${q(x.book)} "reason"`, 'leave it unlocked from now on']])] }[x.why] || [];
+  if (PLAIN.has(x.why)) return W; if (x.why === 'lock-off' && x.text) return [...W, [`${RUN} allow ${t} "reason"`, 'leave it unlocked from now on']];
   return x.text ? [...W, [`${RUN} allow ${t} "reason"`, 'let them differ']] : W;
 }
 export function tell(list) {
@@ -82,7 +97,7 @@ export function tell(list) {
   return `${L.join('\n')}\n`;
 }
 const stoppedAt = cwd => resolve(cwd, git(['rev-parse', '--git-path', 'sheetmd-stopped.json'], { cwd }).trim());
-function remember(cwd, list) { const f = stoppedAt(cwd); if (list.length) writeFileSync(f, JSON.stringify(list.filter(x => x.text).map(x => ({ text: x.text, book: x.book, code: x.code })))); else rmSync(f, { force: true }); }
+function remember(cwd, list) { const f = stoppedAt(cwd); if (list.length) writeFileSync(f, JSON.stringify(list.filter(x => x.text || x.why === 'lock-off').map(x => ({ text: x.text, book: x.book, code: x.code, why: x.why })))); else rmSync(f, { force: true }); }
 
 /* ---------- What Git runs ---------- */
 const read0 = () => { try { return readFileSync(0, 'utf8'); } catch { return ''; } };
@@ -92,7 +107,10 @@ export async function hook(event, args, say = s => process.stderr.write(`${s}\n`
   else for (const l of read0().split('\n').filter(Boolean)) {
     const [, sha, , old] = l.split(' '); if (!sha || /^0+$/.test(sha)) continue; const known = !/^0+$/.test(old) && has(cwd, old), skip = [...(known ? [`^${old}`] : []), ...(args[0] && !/[:/\\]/.test(args[0]) ? ['--not', `--remotes=${args[0]}`] : [])];
     const sent = names(git(['rev-list', sha, ...skip], { cwd })); if (!sent.length) continue; const files = new Set(names(git(['log', '-m', '--name-only', '--no-renames', '--format=', '-z', sha, ...skip], { cwd }))), base = has(cwd, `${sent.at(-1)}^`) || known;
-    for (const x of await find(cwd, new GitFs(cwd, sha), files, base ? new GitFs(cwd, base) : null)) if (!x.allowed && !bad.some(y => y.code === x.code)) bad.push(x);
+    const found = await find(cwd, new GitFs(cwd, sha), files, base ? new GitFs(cwd, base) : null);
+    /* A first push has nothing before it to compare with. The first commit in it still shows whether a lock has come off since. */
+    if (!base && sent.length > 1) found.push(...(await find(cwd, new GitFs(cwd, sha), files, new GitFs(cwd, sent.at(-1)))).filter(x => x.why === 'lock-off' || x.shut));
+    for (const x of found) if (!x.allowed && !bad.some(y => y.code === x.code)) bad.push(x);
   }
   remember(cwd, bad); if (!bad.length) return 0;
   say(`\nSheetMD stopped this ${what}.\n\n${tell(bad)}${push ? 'Commit the fix, then push again.' : bad.every(x => x.inFolder) ? 'Then commit again.' : 'Add the files that change, then commit again.'}\n`); return 1;
@@ -113,33 +131,53 @@ const esc = (s, prop) => { s = String(s).replace(/%/g, '%25').replace(/\r/g, '%0
 function person(by, what) { if (by) return by; if (!process.stdin.isTTY) throw Error(`A person has to ${what} this. Say who with --by "name".`); return git(['config', 'user.name'], { ok: true })?.trim() || userInfo().username; }
 /* A path as typed, or as printed by the check, which starts at the top of the repository. */
 function place(file) { const here = resolve(file); if (existsSync(here)) return here; let t; try { t = resolve(top(), file); } catch { t = here; } return existsSync(t) ? t : here; }
-async function textsOf(file) { const f = place(file); if (!isBook(slash(f))) return [f]; if (!existsSync(f)) throw Error(`${basename(f)} can’t be found.`); const h = at(dirname(f)); h.all = await h.fs.list(); const e = await h.open(slash(f)); if (!e.links.length) throw Error(`${basename(f)} has no linked sheets.`); return e.links.map(l => l.path); }
+async function textsOf(file) { const f = place(file); if (!isBook(slash(f))) return [f]; if (!existsSync(f)) throw Error(`${basename(f)} can’t be found.`);
+  /* The texts of a locked workbook are the ones that name it, which needs no password. */
+  const d = new DiskFs(dirname(f)); if (isLockedBook(await d.first(slash(f)))) { const l = []; for (const p of (await d.list()).filter(isText)) if (bookOf(p, dec.decode(await d.read(p) || new Uint8Array())) === slash(f)) l.push(p); if (!l.length) throw Error(`${basename(f)} has no text files here.`); return l; }
+  const h = at(dirname(f)); h.all = await h.fs.list(); const e = await h.open(slash(f)); if (!e.links.length) throw Error(`${basename(f)} has no linked sheets.`); return e.links.map(l => l.path); }
 
 export async function accept(file, { by, take } = {}, say = console.log) {
-  if (take && !['workbook', 'text'].includes(take)) throw Error('--take needs “workbook” or “text”.'); let left = 0;
+  if (take && !['workbook', 'text'].includes(take)) throw Error('--take needs “workbook” or “text”.'); let left = 0; const why = {}, ring = asker(why);
   for (const f of await textsOf(file)) {
-    const w = await linked(f), who = person(by, 'accept'), t = basename(f), b = basename(w.book), session = newSession({ author: { id: '', name: who } }), extra = { who: { sheet: { id: '', name: 'Someone, in Excel' }, text: { id: '', name: stampBy(w.raw) || 'Someone, in the text file' } }, note: `Accepted by ${who}` };
-    if (w.l.state.state === 'match' && w.stamp === 'good') { say(`${t} and ${b} match already.`); continue; }
+    /* For a locked workbook the password is the decision, so what's being decided is shown with it. */
+    const t = basename(f), before = await preview(new DiskFs(dirname(f)), slash(f)), shown = before?.lines?.join('\n'); if (before) Object.assign(why, before.waiting ? { title: `Accept the change in ${t}?`, words: `${before.by ? `Suggested by ${plain(before.by, 40)}. ` : ''}It goes in the workbook when you type the workbook password.${before.lines ? '' : ' The change is shown once it’s unlocked.'}`, lines: before.lines, button: 'Accept' } : { title: `Match ${t} with its workbook?`, words: 'Nothing is waiting in the text. Changes made in Excel go into it.', lines: null, button: 'Match' });
+    const had = before && ring.pw.has(before.book), w = await linked(f, { ring }), who = by || (w.lk ? git(['config', 'user.name'], { ok: true })?.trim() || userInfo().username : person(by, 'accept')), b = basename(w.book), session = newSession({ author: { id: '', name: who } }), extra = { who: { sheet: { id: '', name: 'Someone, in Excel' }, text: { id: '', name: stampBy(w.raw) || 'Someone, in the text file' } }, note: `Accepted by ${who}` };
+    if (w.lk) {
+      if (w.e.off?.[w.l.id]) throw Error(lockSays({ why: 'lock-stale', text: f }) + ` Take it back with “restore”, then make it again.`); const fits = w.lk.book === await fingerprint(await w.fs.base.read(w.e.path)), lines = changeLines(w.agreed, w.text);
+      if (w.l.state.state === 'match' && fits && w.lk.suggested === null) { say(`${t} and ${b} match already.`); continue; }
+      if (lines.length && (had || lines.join('\n') !== shown) && !await asked.confirm({ title: `Accept the change in ${t}?`, words: before.by || w.lk.suggested ? `Suggested by ${plain(stampBy(w.raw) || 'someone', 40)}.` : '', lines, button: 'Accept' })) { say(`${t} wasn’t accepted. Nothing was changed.`); left++; continue; }
+      if (w.l.state.state === 'match') { await w.h.refresh(w.e, { texts: { [w.l.id]: w.agreed } }); say(`Done. ${t} and ${b} match.`); continue; }
+    } else if (w.l.state.state === 'match' && w.stamp === 'good') { say(`${t} and ${b} match already.`); continue; }
     /* For a clash the workbook's value goes into the text first. Then, if the text's was wanted, it goes across as a change of its own, so the history shows both. */
     const clash = (w.l.state.conflicts || []).filter(c => !c.kind), odd = (w.l.state.conflicts || []).filter(c => c.kind);
     if (odd.length || clash.length && !take) { say(`${headline({ text: t, book: b, why: 'conflict' })}\n${details({ conflicts: w.l.state.conflicts, problems: [], changes: [] }, 20).map(s => `  ${s}`).join('\n')}\n${odd.length ? 'Settle this in Excel, then try again.' : `Say which to keep, with --take workbook or --take text.`}`); left++; continue; }
     if (clash.length) await w.h.saveText(w.e, w.l, clash.reduce((s, c) => setValue(s, c.id, c.col, c.sheet), w.text), stampBy(w.raw));
     let done = await matchOne(w.h, w.e, w.l, session, say, extra);
-    if (done && clash.length && take === 'text') { const x = await linked(f); await x.h.saveText(x.e, x.l, clash.reduce((s, c) => setValue(s, c.id, c.col, c.text), x.text), stampBy(w.raw)); done = await matchOne(x.h, x.e, x.l, session, say, extra); }
-    const now = await linked(f); if (done && now.l.state.state === 'match' && now.stamp === 'good') say(`Done. ${t} and ${b} match.`); else { left++; if (done) say(`${t} and ${b} still differ: ${details({ conflicts: [], problems: now.l.state.problems || [], changes: [] }).join(' ') || now.l.state.label}`); }
+    if (done && clash.length && take === 'text') { const x = await linked(f, { ring }); await x.h.saveText(x.e, x.l, clash.reduce((s, c) => setValue(s, c.id, c.col, c.text), x.text), stampBy(w.raw)); done = await matchOne(x.h, x.e, x.l, session, say, extra); }
+    const now = await linked(f, { ring }); if (done && now.l.state.state === 'match' && now.stamp === 'good') say(`Done. ${t} and ${b} match.`); else { left++; if (done) say(`${t} and ${b} still differ: ${details({ conflicts: [], problems: now.l.state.problems || [], changes: [] }).join(' ') || now.l.state.label}`); }
   }
   return left;
 }
 
 export async function allowPair(file, reason, by, say = console.log) {
   if (!reason?.trim()) throw Error(`Say why they can differ: ${RUN} allow ${quote(slash(file))} "reason"`);
-  const cwd = top(), who = person(by, 'allow'), rel = p => slash(relative(cwd, resolve(p))), want = isBook(slash(file)) ? { book: rel(place(file)) } : { text: rel(place(file)) }, mine = x => x.text && (want.text ? x.text === want.text : x.book === want.book);
+  const cwd = top(), who = person(by, 'allow'), rel = p => slash(relative(cwd, resolve(p))), want = isBook(slash(file)) ? { book: rel(place(file)) } : { text: rel(place(file)) }, mine = x => want.text ? x.text === want.text : x.book === want.book && (x.text || x.why === 'lock-off');
   let stopped = []; try { stopped = JSON.parse(readFileSync(stoppedAt(cwd), 'utf8')); } catch { /* nothing was stopped */ }
   const all = await new GitFs(cwd).list(), near = [...new Set([...all, ...[want.text, want.book].filter(p => p && existsSync(join(cwd, p)))])]; if (want.text) { const t = await new Folder(cwd, near).read(want.text), b = t && bookOf(want.text, dec.decode(t)); if (b && existsSync(join(cwd, b))) near.push(b); }
   const list = [...stopped, ...await find(cwd, new GitFs(cwd), null, null, { folder: true }), ...await judge(new Folder(cwd, [...new Set(near)]), { only: new Set([want.text || want.book]) })].filter(mine);
   if (!list.length) { say('Those files match, so there’s nothing to allow.'); return 0; }
-  const saved = new Set(); for (const t of new Set(list.map(x => x.text))) { const f = join(cwd, allowedAt(t)), pairs = list.filter(x => x.text === t); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, allow(existsSync(f) ? readFileSync(f, 'utf8') : '', { text: t, book: pairs[0].book, reason, by: who, day: new Date().toLocaleDateString('sv'), codes: [...new Set(pairs.map(x => x.code))] })); saved.add(allowedAt(t)); }
+  const never = list.find(x => PLAIN.has(x.why)); if (never) throw Error(`${headline(never)} That can’t be allowed.\n\n${ways(never).map(([c, w]) => `  ${c}   ${w}`).join('\n')}`);
+  const saved = new Set(); for (const t of new Set(list.map(x => x.text || x.book))) { const f = join(cwd, allowedAt(t)), pairs = list.filter(x => (x.text || x.book) === t); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, allow(existsSync(f) ? readFileSync(f, 'utf8') : '', { text: pairs[0].text, book: pairs[0].book || t, reason, by: who, day: new Date().toLocaleDateString('sv'), codes: [...new Set(pairs.map(x => x.code))] })); saved.add(allowedAt(t)); }
   git(['add', '-f', '--', ...saved], { cwd }); say(`Allowed, and written down in ${[...saved].join(' and ')}, which is ready to commit.\nIt covers these versions only. If either file changes, the check is back.`); return 0;
+}
+
+/* ---------- Comparing two versions ---------- Row by row, which Git can't do for a locked file. Without "to", it's the file as it is in the folder now. */
+export async function compare(file, from = 'HEAD', to = null, say = console.log) {
+  if (!file) throw Error(`Say which file: ${RUN} git diff Budget.sheet.md`); const cwd = top(), f = place(file), rel = slash(relative(cwd, f)); if (!isText(rel)) throw Error('Name the text file, such as Budget.sheet.md.'); const ring = reader();
+  const get = async rev => { if (rev && !has(cwd, rev)) throw Error(`There’s no commit called “${rev}” here.`); const fs = rev ? new GitFs(cwd, has(cwd, rev)) : new Folder(cwd, [rel]), t = await new LockFs(fs, ring).text(rel); if (!t) throw Error(`${name(rel)} isn’t in ${rev || 'the folder'}.`); return { text: undress(t.agreed ?? t.plain), wait: t.suggested ? undress(t.suggested) : null }; };
+  const a = await get(from), b = await get(to), x = parse(a.text).model, y = parse(b.text).model, cols = [...new Set([...x.columns, ...y.columns])], L = [];
+  for (const d of doubled(x.rows, y.rows, y.key, cols)) { if (d.kind === 'changed') for (const c of d.cols) L.push(`${plain(d.id)}  ${plain(c)}: ${plain(d.a[c])} → ${plain(d.b[c])}`); else if (d.kind !== 'same') L.push(`${plain(d.id)}  ${d.kind === 'new' || d.kind === 'added' ? 'new row' : 'row deleted'}`); }
+  say([`${name(rel)}, from ${from} to ${to || 'now'}`, '', ...(L.length ? L.map(s => `  ${s}`) : ['  No rows changed.']), ...(b.wait ? ['', 'Waiting for a person to accept:', ...changeLines(b.text, b.wait).map(s => `  ${s}`)] : [])].join('\n')); return 0;
 }
 
 /* ---------- On and off ----------
@@ -214,5 +252,6 @@ export async function run(argv) {
   if (cmd === 'merge') { const take = []; for (let t; (t = flag('--take'));) take.push(t); const workbook = flag('--workbook'); return set(await (await import('./merge.mjs')).mergeAll({ take, workbook, by })); }
   if (a === 'on') return on({ only: bare('--here') }); if (a === 'off') return off(); if (a === 'protect') return protect();
   if (a === 'check') { const from = flag('--since'); return set(await checkCommit(args[2], from)); }
-  if (a) throw Error(`There’s no “git ${a}”. Use git on, git off, git protect or git check.`); state();
+  if (a === 'diff') return set(await compare(args[2], args[3], args[4]));
+  if (a) throw Error(`There’s no “git ${a}”. Use git on, git off, git protect, git check or git diff.`); state();
 }

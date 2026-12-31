@@ -7,16 +7,49 @@ import { FileHost } from './files.mjs';
 import { stampOf, stampBy, undress, stem, folder } from './vault.mjs';
 import { load, lastChange, sha } from './history.mjs';
 import { reconcile, same } from './merge.mjs';
+import { Zip } from './zip.mjs';
+import { peek, isLockedBook, isLockedText, fingerprint } from './lock.mjs';
 import * as P from './project.mjs';
 
 export const ALLOWED = '.sheetmd';
 export const isBook = p => /\.xls[xm]$/i.test(p) && !stem(p).startsWith('~$') && !/(^|\/)Backups\//i.test(p), isText = p => /\.md$/i.test(p), isKept = p => /(^|\/)\.req\//.test(p);
-export const concerns = p => isBook(p) || isText(p) || isKept(p);
+/* SheetMD's own files beside a workbook. They're ordinary readable files, so they can't sit beside a locked one. */
+const COPY = /^((?:.*\/)?)([^/]+)\.(history\.jsonl\.gz|recovered\.zip|backups\.zip)$/i, EDITED = /^(.*)\.edited [^/]*\.txt$/i;
+export const concerns = p => isBook(p) || isText(p) || isKept(p) || COPY.test(p) || EDITED.test(p);
 const dec = new TextDecoder(), lf = s => s.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'), name = p => p.replace(/^.*\//, ''), outside = p => p.startsWith('../');
 const print = async b => b ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('') : '-';
 const textAt = async (fs, p) => { const b = await fs.read(p); return b ? dec.decode(b) : null; };
 /* The workbook a Markdown file says it belongs to, or null if it isn't linked. */
 export const bookOf = (p, raw) => { const x = P.head(raw); return x.excel && x.sheet ? P.joinPath(p, x.excel) : null; };
+
+/* Encrypted by something else, such as a Git filter that isn't set up on this computer. Nobody can say what's in it, or whether it's linked. */
+export const scrambled = raw => { const s = raw.slice(0, 8000); return /^(-----BEGIN [A-Z ]*(AGE|PGP|ENCRYPTED)|age-encryption\.org\/|U2FsdGVkX1)/.test(s) || !/^\ufffd\ufffd(.\0|\0.)/s.test(s) && /\0/.test(s) || (s.match(/[\ufffd\x01-\x08\x0e-\x1f]/g) || []).length > s.length / 10; };
+
+/* ---------- Locked files ---------- See spec/LOCKING.md
+   Checked from the outside. No password is needed, and none is asked for. Anything damaged or unknown is a fault, never a match.
+
+   lock-lost     the workbook should be locked and isn't          lock-text      the workbook is locked and the text isn't
+   lock-moved    the two weren't saved together                   lock-waiting   a suggestion is waiting for a person
+   lock-stale    a suggestion made on another agreed text         lock-damaged   the text can't be read as a locked file
+   lock-copies   a file beside them holds readable contents       lock-off       it was locked before, and isn't now */
+export const PLAIN = new Set(['lock-lost', 'lock-text', 'lock-copies', 'lock-damaged']);       // nobody can allow these. The way out is to lock the files, or turn the lock off
+const lockFault = (raw, mark) => { let h; try { h = peek(raw); } catch (e) { return { why: 'lock-damaged', message: e.message }; } return !h ? { why: 'lock-text' } : h.book !== mark ? { why: 'lock-moved' } : h.stale ? { why: 'lock-stale' } : h.state === 'suggested' ? { why: 'lock-waiting' } : null; };
+/* Files that would give away what's in a locked workbook. */
+export async function copies(fs, book, texts, all) {
+  const at = folder(book), out = []; for (const p of all) {
+    if (p.startsWith(`${at}.req/${stem(book)}/`)) { out.push(p); continue; } if (folder(p) === at && texts.some(t => p.startsWith(t.replace(/\.md$/i, '.edited ')) && /\.txt$/i.test(p))) { out.push(p); continue; }
+    const m = COPY.exec(p); if (!m || m[1] !== at || m[2] !== stem(book)) continue; if (!/backups\.zip$/i.test(p)) { out.push(p); continue; }
+    /* Backups of a locked workbook are whole locked workbooks. Older ones, from before it was locked, are in readable parts. */
+    try { const z = Zip.read(await fs.read(p)); for (const n of z.names()) if (!isLockedBook(await z.bytes(n))) { out.push(p); break; } } catch { out.push(p); }
+  } return out;
+}
+/* Every locked workbook in a folder and its texts, with why as null for the ones that are all right. */
+export async function locks(fs) {
+  const all = await fs.list(), out = [], books = []; for (const b of all.filter(isBook)) { const bytes = await fs.read(b); if (isLockedBook(bytes)) books.push([b, await fingerprint(bytes)]); } if (!books.length) return out;
+  const texts = []; for (const p of all.filter(isText)) { const raw = await textAt(fs, p), b = raw && bookOf(p, raw); if (b) texts.push([p, raw, b]); }
+  for (const [b, mark] of books) { const mine = texts.filter(t => t[2] === b); if (!mine.length) out.push({ book: b, text: null, why: /\.md\.xls[xm]$/i.test(b) ? 'unreadable' : null }); for (const [p, raw] of mine) out.push({ book: b, text: p, why: null, ...lockFault(raw, mark) }); if (mine.length) for (const p of await copies(fs, b, mine.map(t => t[0]), all)) out.push({ book: b, text: null, file: p, why: 'lock-copies' }); }
+  return out;
+}
 
 /* only   = a Set of paths. Pairs with neither file in it are left out. null looks at every pair
    before = the files as they were, so a file that's been removed can still be matched to its partner
@@ -29,20 +62,32 @@ export const bookOf = (p, raw) => { const x = P.head(raw); return x.excel && x.s
      check      the sheet has rows that can't be matched          new        there's no agreed copy yet
      missing    the text isn't here (gone: it used to be)         no-book    the workbook isn't here
      unlisted   the workbook doesn't list this text               no-sheet   the linked sheet isn't in the workbook
-     unreadable the workbook can't be opened */
+     unreadable the workbook can't be opened                      hidden     something other than SheetMD has encrypted the text
+   and the ones that start with lock-, above */
 export async function judge(fs, { only = null, before = null } = {}) {
-  const all = await fs.list(), has = new Set(all), hit = p => !only || only.has(p), out = [], texts = new Map(), open = new Set(), gone = new Set(), h = new FileHost(fs); h.all = all;
-  for (const p of fs.linked ? await fs.linked() : all.filter(isText)) { const raw = await textAt(fs, p), b = raw && bookOf(p, raw); if (b && !outside(b)) texts.set(p, { raw, book: b }); }
+  const all = await fs.list(), has = new Set(all), hit = p => !only || only.has(p), out = [], texts = new Map(), open = new Set(), gone = new Map(), hidden = [], h = new FileHost(fs); h.all = all;
+  for (const p of fs.linked ? await fs.linked() : all.filter(isText)) { const raw = await textAt(fs, p), b = raw && bookOf(p, raw); if (b && !outside(b)) texts.set(p, { raw, book: b }); else if (raw && !b && scrambled(raw)) { const near = all.find(x => /\.md\.xls[xm]$/i.test(x) && folder(x) === folder(p)); if (near || /\.sheet\.md$/i.test(p)) hidden.push([p, raw, near || null]); } }
   const kept = new Set(only ? [...only].map(p => /^((?:.*\/)?)\.req\/([^/]+)\//.exec(p)).filter(Boolean).map(m => m[1] + m[2]) : []), touched = b => hit(b) || kept.has(folder(b) + stem(b));
   for (const b of all) if (isBook(b) && touched(b)) open.add(b);
+  if (only) for (const p of only) { const m = has.has(p) && COPY.exec(p); if (m) for (const b of all) if (isBook(b) && folder(b) === m[1] && stem(b) === m[2] && isLockedBook(await fs.read(b))) open.add(b); const t = has.has(p) && EDITED.exec(p), b = t && texts.get(`${t[1]}.md`)?.book; if (b && has.has(b) && isLockedBook(await fs.read(b))) open.add(b); }
   for (const [p, t] of texts) if (hit(p) && has.has(t.book)) open.add(t.book);
-  if (only && before) for (const p of only) if (isText(p) && !has.has(p)) { const raw = await textAt(before, p), b = raw && bookOf(p, raw); if (b && has.has(b)) { open.add(b); gone.add(p); } }
+  if (only && before) for (const p of only) if (isText(p) && !has.has(p)) { const raw = await textAt(before, p), b = raw && bookOf(p, raw); if (b && has.has(b)) { open.add(b); gone.set(p, b); } }
 
-  const add = async (x, raw, book, more = '') => { const code = await sha([name(x.text || ''), raw == null ? '-' : lf(raw), await print(book), more].join('\0')), ok = x.text ? await allowed(fs, x.text) : new Map(); out.push({ changes: [], conflicts: [], problems: [], ...x, code, allowed: ok.get(code) || null }); };
+  const add = async (x, raw, book, more = '') => { const code = await sha([name(x.text || ''), raw == null ? '-' : lf(raw), await print(book), more].join('\0')), ok = PLAIN.has(x.why) ? new Map() : await allowed(fs, x.text || x.book); out.push({ changes: [], conflicts: [], problems: [], ...x, code, allowed: ok.get(code) || null }); };
   for (const [p, t] of texts) if (!has.has(t.book) && (hit(p) || hit(t.book))) await add({ book: t.book, text: p, sheet: P.head(t.raw).sheet, why: 'no-book' }, t.raw, null);
+  for (const [p, raw, b] of hidden) if (hit(p) || b && hit(b)) await add({ book: b, text: p, why: 'hidden' }, raw, b && await fs.read(b));
+  /* A text that was locked and has lost its link as well. Nothing else would notice it. */
+  if (only && before) for (const p of only) if (isText(p) && has.has(p) && !texts.has(p)) { const old = await textAt(before, p); if (old && isLockedText(old) && !isLockedText(await textAt(fs, p))) await add({ book: bookOf(p, old), text: p, why: 'lock-off' }, await textAt(fs, p), null, 'lock-off'); }
   for (const b of [...open].sort()) {
-    const mine = [...texts].filter(([, t]) => t.book === b); let e;
-    try { e = await h.open(b); } catch (x) { if (mine.length) for (const [p, t] of mine) await add({ book: b, text: p, sheet: P.head(t.raw).sheet, why: 'unreadable', message: x.message }, t.raw, await fs.read(b).catch(() => null)); else if (/\.md\.xls[xm]$/i.test(b)) await add({ book: b, text: null, why: 'unreadable', message: x.message }, null, null); continue; }
+    const mine = [...texts].filter(([, t]) => t.book === b), bytes = await fs.read(b).catch(() => null); let e;
+    if (isLockedBook(bytes)) {
+      const mark = await fingerprint(bytes); for (const [p, t] of mine) { const x = lockFault(t.raw, mark); if (x) await add({ book: b, text: p, ...x }, t.raw, bytes); }
+      const lost = [...gone].filter(([, x]) => x === b); for (const [p] of lost) await add({ book: b, text: p, why: 'missing', gone: true, shut: true }, null, bytes); if (!mine.length && !lost.length && /\.md\.xls[xm]$/i.test(b)) await add({ book: b, text: null, why: 'unreadable', message: 'It’s locked, and none of its text files are here.' }, null, bytes);
+      if (mine.length) for (const p of await copies(fs, b, mine.map(t => t[0]), all)) await add({ book: b, text: null, file: p, why: 'lock-copies' }, null, bytes, p); continue;
+    }
+    /* Readable now. Was it locked before? */
+    if (before) { const was = isLockedBook(await before.read(b)), pairs = mine.length ? mine : [[null, { raw: null }]]; for (const [p, t] of pairs) { const old = p && await textAt(before, p); if ((was || old && isLockedText(old)) && !(p && isLockedText(t.raw))) await add({ book: b, text: p, why: 'lock-off' }, t.raw, bytes, 'lock-off'); } }
+    try { e = await h.open(b); } catch (x) { if (x.code === 'unlocked' || x.code === 'locked') { const l = mine.filter(([, t]) => x.code === 'unlocked' || isLockedText(t.raw)); for (const [p, t] of l.length ? l : [[null, { raw: null }]]) { for (let i = out.length; i--;) if (out[i].why === 'lock-off' && out[i].text === p && out[i].book === b) out.splice(i, 1); await add({ book: b, text: p, why: 'lock-lost', half: x.code === 'locked' }, t.raw, bytes); } } else if (mine.length) for (const [p, t] of mine) await add({ book: b, text: p, sheet: P.head(t.raw).sheet, why: 'unreadable', message: x.message }, t.raw, await fs.read(b).catch(() => null)); else if (/\.md\.xls[xm]$/i.test(b)) await add({ book: b, text: null, why: 'unreadable', message: x.message }, null, null); continue; }
     const listed = new Set();
     for (const l of e.links) {
       const p = l.path; listed.add(p); if (outside(p) || !(touched(b) || hit(p))) continue;
@@ -77,7 +122,7 @@ Change either one with a SheetMD tool, so the other keeps up. See https://sheetm
 const tidy = (s, n = 200) => String(s).replace(/[\x00-\x1f\x7f-\x9f]+/g, ' ').replace(/"/g, '’').replace(/\[/g, '(').replace(/\]/g, ')').trim().slice(0, n);
 /* Adds one line for each fingerprint, in place of any earlier lines about the same two files. */
 export function allow(old, { text, book, reason, by, day, codes }) {
-  const t = lf(old || ABOUT).trimEnd(), label = `${name(text)} and ${name(book)}:`;
+  const t = lf(old || ABOUT).trimEnd(), label = `${text ? `${name(text)} and ` : ''}${name(book)}:`;
   const rows = t.split('\n').filter(l => !(l.startsWith(`- ${label}`) && /\[[0-9a-f]{24}\]\s*$/.test(l))), lines = codes.map(c => `- ${label} "${tidy(reason)}" (${tidy(by, 60)}, ${day}) [${c}]`);
   const at = rows.indexOf(HEAD); if (at < 0) return [...rows, '', HEAD, '', 'Each line covers only the exact versions it was written for.', '', ...lines, ''].join('\n');
   return [...rows.join('\n').trimEnd().split('\n'), ...lines, ''].join('\n');

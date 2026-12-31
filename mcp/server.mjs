@@ -2,11 +2,12 @@
 /* SheetMD MCP Server (stdio, JSON-RPC 2.0, zero dependencies, Apache-2.0).
    Exposes validated, stamped SheetMD operations to Claude Desktop, Cursor, Copilot Studio, and other MCP clients. */
 import { createInterface } from 'node:readline';
-import { realpathSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { realpathSync, existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve, dirname, basename, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { show, set, add, restore, status, checkAll, extract } from '../cli/sheetmd.mjs';
-import { open, say } from '../cli/open.mjs';
+import { open, say, bookFor } from '../cli/open.mjs';
+import { isLockedBook, isLockedText } from '../core/lock.mjs';
 
 const SERVER_INFO = { name: 'sheetmd', version: '0.4.0' };
 const PROTOCOL_VERSION = '2024-11-05';
@@ -109,7 +110,21 @@ const TOOLS = [
   }
 ];
 
+/* ---------- Which folders ----------
+   Given folders when it's started ("sheetmd mcp C:/work/budget"), this server works in those and nowhere else.
+   Locked files need that. Somebody who locks a file expects to say where an agent may read it, so without a folder they're refused. */
+let folders = [];
+const real = p => { const f = resolve(p); if (existsSync(f)) return realpathSync.native(f); const d = dirname(f); return d === f ? f : resolve(real(d), basename(f)); };
+const same = p => process.platform === 'linux' ? p : p.toLowerCase(), inside = p => { const f = same(real(p)); return folders.some(d => f === d || f.startsWith(d.endsWith(sep) ? d : d + sep)); };
+export function setFolders(list) { folders = list.map(d => { if (!existsSync(d) || !statSync(d).isDirectory()) throw Error(`There’s no folder called ${d}.`); return same(real(d)); }); }
+function guard(file) {
+  if (typeof file !== 'string') throw Error('Say which file.'); if (folders.length) { if (!inside(file)) throw Error(`${basename(file)} is outside the folders this server was started for.`); return; } const f = resolve(file); if (!existsSync(f) || !statSync(f).isFile()) return; const b = readFileSync(f), book = isLockedBook(b);
+  if (book || /\.(md|markdown)$/i.test(f) && isLockedText(b.toString('utf8'))) throw Error(`${basename(f)} is locked, so this server only opens it in a folder a person has chosen. They add the folder to the end of the server’s command, such as: sheetmd mcp "${dirname(f)}"`);
+}
+
 async function runTool(name, args = {}) {
+  for (const f of [args.file, args.workbook]) if (f !== undefined) guard(f); if (args.folder !== undefined || folders.length && /^sheetmd_(status|check)$/.test(name)) { const d = args.folder || '.'; if (folders.length && !inside(d)) throw Error('That folder is outside the ones this server was started for.'); }
+  if (name === 'sheetmd_open' && isLockedBook(readFileSync(bookFor(args.file).book))) throw Error('This workbook is locked, so only a person can open it. They can open it in Excel, or run: npx sheetmd open');
   const capture = async fn => { const lines = []; const n = await fn(l => lines.push(l)); return { n, text: lines.join('\n') || 'All linked files matched.' }; };
   if (name === 'sheetmd_open') return `${say(await open(args.file, args.person || ''))}\n\nShow the person this link, and open it in your built-in browser if you have one. Accept, Reject and Save on that page are theirs to press, not yours.`;
   if (name === 'sheetmd_show') return await show(args.file, args.id);
@@ -159,7 +174,8 @@ export async function handleMessage(msg) {
   return null;
 }
 
-export function startServer() {
+export function startServer(list = []) {
+  setFolders(list);
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
   rl.on('line', async line => {
     const s = line.trim();
@@ -174,4 +190,4 @@ export function startServer() {
 }
 
 const isMain = () => { try { return process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
-if (isMain()) startServer();
+if (isMain()) try { startServer(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
