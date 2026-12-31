@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Problems
-id: ID  # stamp 6e12ffc2cca55e256031e02b
+id: ID  # stamp 63f602d639fe4eadb34980ce by Claude
 ---
 
 # Problems
@@ -29,8 +29,8 @@ Run: sheetmd extract Budget.md.xlsx --out .
 ## P-03 — Each accepted change records the name of the computer, which anyone with the workbook can read
 
 - **Area:** Engine
-- **Status:** Open
-- **Fixed in:**
+- **Status:** Fixed
+- **Fixed in:** 0.4.0. History written before that keeps the name
 
 Know this before you share or publish a linked workbook
 
