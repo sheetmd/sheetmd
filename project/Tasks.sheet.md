@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp b60ebeb2956c12b545c3f89d by Claude
+id: ID  # stamp b8012af108c530f67b9a9aac
 ---
 
 # Tasks
@@ -59,10 +59,10 @@ Do this before merging pull request 3, because the new docs tell people to use i
 ## T-06 — Rebuild the browser editor and viewer with the 0.3 engine
 
 - **Area:** Browser editor
-- **Status:** To do
+- **Status:** Doing
 - **Who:**
 
-They still have P-04 and P-05
+The editor is done, with P-04 and P-05. The viewer isn't yet
 
 <!-- end T-06 -->
 
@@ -193,6 +193,26 @@ Pull request 1, a prototype
 - **Who:** Help wanted
 
 <!-- end T-21 -->
+
+## T-22 — Open a workbook at a private link, beside an AI chat
+
+- **Area:** Connectors
+- **Status:** Doing
+- **Who:**
+
+sheetmd open, the connector and the skill. Needs version 0.4.0 on npm
+
+<!-- end T-22 -->
+
+## T-23 — Say plainly in the browser editor where people's files go
+
+- **Area:** Browser editor
+- **Status:** Doing
+- **Who:**
+
+A line at the top, and a checklist before the first file
+
+<!-- end T-23 -->
 
 <!-- excel
 layout: items, heading 2
