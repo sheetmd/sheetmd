@@ -9,7 +9,7 @@ Send them `Budget.md.xlsx`. It opens in Excel like any other workbook, and they 
 > [!WARNING]
 > The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the name of each person who made a change. There's no way to send a clean copy of the workbook yet.
 
-From version 0.5, you can send only the text of one sheet, with a password on it. See [Send the text to someone](passwords.md#send-the-text-to-someone).
+To send only the text of one sheet, with a password on it, see [Send the text to someone](passwords.md#send-the-text-to-someone).
 
 The name is the one you give with `--by`, or `--for` when you open a [private link](private-link.md). If you don't give one, it's your name in Git or your login name on the computer, depending on the command. Versions before 0.4 also saved the computer's name, and it stays in history they wrote.
 
