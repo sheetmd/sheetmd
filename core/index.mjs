@@ -13,3 +13,4 @@ export * from './zip.mjs';
 export * from './files.mjs';
 export * from './extract.mjs';
 export * as project from './project.mjs';
+export * as locked from './lock.mjs';
