@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
-import { homedir, hostname, userInfo } from 'node:os';
+import { homedir, userInfo } from 'node:os';
 import { brotliDecompressSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { Book, readKept } from '../core/xlsx.mjs';
@@ -122,7 +122,7 @@ export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened
       }
       if (q.method !== 'GET') throw new Refused(405, 'Not allowed.');
       if (what === '') { head(200, TYPES.html); return r.end(page()); }
-      if (what === 'state') return json({ ...await desk.state(), show: show ? slash(show).slice(slash(desk.dir).length + 1) : null, me: name, named: !!by, machine: hostname(), prefs: Object.fromEntries(Object.entries(readJson(prefsFile, {})).filter(([k]) => PREFS.test(k))) });
+      if (what === 'state') return json({ ...await desk.state(), show: show ? slash(show).slice(slash(desk.dir).length + 1) : null, me: name, named: !!by, prefs: Object.fromEntries(Object.entries(readJson(prefsFile, {})).filter(([k]) => PREFS.test(k))) });
       if (what === 'file') { const p = u.searchParams.get('p'), bytes = await desk.read(p); head(200, 'application/octet-stream', { 'X-Version': createHash('sha256').update(bytes).digest('hex').slice(0, 24), 'Content-Disposition': 'attachment' }); return r.end(bytes); }
       if (what === 'events') { head(200, 'text/event-stream'); r.write('retry: 1000\n\n'); pages.add(r); opened = true; q.on('close', () => { pages.delete(r); seen = Date.now(); }); const now = JSON.stringify(await desk.state()); if (pages.size === 1) last = now; r.write(`data: ${now}\n\n`); return; }
       const f = editorFile(what); if (!f) throw new Refused(404, 'Not found.'); const type = TYPES[what.split('.').pop()]; if (f.raw) { head(200, type); return r.end(f.raw); } if (/\bbr\b/.test(q.headers['accept-encoding'] || '')) { head(200, type, { 'Content-Encoding': 'br' }); return r.end(f.br); } head(200, type); return r.end(brotliDecompressSync(f.br));

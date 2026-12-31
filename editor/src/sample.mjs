@@ -4,7 +4,7 @@ import { FileHost } from '../../core/files.mjs';
 import { newWorkbook } from '../../core/xlsx.mjs';
 import { emptyLook, setValue } from '../../core/table.mjs';
 import * as P from '../../core/project.mjs';
-import { newSession, newId } from '../../core/history.mjs';
+import { newSession } from '../../core/history.mjs';
 import book from '../../site/sample/Budget.md.xlsx';
 import budget from '../../site/sample/Budget.md';
 import snags from './sample-snags.md';
@@ -12,7 +12,7 @@ import snags from './sample-snags.md';
 /* The guide has a folder for each way in: 1 starts from a spreadsheet, 2 starts from text files. */
 export const SAMPLE = 'Cafe fit-out sample/', SCENARIOS = ['Cafe fit-out scenario 1/', 'Cafe fit-out scenario 2/'], pretend = p => p.startsWith('Cafe fit-out');
 export async function addSample(files, people, dir) {
-  const enc = s => new TextEncoder().encode(s), who = id => { const p = people.find(x => x.id === id) || people[0]; return { id: p.id, name: p.name }; }, at = h => Date.now() - h * 36e5, ses = id => newSession({ author: who(id), machine: { id: newId('M'), name: 'Sample' } });
+  const enc = s => new TextEncoder().encode(s), who = id => { const p = people.find(x => x.id === id) || people[0]; return { id: p.id, name: p.name }; }, at = h => Date.now() - h * 36e5, ses = id => newSession({ author: who(id) });
   await files.write(`${dir}Budget.sheet.md`, enc(budget)); await files.write(`${dir}Budget.md.xlsx`, new Uint8Array(book)); await files.write(`${dir}Snag list.md`, enc(snags));
   const rows = [['S-01', 'Hartley Joinery', 'Counter, shelving', 'Ruth Hartley', '2027-01-15', 'Confirmed'], ['S-02', 'Coldline', 'Cool room', 'Dev Patel', '2027-01-22', 'Waiting'], ['S-03', 'Brightside Electrical', 'Lights, power', 'Mia Chen', '2027-02-05', 'Confirmed'], ['S-04', 'Northside Signs', 'Shop sign', 'Al Romano', '2026-12-18', 'Done']], columns = ['ID', 'Supplier', 'Work', 'Contact', 'On site', 'Status'];
   await files.write(`${dir}Suppliers.xlsx`, await newWorkbook('Suppliers', { key: 'ID', columns, rows: rows.map(r => Object.fromEntries(columns.map((c, i) => [c, r[i]]))), merges: [], look: { ...emptyLook(), lists: { Status: ['Confirmed', 'Waiting', 'Done'] } } }));

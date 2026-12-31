@@ -7,7 +7,9 @@ description: What other people see when you send them a linked workbook, and how
 Send them `Budget.md.xlsx`. It opens in Excel like any other workbook, and they can edit it as usual. Next time you run `sync`, their changes go into your text file.
 
 > [!WARNING]
-> The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the names of the people and computers that made each change. There's no way to send a clean copy yet.
+> The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the name of each person who made a change. There's no way to send a clean copy yet.
+
+The name is the one you give with `--by`, or `--for` when you open a [private link](private-link.md). If you don't give one, it's your name in Git or your login name on the computer, depending on the command. Versions before 0.4 also saved the computer's name, and it stays in history they wrote.
 
 Excel itself also saves your name and the workbook's folder inside the file. To stop that, open **File > Info > Check for Issues > Inspect Document**, then remove the document properties and personal information.
 

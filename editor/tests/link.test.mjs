@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { Book, newWorkbook, patch, readKept } from '../../core/xlsx.mjs'; import { Store, newSession, load } from '../../core/history.mjs'; import { emptyLook, setValue, parse } from '../../core/table.mjs'; import * as P from '../../core/project.mjs';
 import { Linked, places, catchUp } from '../src/link.mjs';
 
-const ana = { id: 'p1', name: 'Ana' }, ai = { id: 'p2', name: 'AI assistant' }, ses = a => newSession({ author: a, machine: { id: 'b', name: 'Browser' } });
+const ana = { id: 'p1', name: 'Ana' }, ai = { id: 'p2', name: 'AI assistant' }, ses = a => newSession({ author: a });
 const rows = [{ ID: 'B-01', Item: 'Espresso machine', Quote: '14200', Status: 'On track', Notes: 'Ask for 5% off' }, { ID: 'B-02', Item: 'Cool room', Quote: '11800', Status: 'Late', Notes: 'Slow' }, { ID: 'B-03', Item: 'Counter', Quote: '18500', Status: 'On track', Notes: '' }];
 const items = { layout: 'items', level: 3, show: [{ as: 'heading', cols: ['ID', 'Item'] }, { as: 'list', cols: ['Quote', 'Status'] }, { as: 'hidden', cols: ['Notes'] }] };
 async function setUp(look = items) {

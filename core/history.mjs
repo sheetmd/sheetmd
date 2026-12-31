@@ -2,7 +2,8 @@
    Each working session writes only to its own file, so two people's sessions never edit the same one.
    Each transaction carries a fingerprint of the one before it, so a missing or altered one shows up. See docs/STORAGE.md.
 
-   transaction = { id, at, session, author: { id, name }, machine: { id, name }, from, link, changes, note, prev, hash }
+   transaction = { id, at, session, author: { id, name }, from, link, changes, note, prev, hash }
+                 Entries from before 0.4 also name the computer. They still verify, and nothing reads it.
    from        = 'sheet' | 'markdown' | 'file' | 'undo'
    change      = { row, col, from, to } | { row, kind: 'new'|'gone', values } | { kind: 'look'|'notes', from, to } */
 
@@ -24,10 +25,10 @@ export class Store {
   json(p, other = null) { try { return JSON.parse(this.files.get(p)); } catch { return other; } }
 }
 
-export const newSession = ({ author, machine }) => ({ id: newId('S'), author, machine, last: '' });
+export const newSession = ({ author }) => ({ id: newId('S'), author, last: '' });
 export async function record(store, session, { from, link, changes, note, at = Date.now() }) {
   if (!changes.length) return null;
-  const t = { id: newId('T', at), at: new Date(at).toISOString(), session: session.id, author: session.author, machine: session.machine, from, link, changes, ...(note ? { note } : {}), prev: session.last };
+  const t = { id: newId('T', at), at: new Date(at).toISOString(), session: session.id, author: session.author, from, link, changes, ...(note ? { note } : {}), prev: session.last };
   t.hash = await sha(body(t)); session.last = t.hash; store.append(file(session.id), JSON.stringify(t) + '\n'); return t;
 }
 export function load(store, link) {

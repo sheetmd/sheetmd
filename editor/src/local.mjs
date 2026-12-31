@@ -11,7 +11,7 @@ const PREFS = /^(theme|view|raw|auto|tuck|notips|people|me|--side|--part|hid:(ti
 export class LocalFiles extends Files {
   static async open() { const v = new LocalFiles(); v.local = true; v.v = new Map(); v.chain = Promise.resolve(); v.excel = false; v.cut = false; v.prefs = {}; const s = await v.#get('state').then(r => r.json()); v.book = s.book; v.show = s.show; v.excel = s.excel;
     await Promise.all(s.files.map(f => v.#pull(f.path))); for (const [k, x] of Object.entries(s.prefs)) v.meta.set(k, x);
-    if (s.named || !v.meta.has('people')) { v.meta.set('people', [{ id: 'local', name: s.me, role: '', colour: '#0F766E' }]); v.meta.set('me', 'local'); } v.meta.set('machine', { id: 'local', name: s.machine }); return v; }
+    if (s.named || !v.meta.has('people')) { v.meta.set('people', [{ id: 'local', name: s.me, role: '', colour: '#0F766E' }]); v.meta.set('me', 'local'); } return v; }
   async #get(what) { const r = await fetch(what, { cache: 'no-store' }); if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || 'The file couldn’t be read.'); return r; }
   async #pull(p) { const r = await this.#get(`file?p=${encodeURIComponent(p)}`), b = new Uint8Array(await r.arrayBuffer()); this.f.set(p, b); this.t.set(p, ++this.n); this.v.set(p, r.headers.get('X-Version')); for (let d = p; (d = d.replace(/[^/]+\/?$/, ''));) this.dirs.add(d); }
   /* One thing at a time, so an update can't cross with a save. */

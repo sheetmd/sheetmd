@@ -2,7 +2,7 @@
 /* SheetMD CLI — Works on linked .md.xlsx workbooks and .md files without Excel open (Apache-2.0). */
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, readdirSync, watch as fsWatch, statSync, rmSync, realpathSync } from 'node:fs';
 import { join, dirname, basename, resolve, relative } from 'node:path';
-import { hostname, userInfo } from 'node:os';
+import { userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { FileHost } from '../core/files.mjs';
 import { newSession } from '../core/history.mjs';
@@ -65,7 +65,7 @@ export class DiskFs {
   async names(d) { try { return readdirSync(d, { withFileTypes: true }).filter(e => e.isFile()).map(e => d + e.name); } catch { return []; } }
 }
 
-const me = by => newSession({ author: { id: by ? '' : 'local', name: by || process.env.SHEETMD_AUTHOR || userInfo().username }, machine: { id: 'local', name: hostname() } });
+const me = by => newSession({ author: { id: by ? '' : 'local', name: by || process.env.SHEETMD_AUTHOR || userInfo().username } });
 export const at = dir => new FileHost(new DiskFs(dir), { real: true });
 const locked = p => existsSync(join(dirname(p), '~$' + basename(p)));
 

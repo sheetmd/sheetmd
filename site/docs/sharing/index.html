@@ -32,7 +32,8 @@
       <p class="lead">What other people see when you send them a linked workbook, and how anyone can get the text out.</p>
       <article>
 <p>Send them <code>Budget.md.xlsx</code>. It opens in Excel like any other workbook, and they can edit it as usual. Next time you run <code>sync</code>, their changes go into your text file.</p>
-<aside class="note warn"><b>Take care</b><div><p>The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the names of the people and computers that made each change. There's no way to send a clean copy yet.</p></div></aside>
+<aside class="note warn"><b>Take care</b><div><p>The workbook carries its own history, so anyone you send it to can read past values, even ones you've since deleted. It also has the name of each person who made a change. There's no way to send a clean copy yet.</p></div></aside>
+<p>The name is the one you give with <code>--by</code>, or <code>--for</code> when you open a <a href="../private-link/">private link</a>. If you don't give one, it's your name in Git or your login name on the computer, depending on the command. Versions before 0.4 also saved the computer's name, and it stays in history they wrote.</p>
 <p>Excel itself also saves your name and the workbook's folder inside the file. To stop that, open <strong>File &gt; Info &gt; Check for Issues &gt; Inspect Document</strong>, then remove the document properties and personal information.</p>
 <h2 id="if-they-edit-the-text-file">If they edit the text file<a class="here" href="#if-they-edit-the-text-file" aria-label="Link to “If they edit the text file”">#</a></h2>
 <p>Their change waits. The file has a code worked out from its text, and an edit made in another program doesn't match it. <code>status</code> then says <strong>Edited on its own</strong>, and a person decides whether to accept it.</p>

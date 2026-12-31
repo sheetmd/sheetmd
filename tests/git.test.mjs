@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, rmSync, cpSync, existsSync, readFileSync, write
 import { tmpdir, availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Zip, Book, newWorkbook, emptyLook } from '../core/index.mjs';
+import { Zip, Book, newWorkbook, emptyLook, readKept } from '../core/index.mjs';
 import { patch, arrange } from '../core/xlsx.mjs';
 import { FileHost, MemFs } from '../core/files.mjs';
 import { DiskFs, linkSheet, status, sync } from '../cli/sheetmd.mjs';
@@ -24,6 +24,8 @@ async function excel(d, change) { const h = new FileHost(new DiskFs(d)), [e] = a
 const synced = async (d, change, msg = 'change') => { await excel(d, change); await sync(d, () => {}); await good(git(d, 'commit', '-qam', msg, '--no-verify')); };
 /* Two branches from the same start: one change on main, another on "other". */
 const branches = async (ours, theirs) => { const d = copy(); await good(git(d, 'checkout', '-qb', 'other')); await theirs(d); await good(git(d, 'checkout', '-q', 'main')); await ours(d); return d; };
+/* The history inside the workbook. It names people, never their computers. */
+const past = async d => Object.entries(await readKept(Zip.read(new Uint8Array(readFileSync(join(d, BOOK)))))).filter(([p]) => p.startsWith('history/')).flatMap(([, t]) => t.split('\n').filter(Boolean).map(l => JSON.parse(l)));
 const row = (ID, Item, Cost) => ({ ID, Item, Cost, Owner: '' });
 
 before(async () => {
@@ -57,6 +59,7 @@ describe('SheetMD and Git', { concurrency: Math.max(4, availableParallelism() * 
     const d = copy(); swap(d, 'Raj', 'Mia'); await bad(git(d, 'commit', '-qm', 'x', TEXT), /edited without SheetMD/, /Owner: Raj → Mia/);
     await bad(sm(d, 'accept', TEXT), /--by "name"/); await good(sm(d, 'accept', TEXT, '--by', 'Dana')); await good(git(d, 'commit', '-qam', 'x'));
     const h = new FileHost(new DiskFs(d)), [e] = await h.scan(); assert.equal((await h.readSheet(e, e.links[0])).rows[1].Owner, 'Mia', 'the workbook has the change'); assert.match(await good(sm(d, 'extract', BOOK)), /Integrity: ✓/);
+    const all = await past(d); assert.ok(all.some(t => t.note === 'Accepted by Dana')); assert.ok(!all.some(t => 'machine' in t));
   });
 
   test('allow needs a reason and a name, is written down, and ends when a file changes', async () => {
@@ -111,7 +114,7 @@ describe('SheetMD and Git', { concurrency: Math.max(4, availableParallelism() * 
     const make = () => branches(d => synced(d, { set: [['B-01', 'Cost', '260']] }), d => synced(d, { after: [{ row: row('B-05', 'Shelves', '120'), after: 'B-02' }], del: ['B-04'] }));
     const a = await make(); await bad(git(a, 'merge', 'other')); await bad(git(a, 'commit', '-qam', 'x'), /unfinished merge marks/, /git checkout --merge/, /npx sheetmd merge/); await good(git(a, 'checkout', '--merge', '--', BOOK, TEXT)); await good(sm(a, 'merge')); await good(git(a, 'commit', '-qm', 'merged'));
     const b = await make(); await bad(git(b, 'rebase', 'other')); await good(sm(b, 'merge')); await good(git(b, 'rebase', '--continue'));
-    for (const d of [a, b]) { await good(sm(d, 'git', 'check', 'HEAD')); const t = read(d); assert.match(t, /260/); assert.match(t, /Shelves/); assert.doesNotMatch(t, /Rug/); assert.match(await good(sm(d, 'extract', BOOK)), /Integrity: ✓/); assert.equal(await good(git(d, 'status', '--short')), ''); }
+    for (const d of [a, b]) { await good(sm(d, 'git', 'check', 'HEAD')); const t = read(d); assert.match(t, /260/); assert.match(t, /Shelves/); assert.doesNotMatch(t, /Rug/); assert.match(await good(sm(d, 'extract', BOOK)), /Integrity: ✓/); assert.equal(await good(git(d, 'status', '--short')), ''); const all = await past(d); assert.ok(all.length > 1); assert.ok(!all.some(t => 'machine' in t)); }
   });
 
   test('a merge that clashes changes nothing until someone chooses', async () => {

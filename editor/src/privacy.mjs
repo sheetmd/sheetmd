@@ -22,7 +22,7 @@ const HERE = {
   facts: () => [
     ['Save changes the real files', 'The workbook and its text are saved together, or not at all. An earlier copy of the workbook is kept beside it.'],
     ['The link only works here', 'It opens on this computer and reaches this workbook and its text files, nothing else in the folder. It closes 10 minutes after you shut the page.'],
-    ['Your name is recorded', 'The workbook’s history keeps your name and this computer’s name with each change. Anyone you send the workbook to can see them.'],
+    ['Your name is recorded', 'The workbook’s history keeps your name with each change. Anyone you send the workbook to can see it.'],
     ['Your AI tool is separate', 'Whatever it reads from the workbook goes to the company that runs it.']
   ]
 };

@@ -29,10 +29,10 @@ export const IN_EXCEL = { id: 'outside', name: 'Someone in Excel', colour: '#475
 
 export class Work {
   /* waits: a change found in the text is a suggestion until a person accepts it, whoever wrote it. That's how the command line works too. */
-  constructor({ files, me, text, grid, on, sw, waits = false }) { this.waits = waits; this.disk = files; this.files = new Draft(files); this.me = me; this.text = text; this.getGrid = grid; this.on = on; this.sw = sw; this.host = new FileHost(this.files); this.book = null; this.plain = null; this.doc = null; this.chain = Promise.resolve(); this.sessions = new Map(); this.machine = files.get('machine') || { id: H.newId('M'), name: 'Browser editor' }; files.set('machine', this.machine); this.timers = {}; this.steps = []; this.at = -1; this.auto = false; }
+  constructor({ files, me, text, grid, on, sw, waits = false }) { this.waits = waits; this.disk = files; this.files = new Draft(files); this.me = me; this.text = text; this.getGrid = grid; this.on = on; this.sw = sw; this.host = new FileHost(this.files); this.book = null; this.plain = null; this.doc = null; this.chain = Promise.resolve(); this.sessions = new Map(); this.timers = {}; this.steps = []; this.at = -1; this.auto = false; }
   /* ---------- Order ---------- */
   run(job) { const p = this.chain.then(job); this.chain = p.catch(x => { console.error(x); this.on.fail(x); }); return p.catch(() => null); }
-  session(who = this.me()) { let s = this.sessions.get(who.id); if (!s) this.sessions.set(who.id, s = H.newSession({ author: { id: who.id, name: who.name }, machine: this.machine })); s.author.name = who.name; return s; }
+  session(who = this.me()) { let s = this.sessions.get(who.id); if (!s) this.sessions.set(who.id, s = H.newSession({ author: { id: who.id, name: who.name } })); s.author.name = who.name; return s; }
   get suggesting() { const p = this.me(); return !!(p.ai || p.suggest); }
   get busy() { return !!(this.timers.sheet || this.timers.text || this.working); }
   #do = { text: () => this.#text(), sheet: () => this.#sheet() };
