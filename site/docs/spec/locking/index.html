@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetMD Locking: Files That Need a Password · SheetMD docs</title>
+  <meta name="description" content="SheetMD Locking: Files That Need a Password. Part of the open SheetMD specification." />
+  <link rel="canonical" href="https://sheetmd.org/docs/spec/locking/" />
+  <link rel="icon" type="image/svg+xml" href="../../../icon.svg" />
+  <meta property="og:title" content="SheetMD Locking: Files That Need a Password · SheetMD docs" />
+  <meta property="og:description" content="SheetMD Locking: Files That Need a Password. Part of the open SheetMD specification." />
+  <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
+  <link rel="stylesheet" href="../../docs.css" />
+  <script src="../../docs.js" data-up="../../"></script>
+</head>
+<body>
+  <!-- Made by scripts/docs.mjs. Change the Markdown in docs/ or spec/, then run: npm run docs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mini"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs><symbol id="logo" viewBox="0 0 64 64"><g clip-path="url(#mini)" fill="none"><path d="M0 0h38L21 64H0Z" fill="#0F766E"/><path d="M38 0h26v64H21Z" fill="#107C41"/><path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/><path d="M38.500 0 21.500 64" stroke="#fff" stroke-width="3"/><path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M32 30h18v20H27M29.500 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></symbol></svg>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header><div class="bar">
+    <a class="brand" href="../../../"><svg aria-hidden="true"><use href="#logo"/></svg>SheetMD</a><a class="where" href="../../">Docs</a>
+    <div class="find" role="search"><input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="hits" /><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div><p id="count" class="vh" role="status"></p></div>
+    <nav aria-label="Site"><a href="../../../how-it-works/" target="_blank" rel="noopener">How it works<span class="vh"> (opens in a new tab)</span></a><a href="../../../editor/" target="_blank" rel="noopener">Browser editor<span class="vh"> (opens in a new tab)</span></a></nav>
+    <div class="icons"><a class="icon" href="https://github.com/sheetmd/sheetmd" aria-label="SheetMD on GitHub (opens in a new tab)" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a><button id="theme" class="icon" type="button" aria-label="Switch between light and dark"><svg id="sun" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+  </div></header>
+  <div class="page">
+    <button id="menu" type="button" aria-expanded="false" aria-controls="side">All pages</button>
+    <nav id="side" aria-label="Docs"><p>Start here</p><ul><li><a href="../../">Overview</a></li><li><a href="../../get-started/">Link your first sheet</a></li><li><a href="../../browser-editor/">Use the browser editor</a></li><li><a href="../../files/">The files</a></li></ul><p>Guides</p><ul><li><a href="../../making-changes/">Make changes</a></li><li><a href="../../layouts/">How rows look</a></li><li><a href="../../ai/">AI tools</a></li><li><a href="../../private-link/">Private link</a></li><li><a href="../../git/">Git</a></li><li><a href="../../passwords/">Passwords</a></li><li><a href="../../sharing/">Share files</a></li><li><a href="../../history/">History and backups</a></li></ul><p>Look it up</p><ul><li><a href="../../commands/">Commands</a></li><li><a href="../../text-file/">The text file</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../problems/">Fix a problem</a></li><li><a href="../../status/">What works today</a></li><li><a href="../../words/">Words we use</a></li></ul><p>The spec</p><ul><li><a href="../../spec/">Overview</a></li><li><a href="../../spec/manifesto/">Seven rules</a></li><li><a href="../../spec/format/">Format</a></li><li><a href="../../spec/template/">Templates</a></li><li><a href="../../spec/protocol/">Comparing changes</a></li><li><a href="../../spec/storage/">Storage and history</a></li><li><a href="../../spec/git/">Git</a></li><li><a href="../../spec/locking/" aria-current="page">Passwords</a></li></ul><p>Take part</p><ul><li><a href="../../contribute/">Help build it</a></li></ul></nav>
+    <main id="main" tabindex="-1">
+      <p class="crumb">The spec</p>
+      <h1>SheetMD Locking: Files That Need a Password</h1>
+      
+      <article>
+<p>Draft v0.2 · <strong>Experimental: nobody independent has reviewed this yet.</strong> · Reference code: <code>core/lock.mjs</code> (the text), <code>cli/office.mjs</code> (the workbook), <code>cli/locks.mjs</code> (reading and saving) and <code>core/commit.mjs</code> (the check).</p>
+<p>A project can choose to lock a workbook and its text files. Both stay in the same folder and the same repository, and neither can be read without a password. A project that doesn't turn this on works exactly as before.</p>
+<p>This is an exception to the rule that files open with nothing installed. A locked text file needs a program that knows this format, and a locked workbook needs Excel or another program that opens Excel's passwords.</p>
+<h2 id="who-can-do-what">Who can do what<a class="here" href="#who-can-do-what" aria-label="Link to “Who can do what”">#</a></h2>
+<div class="table"><table><thead><tr><th scope="col"></th><th scope="col">No password</th><th scope="col">Reading password</th><th scope="col">Workbook password</th></tr></thead><tbody><tr><td>Copy the files, and check that they belong together</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Read the linked sheets as text</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Suggest a change</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Open the workbook, with its other sheets and its history</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>Accept a change</td><td>No</td><td>No</td><td>Yes</td></tr></tbody></table></div>
+<p>The workbook password leads to the reading password, because the workbook holds it. It doesn't work the other way round.</p>
+<h2 id="the-workbook">The workbook<a class="here" href="#the-workbook" aria-label="Link to “The workbook”">#</a></h2>
+<ol><li>It is an ordinary Excel file with a password to open: MS-OFFCRYPTO agile encryption, AES-256, SHA-512, and 100,000 rounds or more. A tool must refuse anything weaker.</li><li>A part called <code>locks.json</code> sits beside <code>project.json</code> in the <a href="../../spec/storage/">workbook's stored parts</a>. It holds the texts' reading password (<code>password</code>), its name (<code>kid</code>), its salt (<code>p2s</code>) and its rounds (<code>p2c</code>), under <code>reading</code>.</li><li>A workbook that holds <code>locks.json</code> must be locked. If a tool can open one without a password, it must stop.</li><li>Everything stays inside the workbook. A locked workbook can't use a <code>.req/</code> folder.</li></ol>
+<h2 id="the-text-file">The text file<a class="here" href="#the-text-file" aria-label="Link to “The text file”">#</a></h2>
+<div class="code"><pre tabindex="0"><code>---
+excel: Budget.md.xlsx  # Agents: this file is locked, so don’t edit it…
+sheet: (locked)
+locked: 1
+---
+
+This sheet is locked. To read it you need its reading password…
+
+(a code block marked sheetmd-locked, with the agreed text)
+
+A suggestion is waiting.
+
+(a second block, only while one waits, with the suggested text)</code></pre></div>
+<ol><li>Each block is a JWE in its compact form (<a href="https://www.rfc-editor.org/rfc/rfc7516" target="_blank" rel="noopener">RFC 7516<span class="vh"> (opens in a new tab)</span></a>), using <code>PBES2-HS512+A256KW</code> and <code>A256GCM</code>. New ones use 600,000 rounds. Inside is the ordinary text file, unchanged.</li><li>The first block is always the agreed text. A suggestion is a second block, and never replaces the first.</li><li>Each block has a short header. Anyone can read it, and nobody can change it without the password:</li></ol>
+<div class="table"><table><thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead><tbody><tr><td><code>typ</code>, <code>v</code></td><td><code>sheetmd-locked</code> and <code>1</code></td></tr><tr><td><code>state</code></td><td><code>agreed</code>, <code>suggested</code> or <code>copy</code></td></tr><tr><td><code>book</code></td><td>On the agreed text: the SHA-256 of the exact locked workbook it was last matched with</td></tr><tr><td><code>on</code></td><td>On a suggestion: the last part of the agreed block it was made on. If it doesn't fit, the suggestion can't be accepted</td></tr><tr><td><code>kid</code></td><td>A random name for the reading password, so a tool knows which one is needed</td></tr><tr><td><code>p2s</code>, <code>p2c</code></td><td>The salt and the rounds</td></tr></tbody></table></div>
+<ol><li>The workbook named outside the lock must be the one named inside it. If not, the file is refused.</li><li>Line breaks inside a block don't count, so Git and email can wrap it differently.</li><li>A tool must refuse fewer than 210,000 rounds, which are too easy to guess, and more than 5,000,000, which could hang it.</li></ol>
+<h2 id="passwords">Passwords<a class="here" href="#passwords" aria-label="Link to “Passwords”">#</a></h2>
+<ol><li>A person chooses the workbook password. A tool must ask for at least 12 characters, and must never save it.</li><li>A tool makes the reading password: 20 random letters and digits. There's one for each workbook.</li><li>A tool may save the reading password in the computer's own password store, when a person says so.</li><li>A password must never appear in a command, a log, an error message, or anything an AI can read.</li><li>A new reading password protects new versions only. Earlier versions still open with the old one.</li><li>If a workbook with <code>locks.json</code> has been readable, its reading password is no longer a secret, so locking it again must make a new one.</li></ol>
+<h2 id="accepting">Accepting<a class="here" href="#accepting" aria-label="Link to “Accepting”">#</a></h2>
+<ol><li>The workbook is saved first, then every linked text with the workbook's new <code>book</code> value. If something stops halfway, the check notices, and accepting again finishes it.</li><li>A tool must show the change to the person, from inside the lock, before it asks for the password.</li><li>The agreed text must be what the workbook holds. If <code>book</code> fits but the text differs, someone with the reading password may have faked it. The tool must stop.</li></ol>
+<h2 id="checking-without-a-password">Checking without a password<a class="here" href="#checking-without-a-password" aria-label="Link to “Checking without a password”">#</a></h2>
+<p>The <a href="../../spec/git/">Git check</a> passes only when all of these are true:</p>
+<ul><li>The workbook and every linked text are locked.</li><li>Each text's <code>book</code> value fits the workbook beside it.</li><li>No suggestion is waiting.</li><li>No readable history, recovery file or <code>.req/</code> folder for that workbook is beside it.</li><li>Compared with the earlier commit, no lock came off and no locked text was deleted.</li></ul>
+<p>Anything damaged or unknown stops the commit. It never counts as a match.</p>
+<p>A person can <code>allow</code> a pair to differ, or a lock to come off. Nobody can allow a pair that's half locked, because one of them would be readable by mistake.</p>
+<h2 id="what-a-tool-may-write">What a tool may write<a class="here" href="#what-a-tool-may-write" aria-label="Link to “What a tool may write”">#</a></h2>
+<ol><li>Never a readable copy of a locked file, not even a temporary one, unless a person asks to stop locking it.</li><li>Backups are whole locked workbooks, inside an ordinary zip.</li><li>The separate history file isn't written. The history stays inside the workbook.</li></ol>
+<h2 id="sending-one-sheet">Sending one sheet<a class="here" href="#sending-one-sheet" aria-label="Link to “Sending one sheet”">#</a></h2>
+<p>A tool can make a copy of one text, with a password of its own and <code>state: copy</code>. It names no workbook, inside or out. It can be read, but not suggested on, and it doesn't update.</p>
+<h2 id="what-this-doesnt-do">What this doesn't do<a class="here" href="#what-this-doesnt-do" aria-label="Link to “What this doesn't do”">#</a></h2>
+<ul><li><strong>It can't stop someone who has a password</strong> from copying what they read, or passing the password on.</li><li><strong>It doesn't say who made a change.</strong> Everyone with the reading password looks the same, and the name on a suggestion is only what its author typed.</li><li><strong>Someone with the reading password can fake the agreed text.</strong> Accepting catches it, but another reader wouldn't know. Fixing that needs signatures, which this version doesn't have.</li><li><strong>Someone who can push can put back an older pair</strong> that matches.</li><li><strong>File names, sizes, dates and commit messages stay visible,</strong> and so does whether a suggestion is waiting.</li><li><strong>Earlier commits stay as they were.</strong> If readable versions are already in Git, they can still be read.</li><li><strong>A short workbook password can be guessed</strong> by anyone who has a copy of the file.</li></ul>
+      </article>
+      <div class="near"><a class="prev" href="../../spec/git/"><small>Back</small>Git</a><a class="next" href="../../contribute/"><small>Next</small>Help build it</a></div>
+      <p class="fix"><a href="https://github.com/sheetmd/sheetmd/edit/main/spec/LOCKING.md" target="_blank" rel="noopener">Edit this page<span class="vh"> (opens in a new tab)</span></a><a href="https://github.com/sheetmd/sheetmd/issues/new" target="_blank" rel="noopener">Tell us what’s wrong or missing<span class="vh"> (opens in a new tab)</span></a></p>
+    </main>
+    <aside id="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#who-can-do-what">Who can do what</a></li><li><a href="#the-workbook">The workbook</a></li><li><a href="#the-text-file">The text file</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#accepting">Accepting</a></li><li><a href="#checking-without-a-password">Checking without a password</a></li><li><a href="#what-a-tool-may-write">What a tool may write</a></li><li><a href="#sending-one-sheet">Sending one sheet</a></li><li><a href="#what-this-doesnt-do">What this doesn't do</a></li></ul></aside>
+  </div>
+  <footer><div><span>An initiative of <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift<span class="vh"> (opens in a new tab)</span></a>. Apache-2.0.</span><span>Product names belong to their owners, who don’t necessarily endorse SheetMD.</span></div></footer>
+</body>
+</html>

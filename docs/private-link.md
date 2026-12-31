@@ -33,6 +33,10 @@ Suggestions appear as your AI makes them. You don't need to open the file again.
 > [!WARNING]
 > What your AI reads from the workbook still goes to that AI's service. An AI that can control your browser could also press ✓ itself. SheetMD's instructions tell it not to, but can't stop it.
 
+## If the workbook is locked
+
+The page asks for the workbook password first. Type it in your own browser, never in one an AI is using. See [Lock files with a password](passwords.md).
+
 ## If Excel has it open
 
 You can look and type, but you can't save until the workbook is closed in Excel. Your changes stay on the page until then.

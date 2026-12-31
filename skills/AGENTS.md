@@ -13,5 +13,6 @@ A Markdown file whose YAML front matter includes `excel:` and `sheet:` is linked
 - Proposed changes wait until a person accepts them, in Excel or in the SheetMD editor. That is normal — do not attempt to bypass review.
 - **To show a person the workbook or let them edit it**, run `npx sheetmd open Plan.md.xlsx` and give them the private link. Accept, Reject and Save on that page are theirs to press, never yours.
 - If Git says SheetMD stopped a commit, show the person the message. Run `npx sheetmd accept` or `npx sheetmd allow` only when they tell you to, and never use `--no-verify`.
+- **Locked files:** if a linked file says `locked: 1`, never open, edit or decrypt it yourself. `show`, `set` and `add` work as usual once a person has unlocked it on this computer. If they say a person is needed, ask the person to run `npx sheetmd unlock` themselves. Never ask for a password, and never repeat one.
 - Never alter the `excel:`, `sheet:`, or `id:` front-matter lines or the `# stamp` comment.
 <!-- sheetmd:end -->

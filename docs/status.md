@@ -13,7 +13,8 @@ This is SheetMD 0.4, a working draft. Keep a copy of any workbook before you lin
 | Accepting or turning down a change | Joining two copies of a workbook without Git |
 | Stopping a Git commit, push or pull request | The name `Budget.sheet.md` from the command line |
 | Joining two Git branches, row by row | |
-| Editing beside an AI, at a [private link](private-link.md) | |
+| Editing beside an AI, at a [private link](private-link.md) | Joining two versions of a locked file |
+| Experimental: [locking files with a password](passwords.md) | Saving a reading password on Mac or Linux |
 
 ## Where it runs
 

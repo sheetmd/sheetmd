@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync
 import { dirname, join, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url)), REPO = 'https://github.com/sheetmd/sheetmd', LIVE = 'https://sheetmd.org/', SPEC_NAMES = { SPEC: 'Overview', MANIFESTO: 'Seven rules', FORMAT: 'Format', TEMPLATE: 'Templates', PROTOCOL: 'Comparing changes', STORAGE: 'Storage and history', GIT: 'Git' };
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), REPO = 'https://github.com/sheetmd/sheetmd', LIVE = 'https://sheetmd.org/', SPEC_NAMES = { SPEC: 'Overview', MANIFESTO: 'Seven rules', FORMAT: 'Format', TEMPLATE: 'Templates', PROTOCOL: 'Comparing changes', STORAGE: 'Storage and history', GIT: 'Git', LOCKING: 'Passwords' };
 const text = p => readFileSync(join(ROOT, p), 'utf8').replace(/^\ufeff/, '').replace(/\r\n/g, '\n');
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const bare = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');

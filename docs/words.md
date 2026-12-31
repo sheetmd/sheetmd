@@ -15,6 +15,8 @@ description: Short meanings for the words in these docs.
 | **Held back** | A change that breaks one of the sheet's rules, so none of it is used |
 | **Clash** | Both files changed the same cell to different values |
 | **Stamp** | A code on the text file, worked out from its contents. An edit made without SheetMD doesn't match it |
+| **Locked** | Can't be read without a password |
+| **Reading password** | Opens a locked text file, and not the workbook |
 | **Row ID** | The unique value that finds a row, such as B-02. Sorting the sheet doesn't mix anything up |
 | **MCP** | A common way to give an AI app new tools |
 | **Commit, push, branch** | Git's words for saving a version, sharing it, and working on a separate copy |

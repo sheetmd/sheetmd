@@ -27,6 +27,8 @@ A tool that checks linked files in Git must:
 
 A workbook committed on its own is fine, because the text file is optional. What a workbook's cells hold is never judged.
 
+A file that can't be read as text, such as one that git-crypt has encrypted, is never treated as an ordinary file. The check stops and says it can't tell. For files locked with SheetMD's own password, see [LOCKING.md](LOCKING.md#checking-without-a-password).
+
 ## When a commit is stopped
 
 ```text
@@ -75,6 +77,7 @@ Git can't combine two versions of a workbook. When a merge, rebase or cherry-pic
 - A file you've fixed by hand is never written over.
 - Both branches' history is kept.
 - Each branch has to match before they can be joined.
+- [Locked files](LOCKING.md) can't be merged this way yet. Keep one version and make the other's changes again.
 - Workbooks in [`.req/` mode](STORAGE.md) are checked, but can't be merged this way yet. Run `npx sheetmd pack` first.
 
 ## Other build servers

@@ -52,9 +52,22 @@ Add `--by "name"` to say whose suggestion it is. Otherwise it's signed “An age
 | `sheetmd git protect` | Adds a check to every pull request on GitHub |
 | `sheetmd git check [commit]` | Checks a commit now. Add `--since <commit>` to check only what changed after it |
 | `sheetmd allow Budget.sheet.md "reason"` | Lets these two versions differ |
+| `sheetmd git diff Budget.sheet.md [from] [to]` | Shows which rows changed between two commits. It works on locked files too |
 | `sheetmd merge` | Joins two branches after Git stops on a workbook |
 
 [Use it with Git](git.md) explains `merge` and its choices.
+
+## Lock with a password (experimental)
+
+| Command | What it does |
+| --- | --- |
+| `sheetmd lock Budget.md.xlsx` | Puts a password on a workbook and its text files |
+| `sheetmd lock Budget.md.xlsx --new-key` | Changes the reading password |
+| `sheetmd lock Budget.md.xlsx --off` | Goes back to ordinary files |
+| `sheetmd unlock Budget.md.xlsx` | Lets programs on this computer read the text. Add `--forget` to undo it, or `--show` to see the reading password |
+| `sheetmd send Budget.sheet.md "Budget for Lee.md"` | Makes a locked copy of the text, with a password of its own |
+
+A password can't go in a command. It's always asked for. [Lock files with a password](passwords.md) explains each one.
 
 ## Get the text out, and back up
 
@@ -71,7 +84,7 @@ Add `--by "name"` to say whose suggestion it is. Otherwise it's signed “An age
 
 | Command | What it does |
 | --- | --- |
-| `sheetmd mcp` | Starts the server an AI app connects to |
+| `sheetmd mcp [folder]` | Starts the server an AI app connects to. Name one or more folders to keep it inside them |
 | `sheetmd guard [folder]` | Adds instructions for coding agents |
 
 ## In a script
