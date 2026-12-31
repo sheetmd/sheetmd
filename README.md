@@ -127,6 +127,19 @@ This adds instructions for Claude Code, Grok Build (formerly Cursor) and other c
 </details>
 
 <details>
+<summary><b>Check files in Git</b></summary>
+<br>
+
+```bash
+npx sheetmd git on        # stop a commit or push when the two files don’t match
+npx sheetmd git protect   # check every pull request on GitHub
+```
+
+When it stops you, it shows what differs and how to fix it. If two branches changed the same workbook, `npx sheetmd merge` joins them row by row. [How it works](spec/GIT.md).
+
+</details>
+
+<details>
 <summary><b>Use it in your own app</b></summary>
 <br>
 
@@ -200,14 +213,15 @@ The full wording is in the [manifesto](spec/MANIFESTO.md).
 
 ## Where it’s up to
 
-Version 0.2, a working draft.
+Version 0.3, a working draft.
 
 | Works today | Not yet |
 | --- | --- |
 | Linking a sheet and making its text file | Updating a workbook while it’s open in Excel |
 | Holding back an edit that breaks a rule | Going back to an old version with one click |
-| AI suggestions, with a name on each one | Stopping a Git commit automatically |
-| Accepting or rejecting them in the browser editor | The name `Budget.sheet.md` everywhere. The command line still writes `Budget.md` |
+| AI suggestions, with a name on each one | The name `Budget.sheet.md` everywhere. The command line still writes `Budget.md` |
+| Accepting or rejecting them in the browser editor | |
+| Stopping a Git commit when the files don’t match | |
 
 ## Help build it
 
@@ -221,7 +235,7 @@ Version 0.2, a working draft.
 
 | Folder | What it holds |
 | --- | --- |
-| [`spec/`](spec/SPEC.md) | The open spec: [rules](spec/SPEC.md), [manifesto](spec/MANIFESTO.md), [file format](spec/FORMAT.md), [how changes are compared](spec/PROTOCOL.md), [templates](spec/TEMPLATE.md), [storage](spec/STORAGE.md) |
+| [`spec/`](spec/SPEC.md) | The open spec: [rules](spec/SPEC.md), [manifesto](spec/MANIFESTO.md), [file format](spec/FORMAT.md), [how changes are compared](spec/PROTOCOL.md), [templates](spec/TEMPLATE.md), [storage](spec/STORAGE.md), [Git](spec/GIT.md) |
 | [`core/`](core/index.mjs) | The engine, in plain JavaScript with no dependencies |
 | [`cli/`](cli/sheetmd.mjs) | The command line |
 | [`mcp/`](mcp/server.mjs) | The server that AI apps connect to |

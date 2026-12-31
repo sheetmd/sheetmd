@@ -133,6 +133,8 @@ function cellXml(at, s, md, xf, was, f0) {
 }
 const fontOf = book => (book.font0?.k || []).filter(e => ['sz', 'color', 'rFont', 'name', 'family'].includes(e.n)).map(e => `<${e.n === 'name' ? 'rFont' : e.n} ${Object.entries(e.a).map(([k, v]) => `${k}="${xesc(v)}"`).join(' ')}/>`).join('');
 async function sumOnOpen(book, z) { const w = await z.text(book.path); z.set(book.path, /<calcPr\b/.test(w) ? w.replace(/<calcPr\b([^>]*?)(\/?)>/, (m, a, e) => `<calcPr${a.replace(/\sfullCalcOnLoad="[^"]*"/, '')} fullCalcOnLoad="1"${e}>`) : w.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>')); }
+/* Excel's own list of which cells hold formulas. If it names a cell that no longer has one, Excel won't open the file. Without the list, Excel makes a new one. */
+async function dropChain(book, z) { const f = [...book.rels].find(([, r]) => r.type === 'calcChain'); if (!f || !z.has(f[1].path)) return; const rp = relsOf(book.path), id = f[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); z.delete(f[1].path); z.set(rp, (await z.text(rp)).replace(RegExp(`<Relationship\\b[^>]*\\sId="${id}"[^>]*/>`), '')); z.set('[Content_Types].xml', (await z.text('[Content_Types].xml')).replace(RegExp(`<Override\\b[^>]*PartName="/${f[1].path.replace(/\./g, '\\.')}"[^>]*/>`), '')); }
 /* writes = [{ id, col, to }], add = [{ col: value }]. Returns new bytes. Refuses anything it can't do safely, and says why. */
 export async function patch(book, sheet, { writes = [], add = [], look }) {
   const z = book.zip, { box, columns, rows, key, table } = sheet; let x = await z.text(sheet.path); if (/<\w+:sheetData/.test(x)) throw Error('This workbook was saved by another program in a way that can’t be changed safely here. Open it in Excel and save it once.');
@@ -188,7 +190,7 @@ export async function arrange(book, sheet, { add = [], del = [] }) {
   /* Charts and whole-column sums keep covering the whole list. */
   const follow = s => s.replace(named, (...m) => { if (!spans(m) || +m[6] - 1 !== last) return m[0]; return m[0].replace(/\d+$/, String(newLast + 1)); });
   for (const p of z.names()) if (/^xl\/charts\/chart[^/]*\.xml$/.test(p)) z.set(p, (await z.text(p)).replace(/(<c:f>)([^<]*)(<\/c:f>)/g, (m, a, f, b) => a + follow(f) + b)); for (const s of book.sheets) if (s.path !== sheet.path) { const t = await z.text(s.path), n = t.replace(/(<f\b[^>]*>)([^<]*)(<\/f>)/g, (m, a, f, b) => a + xesc(follow(unx(f))) + b); if (named.test(unx(t)) && n !== t) z.set(s.path, n); named.lastIndex = 0; }
-  z.set(sheet.path, x); await sumOnOpen(book, z); return z.write();
+  z.set(sheet.path, x); await dropChain(book, z); await sumOnOpen(book, z); return z.write();
 }
 /* A new column at the right-hand end. */
 export async function addColumn(book, sheet, { name, values = {}, list }) {

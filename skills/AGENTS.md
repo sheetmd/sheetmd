@@ -11,5 +11,6 @@ A Markdown file whose YAML front matter includes `excel:` and `sheet:` is linked
   - `npx sheetmd show Risks.md`
   - `npx sheetmd set Risks.md R-03 Status "Late" --by "your-name"`
 - Proposed changes wait until a person accepts them in Excel. That is normal — do not attempt to bypass review.
+- If Git says SheetMD stopped a commit, show the person the message. Run `npx sheetmd accept` or `npx sheetmd allow` only when they tell you to, and never use `--no-verify`.
 - Never alter the `excel:`, `sheet:`, or `id:` front-matter lines or the `# stamp` comment.
 <!-- sheetmd:end -->

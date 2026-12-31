@@ -32,12 +32,14 @@ export function link(store, sheet, { excel, md, look = suggest(sheet), intro }) 
 export function unlink(store, id) { const p = project(store); p.links = p.links.filter(l => l.id !== id); put(store, 'project.json', p); }
 export const change = (store, fn) => { const p = project(store); fn(p); put(store, 'project.json', p); return p; };
 
+/* A hidden column has no width to read, so it keeps the one it had. */
+export function keepWidths(base, sheet) { if (!base || !sheet.look || !sheet.hid?.length) return; const w = parse(base.text).model.look.widths; for (const c of sheet.hid) if (w[c]) sheet.look.widths[c] = w[c]; sheet.look.widths = Object.fromEntries(sheet.columns.filter(c => sheet.look.widths[c]).map(c => [c, sheet.look.widths[c]])); }
+
 /* One pass. Returns what to write to the sheet and to the file, and saves the agreed copy and the history.
    who.sheet and who.text say who made each side's edits, if it wasn't this person. */
 export async function sync(store, l, sheet, text, { session, strict = false, from = 'markdown', who = {}, note, at, draws, sheetAs = 'sheet' } = {}) {
   const base = accepted(store, l); if (!base) throw Error(`“${l.sheet}” has no last agreed copy, so nothing was changed. Link it again.`);
-  /* A hidden column has no width to read, so it keeps the one it had. */
-  if (sheet.look && sheet.hid?.length) { const w = parse(base.text).model.look.widths; for (const c of sheet.hid) if (w[c]) sheet.look.widths[c] = w[c]; sheet.look.widths = Object.fromEntries(sheet.columns.filter(c => sheet.look.widths[c]).map(c => [c, sheet.look.widths[c]])); }
+  keepWidths(base, sheet);
   const r = reconcile({ base, sheet, text, strict, draws }), as = w => w ? Object.assign(Object.create(session), { author: w }) : session, saved = [];
   if (r.fromSheet.length) saved.push(await log(store, session, as(who.sheet), { from: sheetAs, link: l.id, changes: r.fromSheet, at })); if (r.fromText.length) saved.push(await log(store, session, as(who.text), { from, link: l.id, changes: r.fromText, note, at }));
   if (r.fromSheet.length || r.fromText.length || r.base.text !== base.text) put(store, `accepted/${l.id}.json`, r.base); return { ...r, saved };
@@ -52,7 +54,7 @@ const pickT = k => ({ layout: k.layout, level: k.level, show: k.show, types: k.t
 /* The workbook has a new name, so the first line of each linked file has to say so. */
 export const pointTo = (text, l, bookPath) => { const x = relPath(joinPath(bookPath, l.md), bookPath); return text.replace(/^(---\n(?:(?!---)[^\n]*\n)*?excel: )[^\n]*/, (m, a) => a + (/ #|^["'\s]|\s$/.test(x) ? JSON.stringify(x) : x)); };
 export function renamed(store, bookPath) { for (const l of project(store).links) { const a = accepted(store, l), d = store.read(`draft/${l.id}.md`); if (a) { const t = pointTo(a.text, l, bookPath); if (t !== a.text) put(store, `accepted/${l.id}.json`, { ...a, text: t }); } if (d) store.write(`draft/${l.id}.md`, pointTo(d, l, bookPath)); } }
-export const state = (store, l, sheet, text) => text == null ? { state: 'missing', label: 'Markdown file not found' } : status({ base: accepted(store, l), sheet, text });
+export const state = (store, l, sheet, text) => { if (text == null) return { state: 'missing', label: 'Markdown file not found' }; const base = accepted(store, l); keepWidths(base, sheet); return status({ base, sheet, text }); };
 export { report, emptyLook };
 
 /* Paths: a Markdown file names its workbook relative to itself, so the two can sit in different folders. */

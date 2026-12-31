@@ -15,7 +15,7 @@ import { extractWorkbook } from '../core/extract.mjs';
 import { guardFiles, PATHS } from '../skills/guard.mjs';
 import * as P from '../core/project.mjs';
 
-const HELP = `SheetMD CLI v0.2 (https://sheetmd.org) — An initiative of Ergoswift
+const HELP = `SheetMD CLI v0.3 (https://sheetmd.org) — An initiative of Ergoswift
 
 Proposing changes (validated by the Atomic Gate, stamped, and queued for review):
   show     Risks.md [R-03]                       rows, columns, and validation rules
@@ -30,14 +30,24 @@ Inspecting & extracting .md.xlsx workbooks:
 
 Keeping folders matched & guarded:
   status   [folder]                              show sync status (exits 1 if out of sync)
-  check    [folder]                              verify stamps & rules (exits 1 on error; ideal for Git/CI)
+  check    [folder]                              verify stamps & rules (exits 1 on error)
   sync     [folder]                              update Markdown from Excel (Markdown edits wait for review)
   watch    [folder] [--sync]                     watch a folder for changes
   link     Plan.xlsx Risks                       link a sheet and rename workbook to Plan.md.xlsx
   backup   Plan.md.xlsx                          add a deduplicated snapshot to Plan.backups.zip
   unpack | pack Plan.md.xlsx                     move metadata to .req/ for Git, or back inside .md.xlsx
   guard    [folder]                              install AGENTS.md, Agent Skill, Cursor rule & Claude hooks
-  mcp                                            start the SheetMD stdio MCP server`;
+  mcp                                            start the SheetMD stdio MCP server
+
+Using Git (stops a commit or push when linked files don’t match):
+  git on [--here]                                check every repository on this computer, or only this one
+  git off                                        stop checking
+  git protect                                    check every pull request on GitHub, for the whole team
+  git check [commit] [--since <commit>]          check a commit by hand or on a build server (exits 1 if files differ)
+  accept   Budget.sheet.md                       a person puts the text’s change in the workbook
+    --take workbook|text                         which value to keep when both changed
+  allow    Budget.sheet.md "reason"              a person lets these exact versions differ
+  merge    [--take ours|theirs]                  join two branches’ rows after Git stops on a workbook`;
 
 const SKIP = /^(node_modules|\.git|\.claude|Backups)$/i, slash = p => p.replace(/\\/g, '/'), full = p => slash(resolve(p)), dec = new TextDecoder(), s_ = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const save = (f, data) => { mkdirSync(dirname(f), { recursive: true }); const t = `${f}.${process.pid}.tmp`; writeFileSync(t, data); try { renameSync(t, f); } catch (e) { rmSync(t, { force: true }); throw e; } };
@@ -126,8 +136,8 @@ export async function extract(file, { outDir = null } = {}) {
   return info;
 }
 
-async function matchOne(h, e, l, session, say = console.log) {
-  const pass = async (text, opt = {}) => { const sheet = await h.readSheet(e, l), r = await P.sync(e.store, l, sheet, text, { session, strict: true, draws: [], from: 'file', ...opt }); return [sheet, r]; }, who = { sheet: { id: '', name: 'Someone, in Excel' }, text: session.author };
+export async function matchOne(h, e, l, session, say = console.log, { who = { sheet: { id: '', name: 'Someone, in Excel' }, text: session.author }, note } = {}) {
+  const pass = async (text, opt = {}) => { const sheet = await h.readSheet(e, l), r = await P.sync(e.store, l, sheet, text, { session, strict: true, draws: [], from: 'file', note, ...opt }); return [sheet, r]; };
   let [sheet, r] = await pass(await h.readText(e, l), { who }); if (r.hold) { say(report(l.md, r)); return false; }
   for (const c of r.conflicts) say(`${c.id || c.col}: both sides changed “${c.col || 'this row'}”. Neither was used. Open the workbook to pick one.`);
   if (r.writes.length || r.add.length) { await h.apply(e, l, sheet, r); [, r] = await pass(r.text, { sheetAs: 'file' }); }
@@ -159,6 +169,7 @@ async function main(rawArgs) {
   const args = [...rawArgs];
   const takeFlag = flag => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : null; };
   const hasFlag = flag => { const i = args.indexOf(flag); if (i >= 0) { args.splice(i, 1); return true; } return false; };
+  if (['git', 'accept', 'allow', 'merge'].includes(args[0])) return (await import('./git.mjs')).run(args);
   const by = takeFlag('--by') || process.env.SHEETMD_AUTHOR || 'An agent', outDir = takeFlag('--out'), asJson = hasFlag('--json'), live = hasFlag('--sync');
   const [cmd, a, b, c, d] = args, dir = resolve(a || '.');
   const stdin = async () => { let s = ''; process.stdin.setEncoding('utf8'); for await (const x of process.stdin) s += x; return s.replace(/\r\n/g, '\n').replace(/\n$/, ''); };
@@ -187,7 +198,7 @@ async function main(rawArgs) {
   else if (cmd === 'backup' || cmd === 'pack' || cmd === 'unpack') { need(a); const p = full(a), h = at(dirname(p)); h.all = await h.fs.list(); const e = await h.open(p); if (cmd === 'backup') console.log(await h.backup(e) ? 'Backed up.' : 'The newest backup already matches this workbook.'); else { if (!P.project(e.store).links.length) throw Error('This workbook has no linked sheets.'); await h.keepIn(e, cmd === 'unpack' ? 'folder' : 'workbook'); console.log(cmd === 'unpack' ? 'Project metadata unpacked to .req/ beside the workbook.' : 'Project metadata packed back inside the workbook.'); } }
   else if (cmd === 'guard') console.log(`Added or updated:\n${guard(dir).map(p => `  ${p}`).join('\n')}`);
   else if (cmd === 'watch') { let t, busy = false, again = false; const run = async () => { if (busy) { again = true; return; } busy = true; console.log(`\n${new Date().toLocaleTimeString()}`); try { if (live) await sync(dir); await status(dir); } catch (e) { console.log(e.message); } busy = false; if (again) { again = false; run(); } }; await run(); fsWatch(dir, { recursive: true }, (_, f) => { if (!f || /(^|[\\/])(\.git|\.req|\.claude|Backups|node_modules)([\\/]|$)|~\$|\.tmp$/.test(f) || !/\.(md|xls[xm])$/i.test(f)) return; clearTimeout(t); t = setTimeout(run, 400); }); }
-  else console.log(HELP);
+  else { console.log(HELP); if (cmd && !/^(-h|--help|help)$/.test(cmd)) process.exitCode = 1; }
 }
 
 const isMain = () => { try { return process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } };
