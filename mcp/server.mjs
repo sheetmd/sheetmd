@@ -9,7 +9,7 @@ import { show, set, add, restore, status, checkAll, extract } from '../cli/sheet
 import { open, say, bookFor } from '../cli/open.mjs';
 import { isLockedBook, isLockedText } from '../core/lock.mjs';
 
-const SERVER_INFO = { name: 'sheetmd', version: '0.4.0' };
+const SERVER_INFO = { name: 'sheetmd', version: '0.5.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [

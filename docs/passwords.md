@@ -6,10 +6,7 @@ description: Keep a workbook and its text private, even in Git, and choose who c
 
 You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password.
 
-SheetMD's [locking rules](../spec/LOCKING.md) work with any tool. This page is about one of them, the Node package, which you run with `npx sheetmd`.
-
-> [!NOTE]
-> It isn't released yet. It's coming in version 0.5 of the Node package, and 0.4 doesn't have these commands.
+SheetMD's [locking rules](../spec/LOCKING.md) work with any tool. This page is about one of them, the Node package, which you run with `npx sheetmd`. You need version 0.5 or newer.
 
 > [!WARNING]
 > This is experimental. It uses well-known encryption, but nobody independent has checked how it's used here. Don't rely on it yet for anything that would do real harm if it got out.

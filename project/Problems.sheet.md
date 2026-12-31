@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Problems
-id: ID  # stamp 63f602d639fe4eadb34980ce by Claude
+id: ID  # stamp 0c21ec79efd2ffff75d65488 by Claude
 ---
 
 # Problems
@@ -91,6 +91,26 @@ Nothing. The check still works
 Run: sheetmd merge --take "T-22=both", with your row’s ID
 
 <!-- end P-09 -->
+
+## P-10 — status and check report success when a linked workbook can’t be opened
+
+- **Area:** Command line
+- **Status:** Open
+- **Fixed in:**
+
+Read the messages, and don’t rely on the exit code. A fix is waiting to be released
+
+<!-- end P-10 -->
+
+## P-11 — Two versions of a locked file can’t be joined row by row
+
+- **Area:** Git
+- **Status:** Open
+- **Fixed in:**
+
+Keep one version, then make the other’s changes again
+
+<!-- end P-11 -->
 
 <!-- excel
 layout: items, heading 2

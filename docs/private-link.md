@@ -35,7 +35,7 @@ Suggestions appear as your AI makes them. You don't need to open the file again.
 
 ## If the workbook is locked
 
-From version 0.5, the page asks for the workbook password first. Type it in your own browser, never in one an AI is using. See [Lock files with a password](passwords.md).
+The page asks for the workbook password first. Type it in your own browser, never in one an AI is using. This needs version 0.5 or newer. See [Lock files with a password](passwords.md).
 
 ## If Excel has it open
 

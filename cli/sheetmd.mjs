@@ -17,7 +17,7 @@ import { LockFs, LockHost, reader, asker, backupLocked, changeLines, lockSays, s
 import { guardFiles, PATHS } from '../skills/guard.mjs';
 import * as P from '../core/project.mjs';
 
-const HELP = `SheetMD CLI v0.4 (https://sheetmd.org) — An initiative of Ergoswift
+const HELP = `SheetMD CLI v0.5 (https://sheetmd.org) — An initiative of Ergoswift
 
 Proposing changes (validated by the Atomic Gate, stamped, and queued for review):
   show     Risks.md [R-03]                       rows, columns, and validation rules

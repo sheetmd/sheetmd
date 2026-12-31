@@ -32,8 +32,7 @@
       <p class="lead">Keep a workbook and its text private, even in Git, and choose who can read, suggest and accept.</p>
       <article>
 <p>You can put a password on a workbook and its text files. They stay in the same folder and the same repository, but nobody can read them without a password.</p>
-<p>SheetMD's <a href="../spec/locking/">locking rules</a> work with any tool. This page is about one of them, the Node package, which you run with <code>npx sheetmd</code>.</p>
-<aside class="note "><b>Note</b><div><p>It isn't released yet. It's coming in version 0.5 of the Node package, and 0.4 doesn't have these commands.</p></div></aside>
+<p>SheetMD's <a href="../spec/locking/">locking rules</a> work with any tool. This page is about one of them, the Node package, which you run with <code>npx sheetmd</code>. You need version 0.5 or newer.</p>
 <aside class="note warn"><b>Take care</b><div><p>This is experimental. It uses well-known encryption, but nobody independent has checked how it's used here. Don't rely on it yet for anything that would do real harm if it got out.</p></div></aside>
 <h2 id="the-two-passwords">The two passwords<a class="here" href="#the-two-passwords" aria-label="Link to “The two passwords”">#</a></h2>
 <div class="table"><table><thead><tr><th scope="col"></th><th scope="col">Workbook password</th><th scope="col">Reading password</th></tr></thead><tbody><tr><td>Who makes it</td><td>You</td><td>The Node package, at random</td></tr><tr><td>Opens the workbook in Excel</td><td>Yes</td><td>No</td></tr><tr><td>Reads the text</td><td>Yes</td><td>Yes</td></tr><tr><td>Suggests a change</td><td>Yes</td><td>Yes</td></tr><tr><td>Accepts a change</td><td>Yes</td><td>No</td></tr></tbody></table></div>
