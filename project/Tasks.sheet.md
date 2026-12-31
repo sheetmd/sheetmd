@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp b8012af108c530f67b9a9aac
+id: ID  # stamp 3d9a1ba44a9283754ee895ce by Claude
 ---
 
 # Tasks
@@ -9,7 +9,7 @@ id: ID  # stamp b8012af108c530f67b9a9aac
 ## T-01 — Check linked files before a commit, push or pull request
 
 - **Area:** Git
-- **Status:** In review
+- **Status:** Done
 - **Who:**
 
 Pull request 3
@@ -19,7 +19,7 @@ Pull request 3
 ## T-02 — Join two Git branches, row by row
 
 - **Area:** Git
-- **Status:** In review
+- **Status:** Done
 - **Who:**
 
 Pull request 3
@@ -29,7 +29,7 @@ Pull request 3
 ## T-03 — Add a docs section to sheetmd.org
 
 - **Area:** Docs
-- **Status:** In review
+- **Status:** Done
 - **Who:**
 
 Pull request 4
@@ -39,7 +39,7 @@ Pull request 4
 ## T-04 — Run this project on SheetMD
 
 - **Area:** Docs
-- **Status:** In review
+- **Status:** Done
 - **Who:**
 
 Pull request 5
@@ -197,17 +197,17 @@ Pull request 1, a prototype
 ## T-22 — Open a workbook at a private link, beside an AI chat
 
 - **Area:** Connectors
-- **Status:** Doing
+- **Status:** Done
 - **Who:**
 
-sheetmd open, the connector and the skill. Needs version 0.4.0 on npm
+sheetmd open, the connector and the skill. Published in 0.4.0
 
 <!-- end T-22 -->
 
 ## T-23 — Say plainly in the browser editor where people's files go
 
 - **Area:** Browser editor
-- **Status:** Doing
+- **Status:** Done
 - **Who:**
 
 A line at the top, and a checklist before the first file
