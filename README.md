@@ -9,7 +9,7 @@
 
 **Business runs on spreadsheets. AI works best in text.** SheetMD is an open set of rules that keeps an Excel sheet and a Markdown file matched, with people in charge of what changes.
 
-**[Website](https://sheetmd.org)** &nbsp;·&nbsp; **[See it step by step](https://sheetmd.org/how-it-works/)** &nbsp;·&nbsp; **[Try it in your browser](https://sheetmd.org/editor/#guide)** &nbsp;·&nbsp; **[Build with it](https://sheetmd.org/build/)** &nbsp;·&nbsp; **[Read the spec](spec/SPEC.md)**
+**[Website](https://sheetmd.org)** &nbsp;·&nbsp; **[See it step by step](https://sheetmd.org/how-it-works/)** &nbsp;·&nbsp; **[Try it in your browser](https://sheetmd.org/editor/#guide)** &nbsp;·&nbsp; **[Build with it](https://sheetmd.org/build/)** &nbsp;·&nbsp; **[Docs](https://sheetmd.org/docs/)** &nbsp;·&nbsp; **[Read the spec](spec/SPEC.md)**
 
 > [!NOTE]
 > **Beta.** SheetMD is still being developed, and things may change. Keep a copy of any file before you link it. [See what works today](#where-its-up-to).
@@ -241,6 +241,7 @@ Version 0.3, a working draft.
 | [`mcp/`](mcp/server.mjs) | The server that AI apps connect to |
 | [`skills/`](skills/sheetmd/SKILL.md) | Instructions and safety checks for coding agents |
 | [`editor/`](editor/README.md) | The browser editor |
+| [`docs/`](docs/index.md) | The docs, which become [sheetmd.org/docs](https://sheetmd.org/docs/) |
 | [`site/`](site/index.html) | The website, [sheetmd.org](https://sheetmd.org) |
 | [`examples/project/`](examples/project/) | A linked workbook and its text file |
 | [`tests/`](tests/sheetmd.test.mjs) | The tests |
@@ -248,6 +249,7 @@ Version 0.3, a working draft.
 ```bash
 npm test         # run the tests
 npm run build    # rebuild the example workbook and the file viewer
+npm run docs     # rebuild the docs pages
 npm run preview  # open the website at http://localhost:4322
 ```
 

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetMD and Git · SheetMD docs</title>
+  <meta name="description" content="SheetMD and Git. Part of the open SheetMD specification." />
+  <link rel="canonical" href="https://sheetmd.org/docs/spec/git/" />
+  <link rel="icon" type="image/svg+xml" href="../../../icon.svg" />
+  <meta property="og:title" content="SheetMD and Git · SheetMD docs" />
+  <meta property="og:description" content="SheetMD and Git. Part of the open SheetMD specification." />
+  <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
+  <link rel="stylesheet" href="../../docs.css" />
+  <script src="../../docs.js" data-up="../../"></script>
+</head>
+<body>
+  <!-- Made by scripts/docs.mjs. Change the Markdown in docs/ or spec/, then run: npm run docs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mini"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs><symbol id="logo" viewBox="0 0 64 64"><g clip-path="url(#mini)" fill="none"><path d="M0 0h38L21 64H0Z" fill="#0F766E"/><path d="M38 0h26v64H21Z" fill="#107C41"/><path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/><path d="M38.500 0 21.500 64" stroke="#fff" stroke-width="3"/><path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M32 30h18v20H27M29.500 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></symbol></svg>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header><div class="bar">
+    <a class="brand" href="../../../"><svg aria-hidden="true"><use href="#logo"/></svg>SheetMD</a><a class="where" href="../../">Docs</a>
+    <div class="find" role="search"><input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="hits" /><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div><p id="count" class="vh" role="status"></p></div>
+    <nav aria-label="Site"><a href="../../../how-it-works/" target="_blank" rel="noopener">How it works<span class="vh"> (opens in a new tab)</span></a><a href="../../../editor/" target="_blank" rel="noopener">Browser editor<span class="vh"> (opens in a new tab)</span></a></nav>
+    <div class="icons"><a class="icon" href="https://github.com/sheetmd/sheetmd" aria-label="SheetMD on GitHub (opens in a new tab)" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a><button id="theme" class="icon" type="button" aria-label="Switch between light and dark"><svg id="sun" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+  </div></header>
+  <div class="page">
+    <button id="menu" type="button" aria-expanded="false" aria-controls="side">All pages</button>
+    <nav id="side" aria-label="Docs"><p>Start here</p><ul><li><a href="../../">Overview</a></li><li><a href="../../get-started/">Link your first sheet</a></li><li><a href="../../browser-editor/">Use the browser editor</a></li><li><a href="../../files/">The files</a></li></ul><p>Guides</p><ul><li><a href="../../making-changes/">Make changes</a></li><li><a href="../../layouts/">How rows look</a></li><li><a href="../../ai/">AI tools</a></li><li><a href="../../git/">Git</a></li><li><a href="../../sharing/">Share files</a></li><li><a href="../../history/">History and backups</a></li></ul><p>Look it up</p><ul><li><a href="../../commands/">Commands</a></li><li><a href="../../text-file/">The text file</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../problems/">Fix a problem</a></li><li><a href="../../status/">What works today</a></li><li><a href="../../words/">Words we use</a></li></ul><p>The spec</p><ul><li><a href="../../spec/">Overview</a></li><li><a href="../../spec/manifesto/">Seven rules</a></li><li><a href="../../spec/format/">Format</a></li><li><a href="../../spec/template/">Templates</a></li><li><a href="../../spec/protocol/">Comparing changes</a></li><li><a href="../../spec/storage/">Storage and history</a></li><li><a href="../../spec/git/" aria-current="page">Git</a></li></ul><p>Take part</p><ul><li><a href="../../contribute/">Help build it</a></li></ul></nav>
+    <main id="main" tabindex="-1">
+      <p class="crumb">The spec</p>
+      <h1>SheetMD and Git</h1>
+      
+      <article>
+<p>Draft v0.2 · Reference code: <code>core/commit.mjs</code> (the check), <code>core/branches.mjs</code> (joining branches) and <code>cli/git.mjs</code>.</p>
+<p>Git sees a workbook and its text as two unrelated files, so one can be committed without the other. SheetMD stops that commit or push until the two match, or until a person lets them differ.</p>
+<h2 id="turning-it-on">Turning it on<a class="here" href="#turning-it-on" aria-label="Link to “Turning it on”">#</a></h2>
+<div class="table"><table><thead><tr><th scope="col">Command</th><th scope="col">Who it covers</th></tr></thead><tbody><tr><td><code>npx sheetmd git on</code></td><td>You, in every repository on this computer. With Git older than 2.54, run it once in each repository</td></tr><tr><td><code>npx sheetmd git protect</code></td><td>Everyone, on every pull request. It adds a GitHub Actions check for you to commit</td></tr></tbody></table></div>
+<p>Use both. Git never runs a check that arrives with a clone, and anyone can skip a local one with <code>--no-verify</code>. The pull request check covers those cases, once it is made a required check on GitHub.</p>
+<p><code>npx sheetmd git off</code> turns the local check off. An app that brings its own older Git (some Git clients do) needs <code>npx sheetmd git on --here</code> in each repository.</p>
+<h2 id="what-is-checked">What is checked<a class="here" href="#what-is-checked" aria-label="Link to “What is checked”">#</a></h2>
+<p>A tool that checks linked files in Git must:</p>
+<ol><li><strong>Check what is being committed</strong>, not the files in the folder. The two are often different.</li><li><strong>Look only at linked files the commit or push touches.</strong> Any other commit goes straight through.</li><li><strong>Say nothing when they match.</strong> When they don't, say which row and column differ and how to fix it.</li><li><strong>Never change a file.</strong> It stops the commit, and a person decides.</li><li><strong>Stop when it can't tell</strong>, for example when a workbook is damaged or hasn't been downloaded from Git LFS.</li></ol>
+<p>A workbook committed on its own is fine, because the text file is optional. What a workbook's cells hold is never judged.</p>
+<h2 id="when-a-commit-is-stopped">When a commit is stopped<a class="here" href="#when-a-commit-is-stopped" aria-label="Link to “When a commit is stopped”">#</a></h2>
+<div class="code said"><pre tabindex="0"><code>Budget.md.xlsx changed, but Risks.sheet.md doesn’t have the change.
+  R-02  Cost: 90 → 95
+
+  npx sheetmd sync                             update the text from the workbook
+  npx sheetmd allow Risks.sheet.md &quot;reason&quot;    let them differ</code></pre></div>
+<div class="table"><table><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>sync</code></td><td>Updates the text from the workbook</td></tr><tr><td><code>accept &lt;file&gt;</code></td><td>Puts the text's change in the workbook. If both changed the same cell, add <code>--take workbook</code> or <code>--take text</code></td></tr><tr><td><code>restore &lt;file&gt;</code></td><td>Goes back to the workbook's text, and keeps your edited copy beside it</td></tr><tr><td><code>allow &lt;file&gt; &quot;reason&quot;</code></td><td>Lets these two versions differ</td></tr></tbody></table></div>
+<p><code>accept</code> and <code>allow</code> are a person's decision. A script has to say whose with <code>--by &quot;name&quot;</code>, and an AI agent runs them only when a person has told it to.</p>
+<h2 id="differences-someone-has-allowed">Differences someone has allowed<a class="here" href="#differences-someone-has-allowed" aria-label="Link to “Differences someone has allowed”">#</a></h2>
+<p>These are written in a file called <code>.sheetmd</code>, in the text's own folder, so reviewers see them:</p>
+<div class="code"><pre tabindex="0"><code>## Allowed to differ
+
+- Risks.sheet.md and Budget.md.xlsx: &quot;Waiting on finance&quot; (Dana, 2026-12-31) [3f9a…]</code></pre></div>
+<p>The code at the end is a fingerprint of both files: the first 24 hex digits of a SHA-256 over the text's name, its contents and the workbook's bytes. When either file changes, the code no longer fits and the check is back.</p>
+<h2 id="joining-two-branches">Joining two branches<a class="here" href="#joining-two-branches" aria-label="Link to “Joining two branches”">#</a></h2>
+<p>Git can't combine two versions of a workbook. When a merge, rebase or cherry-pick stops on one, run <code>npx sheetmd merge</code>. It compares the linked rows three ways (before the branches split, ours, theirs) and writes both files.</p>
+<div class="table"><table><thead><tr><th scope="col">If both branches changed</th><th scope="col">Then</th></tr></thead><tbody><tr><td>Different rows, or different columns of a row</td><td>Both are kept</td></tr><tr><td>The same cell</td><td>You choose: <code>--take ours</code>, <code>--take theirs</code>, or one at a time with <code>--take &quot;R-02/Cost=theirs&quot;</code></td></tr><tr><td>Added different rows with the same ID</td><td>You choose, or keep both with <code>--take &quot;R-05=both&quot;</code>. Theirs gets the next free ID</td></tr><tr><td>A row that one deleted</td><td>You choose</td></tr><tr><td>Rows on one, and anything else in the workbook on the other</td><td>Both are kept</td></tr><tr><td>Colours, charts, other sheets or anything else, on both</td><td>You choose which workbook to keep with <code>--workbook ours</code> or <code>--workbook theirs</code>, and redo the other's in Excel. Row changes from both are still kept</td></tr></tbody></table></div>
+<ul><li>Nothing is written until every clash is settled.</li><li>A file you've fixed by hand is never written over.</li><li>Both branches' history is kept.</li><li>Each branch has to match before they can be joined.</li><li>Workbooks in <a href="../../spec/storage/"><code>.req/</code> mode</a> are checked, but can't be merged this way yet. Run <code>npx sheetmd pack</code> first.</li></ul>
+<h2 id="other-build-servers">Other build servers<a class="here" href="#other-build-servers" aria-label="Link to “Other build servers”">#</a></h2>
+<p>This fails when linked files changed on a branch don't match. It needs the full Git history.</p>
+<div class="code"><pre tabindex="0"><code>npx --yes sheetmd git check HEAD --since origin/main</code></pre><button type="button" class="copy">Copy</button></div>
+      </article>
+      <div class="near"><a class="prev" href="../../spec/storage/"><small>Back</small>Storage and history</a><a class="next" href="../../contribute/"><small>Next</small>Help build it</a></div>
+      <p class="fix"><a href="https://github.com/sheetmd/sheetmd/edit/main/spec/GIT.md" target="_blank" rel="noopener">Edit this page<span class="vh"> (opens in a new tab)</span></a><a href="https://github.com/sheetmd/sheetmd/issues/new" target="_blank" rel="noopener">Tell us what’s wrong or missing<span class="vh"> (opens in a new tab)</span></a></p>
+    </main>
+    <aside id="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#turning-it-on">Turning it on</a></li><li><a href="#what-is-checked">What is checked</a></li><li><a href="#when-a-commit-is-stopped">When a commit is stopped</a></li><li><a href="#differences-someone-has-allowed">Differences someone has allowed</a></li><li><a href="#joining-two-branches">Joining two branches</a></li><li><a href="#other-build-servers">Other build servers</a></li></ul></aside>
+  </div>
+  <footer><div><span>An initiative of <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift<span class="vh"> (opens in a new tab)</span></a>. Apache-2.0.</span><span>Product names belong to their owners, who don’t necessarily endorse SheetMD.</span></div></footer>
+</body>
+</html>

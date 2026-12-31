@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetMD Storage, Stamps &amp; Hash-Chained History · SheetMD docs</title>
+  <meta name="description" content="SheetMD Storage, Stamps &amp; Hash-Chained History. Part of the open SheetMD specification." />
+  <link rel="canonical" href="https://sheetmd.org/docs/spec/storage/" />
+  <link rel="icon" type="image/svg+xml" href="../../../icon.svg" />
+  <meta property="og:title" content="SheetMD Storage, Stamps &amp; Hash-Chained History · SheetMD docs" />
+  <meta property="og:description" content="SheetMD Storage, Stamps &amp; Hash-Chained History. Part of the open SheetMD specification." />
+  <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
+  <link rel="stylesheet" href="../../docs.css" />
+  <script src="../../docs.js" data-up="../../"></script>
+</head>
+<body>
+  <!-- Made by scripts/docs.mjs. Change the Markdown in docs/ or spec/, then run: npm run docs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mini"><path d="M7 9a7 7 0 0 1 7-7h26l17 17v36a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7Z"/></clipPath></defs><symbol id="logo" viewBox="0 0 64 64"><g clip-path="url(#mini)" fill="none"><path d="M0 0h38L21 64H0Z" fill="#0F766E"/><path d="M38 0h26v64H21Z" fill="#107C41"/><path d="M40 2v12a5 5 0 0 0 5 5h12Z" fill="#22B35E"/><path d="M38.500 0 21.500 64" stroke="#fff" stroke-width="3"/><path d="M14 30h13M14 40h10M14 50h7" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><path d="M32 30h18v20H27M29.500 40H50M40 30v20" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></symbol></svg>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header><div class="bar">
+    <a class="brand" href="../../../"><svg aria-hidden="true"><use href="#logo"/></svg>SheetMD</a><a class="where" href="../../">Docs</a>
+    <div class="find" role="search"><input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="hits" /><kbd aria-hidden="true">/</kbd><div id="hits" hidden></div><p id="count" class="vh" role="status"></p></div>
+    <nav aria-label="Site"><a href="../../../how-it-works/" target="_blank" rel="noopener">How it works<span class="vh"> (opens in a new tab)</span></a><a href="../../../editor/" target="_blank" rel="noopener">Browser editor<span class="vh"> (opens in a new tab)</span></a></nav>
+    <div class="icons"><a class="icon" href="https://github.com/sheetmd/sheetmd" aria-label="SheetMD on GitHub (opens in a new tab)" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg></a><button id="theme" class="icon" type="button" aria-label="Switch between light and dark"><svg id="sun" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
+  </div></header>
+  <div class="page">
+    <button id="menu" type="button" aria-expanded="false" aria-controls="side">All pages</button>
+    <nav id="side" aria-label="Docs"><p>Start here</p><ul><li><a href="../../">Overview</a></li><li><a href="../../get-started/">Link your first sheet</a></li><li><a href="../../browser-editor/">Use the browser editor</a></li><li><a href="../../files/">The files</a></li></ul><p>Guides</p><ul><li><a href="../../making-changes/">Make changes</a></li><li><a href="../../layouts/">How rows look</a></li><li><a href="../../ai/">AI tools</a></li><li><a href="../../git/">Git</a></li><li><a href="../../sharing/">Share files</a></li><li><a href="../../history/">History and backups</a></li></ul><p>Look it up</p><ul><li><a href="../../commands/">Commands</a></li><li><a href="../../text-file/">The text file</a></li><li><a href="../../javascript/">JavaScript</a></li><li><a href="../../problems/">Fix a problem</a></li><li><a href="../../status/">What works today</a></li><li><a href="../../words/">Words we use</a></li></ul><p>The spec</p><ul><li><a href="../../spec/">Overview</a></li><li><a href="../../spec/manifesto/">Seven rules</a></li><li><a href="../../spec/format/">Format</a></li><li><a href="../../spec/template/">Templates</a></li><li><a href="../../spec/protocol/">Comparing changes</a></li><li><a href="../../spec/storage/" aria-current="page">Storage and history</a></li><li><a href="../../spec/git/">Git</a></li></ul><p>Take part</p><ul><li><a href="../../contribute/">Help build it</a></li></ul></nav>
+    <main id="main" tabindex="-1">
+      <p class="crumb">The spec</p>
+      <h1>SheetMD Storage, Stamps &amp; Hash-Chained History</h1>
+      
+      <article>
+<p>Draft v0.2 · Reference code: <code>core/xlsx.mjs</code>, <code>core/vault.mjs</code>, <code>core/history.mjs</code>.</p>
+<h2 id="inside-mdxlsx-default--zero-sidecar-clutter">Inside <code>.md.xlsx</code> (Default — Zero Sidecar Clutter)<a class="here" href="#inside-mdxlsx-default--zero-sidecar-clutter" aria-label="Link to “Inside .md.xlsx (Default — Zero Sidecar Clutter)”">#</a></h2>
+<p>By default, SheetMD stores project metadata inside Excel's native <strong>Custom XML Parts</strong> (<code>customXml/item*.xml</code>, namespace <code>https://sheetmd.org/ns/1</code>), saved atomically whenever Excel saves the workbook:</p>
+<div class="table"><table><thead><tr><th scope="col">Logical Path</th><th scope="col">Encoding</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>sheetmd-readme.txt</code></td><td>Plain CDATA</td><td>Human unzip guide &amp; AI agent safety instructions</td></tr><tr><td><code>markdown/&lt;link-id&gt;.md</code></td><td>Plain CDATA</td><td>Clean, readable agreed Markdown copy (for manual unzip &amp; zero-setup AI tools like Copilot)</td></tr><tr><td><code>project.json</code></td><td>Deflate</td><td>Workbook ID, linked sheets, and relative Markdown paths</td></tr><tr><td><code>accepted/&lt;link-id&gt;.json</code></td><td>Deflate</td><td>Last agreed 3-way base (<code>text</code> + <code>rows</code>)</td></tr><tr><td><code>history/&lt;session&gt;.jsonl</code></td><td>Deflate</td><td>Append-only, hash-chained transaction log per session</td></tr><tr><td><code>styles.json</code></td><td>Deflate</td><td>Optional document typography &amp; colour preferences</td></tr><tr><td><code>draft/&lt;link-id&gt;.md</code></td><td>Deflate</td><td>Unapproved draft Markdown (if any)</td></tr></tbody></table></div>
+<h2 id="optional-req-folder-mode-for-git-workflows">Optional <code>.req/</code> Folder Mode (For Git Workflows)<a class="here" href="#optional-req-folder-mode-for-git-workflows" aria-label="Link to “Optional .req/ Folder Mode (For Git Workflows)”">#</a></h2>
+<p>Run <code>npx sheetmd unpack Plan.md.xlsx</code> to store the exact same project files in <code>.req/&lt;workbook&gt;/</code> beside the workbook so Git can diff and branch them cleanly. Run <code>npx sheetmd pack Plan.md.xlsx</code> to pack them back inside <code>.md.xlsx</code> at any time.</p>
+<h2 id="tamper-evident-stamps-lone-edit-detection">Tamper-Evident Stamps (Lone-Edit Detection)<a class="here" href="#tamper-evident-stamps-lone-edit-detection" aria-label="Link to “Tamper-Evident Stamps (Lone-Edit Detection)”">#</a></h2>
+<p>Each linked Markdown file carries inline YAML comments on lines it already has, preserving full compatibility with standard YAML front-matter parsers:</p>
+<div class="code"><pre tabindex="0"><code>---
+excel: Plan.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
+sheet: Risks
+id: ID  # stamp 4f2a9c81d0e35b7a11c2d3e4 by claude-code
+---</code></pre></div>
+<p>The stamp is the first 24 hex chars of SHA-256 over the undressed file text. Any program that edits the Markdown directly without re-signing leaves the stamp broken (<code>edited</code>), immediately alerting reviewers, hooks, and CI checks.</p>
+<h2 id="hash-chained-audit-trail">Hash-Chained Audit Trail<a class="here" href="#hash-chained-audit-trail" aria-label="Link to “Hash-Chained Audit Trail”">#</a></h2>
+<p>Each transaction in <code>history/&lt;session&gt;.jsonl</code> records <code>id</code>, <code>at</code>, <code>session</code>, <code>author</code>, <code>machine</code>, <code>from</code>, <code>link</code>, <code>changes</code>, <code>prev</code> (previous transaction hash), and <code>hash</code>. Running <code>verify()</code> detects missing or modified entries.</p>
+<h2 id="deduplicated-backups--external-history-optional">Deduplicated Backups &amp; External History (Optional)<a class="here" href="#deduplicated-backups--external-history-optional" aria-label="Link to “Deduplicated Backups &amp; External History (Optional)”">#</a></h2>
+<p>Beside <code>Plan.md.xlsx</code>, hosts may keep:</p>
+<ul><li><code>Plan.history.jsonl.gz</code> — External append-only mirror of all history entries.</li><li><code>Plan.backups.zip</code> — Content-addressed ZIP deduplicating unchanged OOXML parts across 30 days of snapshots (openable by <code>core/vault.mjs</code>).</li></ul>
+      </article>
+      <div class="near"><a class="prev" href="../../spec/protocol/"><small>Back</small>Comparing changes</a><a class="next" href="../../spec/git/"><small>Next</small>Git</a></div>
+      <p class="fix"><a href="https://github.com/sheetmd/sheetmd/edit/main/spec/STORAGE.md" target="_blank" rel="noopener">Edit this page<span class="vh"> (opens in a new tab)</span></a><a href="https://github.com/sheetmd/sheetmd/issues/new" target="_blank" rel="noopener">Tell us what’s wrong or missing<span class="vh"> (opens in a new tab)</span></a></p>
+    </main>
+    <aside id="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#inside-mdxlsx-default--zero-sidecar-clutter">Inside <code>.md.xlsx</code> (Default — Zero Sidecar Clutter)</a></li><li><a href="#optional-req-folder-mode-for-git-workflows">Optional <code>.req/</code> Folder Mode (For Git Workflows)</a></li><li><a href="#tamper-evident-stamps-lone-edit-detection">Tamper-Evident Stamps (Lone-Edit Detection)</a></li><li><a href="#hash-chained-audit-trail">Hash-Chained Audit Trail</a></li><li><a href="#deduplicated-backups--external-history-optional">Deduplicated Backups &amp; External History (Optional)</a></li></ul></aside>
+  </div>
+  <footer><div><span>An initiative of <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift<span class="vh"> (opens in a new tab)</span></a>. Apache-2.0.</span><span>Product names belong to their owners, who don’t necessarily endorse SheetMD.</span></div></footer>
+</body>
+</html>
