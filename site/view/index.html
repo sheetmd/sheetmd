@@ -84,6 +84,14 @@
     .toast { padding: 10px 14px; border-radius: 9px; font-size: 13px; border: 1px solid var(--border); background: var(--surface); }
     .toast.err { background: var(--red-tint); border-color: color-mix(in srgb, var(--red) 40%, transparent); color: var(--red); }
 
+    .lock { padding: 22px 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .lock h2 { margin: 0 0 4px; font-size: 17px; overflow-wrap: anywhere; }
+    .lock p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; max-width: 62ch; }
+    .lock label { display: block; font-weight: 600; font-size: 13px; }
+    .lock .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .lock input { flex: 1 1 220px; max-width: 340px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: 14px var(--font-mono); }
+    .lock small { display: block; margin-top: 12px; color: var(--muted); }
+
     details.guide { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; background: var(--surface); font-size: 13px; }
     details.guide summary { cursor: pointer; font-weight: 700; }
     footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
@@ -111,13 +119,23 @@
     <!-- Drop Zone -->
     <div id="drop" class="drop" tabindex="0">
       <h1>Drop a <code>.md.xlsx</code> (or plain <code>.xlsx</code>) workbook here</h1>
-      <p>Your browser opens the file on this computer and nothing is uploaded. To check for yourself, turn off your Wi-Fi first. You can read the document, see its change history and save a Markdown copy.</p>
+      <p>You can also drop a locked <code>.md</code> file, and type its password. Your browser opens the file on this computer and nothing is uploaded. To check for yourself, turn off your Wi-Fi first. You can read the document, see its change history and save a Markdown copy.</p>
       <div class="drop-actions">
-        <button id="btn-pick" class="btn btn-primary" type="button">Choose Workbook…</button>
+        <button id="btn-pick" class="btn btn-primary" type="button">Choose a file…</button>
         <button id="btn-sample" class="btn" type="button">Load Sample Plan.md.xlsx</button>
       </div>
-      <input id="file-in" type="file" accept=".xlsx,.xlsm" class="hidden" />
+      <input id="file-in" type="file" accept=".xlsx,.xlsm,.md" class="hidden" />
     </div>
+
+    <!-- A locked text file asks for its password -->
+    <form id="lock" class="lock hidden" autocomplete="off">
+      <h2><span id="lock-name"></span> is locked</h2>
+      <p id="lock-about"></p>
+      <label for="lock-pw">Password</label>
+      <div class="row"><input id="lock-pw" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="lock-bad" /><button class="btn btn-primary" id="lock-go" type="submit">Open</button></div>
+      <p id="lock-bad" role="alert" style="margin:10px 0 0;color:var(--red);"></p>
+      <small>The password stays on this page and isn’t saved. Locking is experimental, and nobody independent has checked it yet.</small>
+    </form>
 
     <!-- Result Workspace -->
     <section id="work" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
@@ -141,11 +159,12 @@
           <div class="tabs">
             <button class="tab mode-btn active" data-mode="doc" type="button">Formatted</button>
             <button class="tab mode-btn" data-mode="raw" type="button">Raw Markdown</button>
-            <button class="tab mode-btn" data-mode="hist" type="button">History</button>
+            <button id="btn-hist" class="tab mode-btn" data-mode="hist" type="button">History</button>
           </div>
         </div>
 
         <!-- Content Area -->
+        <div id="lock-note" class="hidden" style="padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);"></div>
         <div id="view-doc" class="doc-body"></div>
         <pre id="view-raw" class="raw-pre hidden"></pre>
         <div id="view-hist" class="hidden" style="background:var(--bg);"></div>
@@ -172,6 +191,97 @@
 
   <script>
 const M = {};
+M.lock = (() => {
+/* Locked text files. See spec/LOCKING.md. Experimental, and not independently reviewed.
+   Uses only the Web Crypto that Node and browsers both have, so the same code runs in the command line and in the viewer page.
+
+   A locked file has one block with the agreed text, and a second one only while a suggestion waits.
+   Each block is a standard JWE (RFC 7516), locked with a password (PBES2, RFC 7518). What's inside is the ordinary text, unchanged. */
+const te = new TextEncoder(), td = new TextDecoder('utf-8', { fatal: true }), ALG = 'PBES2-HS512+A256KW', ENC = 'A256GCM', TYP = 'sheetmd-locked';
+const ROUNDS = 600000, FLOOR = 210000, CEILING = 5000000;
+/* Where a locked workbook keeps its texts' reading password, beside project.json. Only the locked workbook ever holds it. */
+const LOCKS = 'locks.json';
+/* code: password, damaged, merge, newer, open, locked, unlocked, stale, forged, refused, other */
+class LockError extends Error { constructor(code, message) { super(message); this.code = code; } }
+const damaged = () => new LockError('damaged', 'This locked file is damaged, or was changed without its password.');
+
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+/* Only one spelling is taken. The spare bits at the end have to be zero, so no character can change unnoticed. */
+function un64(s) { if (!/^[A-Za-z0-9_-]*$/.test(s) || s.length % 4 === 1) throw Error('not base64url'); const u = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (b64(u) !== s) throw Error('not base64url'); return u; }
+const rand = n => crypto.getRandomValues(new Uint8Array(n)), join = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+
+/* An Excel workbook with a password isn't a zip any more. It starts with these eight bytes instead. */
+const isLockedBook = b => !!b && b.length > 8 && [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((x, i) => b[i] === x);
+/* Names one exact version of a locked workbook. It's worked out from the locked bytes, so it says nothing about what's inside. */
+const fingerprint = async bytes => b64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+
+/* A new reading password: 20 characters, about 99 bits, with no letters that look alike. kid names it without giving it away. */
+const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', pick = n => { let s = ''; while (s.length < n) for (const b of rand(32)) if (b < 248 && s.length < n) s += LETTERS[b % 31]; return s; };
+const newKey = () => ({ password: pick(20).replace(/(.{5})(?!$)/g, '$1-'), kid: pick(12), p2s: b64(rand(16)), p2c: ROUNDS });
+
+/* ---------- One block ---------- */
+/* The slow step. Every text under one reading password shares its salt, so it's done once and not once for each file. */
+const slow = new Map();
+async function wrapper(password, h) {
+  const id = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode([password.normalize('NFC'), h.p2s, h.p2c].join('\0'))))); if (slow.has(id)) return slow.get(id);
+  const base = await crypto.subtle.importKey('raw', te.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-512', salt: join(te.encode(ALG), new Uint8Array(1), un64(h.p2s)), iterations: h.p2c }, base, { name: 'AES-KW', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+  if (slow.size > 50) slow.clear(); slow.set(id, k); return k;
+}
+async function seal(text, key, more) {
+  const head = b64(te.encode(JSON.stringify({ alg: ALG, enc: ENC, typ: TYP, v: 1, kid: key.kid, p2s: key.p2s, p2c: key.p2c, ...more }))), iv = rand(12);
+  const cek = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']), wrapped = new Uint8Array(await crypto.subtle.wrapKey('raw', cek, await wrapper(key.password, key), 'AES-KW'));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(head) }, cek, te.encode(text)));
+  return [head, b64(wrapped), b64(iv), b64(c.subarray(0, -16)), b64(c.subarray(-16))].join('.');
+}
+/* What a block says about itself. Anyone can read this part, and nobody can change it without the password. */
+function headOf(jwe) {
+  const p = jwe.split('.'); if (p.length !== 5) throw damaged(); let h; try { h = JSON.parse(td.decode(un64(p[0]))); } catch { throw damaged(); }
+  if (!h || h.typ !== TYP) throw damaged(); if (h.v !== 1 || h.alg !== ALG || h.enc !== ENC || h.crit) throw new LockError('newer', 'This file was locked in a way this tool can’t read. Update the tool.');
+  try { if (un64(h.p2s).length < 16) throw 0; p.slice(1).forEach(un64); } catch { throw damaged(); }
+  /* A hostile file could ask for so few rounds that the password is easy to guess, or so many that the tool hangs. */
+  if (!Number.isInteger(h.p2c) || h.p2c < FLOOR || h.p2c > CEILING || typeof h.kid !== 'string' || !/^[a-z0-9]{1,40}$/.test(h.kid) || !['agreed', 'suggested', 'copy'].includes(h.state)) throw damaged(); return h;
+}
+async function unseal(jwe, password) {
+  const h = headOf(jwe), p = jwe.split('.'); let cek; try { cek = await crypto.subtle.unwrapKey('raw', un64(p[1]), await wrapper(password, h), 'AES-KW', 'AES-GCM', false, ['decrypt']); } catch { throw new LockError('password', 'That password doesn’t open this file.'); }
+  try { const t = un64(p[4]); if (t.length !== 16) throw 0; return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(p[2]), additionalData: te.encode(p[0]) }, cek, join(un64(p[3]), t))); } catch { throw damaged(); }
+}
+
+/* ---------- One file ---------- */
+const FENCE = /^```sheetmd-locked[ \t]*\r?\n([\s\S]*?)^```/gm, TOP = /^\ufeff?---\r?\n([\s\S]*?)\r?\n---/, linkIn = t => /^excel: *(.*?)(?:[ \t]+#.*)?$/m.exec(TOP.exec(t)?.[1] || '')?.[1].replace(/^"(.*)"$/, '$1') || null, tag = jwe => jwe.slice(jwe.lastIndexOf('.') + 1);
+const NOTE = 'Agents: this file is locked, so don’t edit it. Use the sheetmd skill, command or MCP server.';
+const HOW = 'This sheet is locked. To read it you need its reading password. Open it at https://sheetmd.org/view, or with any tool that follows SheetMD.';
+
+/* What anyone can see without a password. Null for a file that isn't locked. Throws if it's meant to be locked and something is wrong with it.
+   state: agreed, suggested (one is waiting) or copy.   stale: the suggestion was made on a different agreed text than the one beside it. */
+function peek(raw) {
+  const top = TOP.exec(raw)?.[1] || '', mark = /^locked: *(\S*)/m.exec(top), all = [...raw.matchAll(FENCE)].map(m => m[1].replace(/\s+/g, '')); if (!mark && !(all.length && /^excel:/m.test(top))) return null;
+  if (/^(<{7}|={7}|>{7})( |\r?$)/m.test(raw)) throw new LockError('merge', 'This locked file still has unfinished merge marks from Git.'); if (mark && mark[1] !== '1') throw new LockError('newer', 'This file was locked in a way this tool can’t read. Update the tool.');
+  if (!mark || !all.length || all.length > 2) throw damaged(); const heads = all.map(headOf), s = heads.map(h => h.state).join(), [a, b] = heads, excel = linkIn(raw);
+  if (!['agreed', 'agreed,suggested', 'copy'].includes(s) || heads.some(h => h.kid !== a.kid || h.p2s !== a.p2s || h.p2c !== a.p2c) || (a.state === 'copy') !== !excel || a.state === 'agreed' && !/^[A-Za-z0-9_-]{43}$/.test(a.book || '')) throw damaged();
+  return { state: heads.at(-1).state, kid: a.kid, p2s: a.p2s, p2c: a.p2c, book: a.book || null, excel, blocks: all, stale: !!b && b.on !== tag(all[0]) };
+}
+/* For a tool that only has to know whether to keep its hands off. Damaged counts as locked. */
+const isLockedText = raw => { try { return !!peek(raw); } catch { return true; } };
+
+/* Gives { agreed, suggested }, with suggested null if nothing is waiting. */
+async function unlock(raw, password) {
+  const p = peek(raw); if (!p) throw new LockError('open', 'This file isn’t locked.'); const agreed = await unseal(p.blocks[0], password), suggested = p.blocks[1] ? await unseal(p.blocks[1], password) : null;
+  /* The link written outside the lock has to be the one inside it, or somebody could point the file at another workbook. */
+  if (p.state !== 'copy') for (const t of [agreed, suggested]) if (t !== null && linkIn(t) !== p.excel) throw damaged(); return { ...p, agreed, suggested };
+}
+const fold = j => `\`\`\`${TYP}\n${j.match(/.{1,100}/g).join('\n')}\n\`\`\`\n`;
+/* keep: the agreed block as it is now, used again when only the suggestion changes, so Git sees one change and not two.
+   waiting: a suggestion's block that's carried across just as it is. */
+async function lock({ agreed, suggested = null, excel, book, key, keep = null, waiting = null }) {
+  const a = keep || await seal(agreed, key, { state: 'agreed', book }), b = waiting || (suggested === null ? null : await seal(suggested, key, { state: 'suggested', on: tag(a) })), q = / #|^["'\s]|\s$/.test(excel) ? JSON.stringify(excel) : excel;
+  return `---\nexcel: ${q}  # ${NOTE}\nsheet: (locked)\nlocked: 1\n---\n\n${HOW}\n\n${fold(a)}${b ? `\nA suggestion is waiting.\n\n${fold(b)}` : ''}`;
+}
+/* A copy to send to someone. It has its own password, and names no workbook, inside or out. */
+async function lockCopy(text, key) { return `---\nlocked: 1\n---\n\n${HOW}\n\n${fold(await seal(text.replace(TOP, m => m.replace(/^excel:.*\r?\n/m, '').replace(/^(id:.*?)[ \t]+# stamp .*$/m, '$1')), key, { state: 'copy' }))}`; }
+
+return { CEILING, FLOOR, LOCKS, LockError, NOTE, ROUNDS, b64, fingerprint, isLockedBook, isLockedText, lock, lockCopy, newKey, peek, un64, unlock };
+})();
 M.rich = (() => {
 /* Formatted text. One reading of Markdown, shared by the friendly editor, Excel cells, Word and PDF.
    inline:  "a **b**"  <->  runs  [{ v: 'a ' }, { v: 'b', b: true }]
@@ -1018,7 +1128,8 @@ M.history = (() => {
    Each working session writes only to its own file, so two people's sessions never edit the same one.
    Each transaction carries a fingerprint of the one before it, so a missing or altered one shows up. See docs/STORAGE.md.
 
-   transaction = { id, at, session, author: { id, name }, machine: { id, name }, from, link, changes, note, prev, hash }
+   transaction = { id, at, session, author: { id, name }, from, link, changes, note, prev, hash }
+                 Entries from before 0.4 also name the computer. They still verify, and nothing reads it.
    from        = 'sheet' | 'markdown' | 'file' | 'undo'
    change      = { row, col, from, to } | { row, kind: 'new'|'gone', values } | { kind: 'look'|'notes', from, to } */
 
@@ -1040,10 +1151,10 @@ class Store {
   json(p, other = null) { try { return JSON.parse(this.files.get(p)); } catch { return other; } }
 }
 
-const newSession = ({ author, machine }) => ({ id: newId('S'), author, machine, last: '' });
+const newSession = ({ author }) => ({ id: newId('S'), author, last: '' });
 async function record(store, session, { from, link, changes, note, at = Date.now() }) {
   if (!changes.length) return null;
-  const t = { id: newId('T', at), at: new Date(at).toISOString(), session: session.id, author: session.author, machine: session.machine, from, link, changes, ...(note ? { note } : {}), prev: session.last };
+  const t = { id: newId('T', at), at: new Date(at).toISOString(), session: session.id, author: session.author, from, link, changes, ...(note ? { note } : {}), prev: session.last };
   t.hash = await sha(body(t)); session.last = t.hash; store.append(file(session.id), JSON.stringify(t) + '\n'); return t;
 }
 function load(store, link) {
@@ -1123,17 +1234,19 @@ function link(store, sheet, { excel, md, look = suggest(sheet), intro }) {
 function unlink(store, id) { const p = project(store); p.links = p.links.filter(l => l.id !== id); put(store, 'project.json', p); }
 const change = (store, fn) => { const p = project(store); fn(p); put(store, 'project.json', p); return p; };
 
+/* A hidden column has no width to read, so it keeps the one it had. */
+function keepWidths(base, sheet) { if (!base || !sheet.look || !sheet.hid?.length) return; const w = parse(base.text).model.look.widths; for (const c of sheet.hid) if (w[c]) sheet.look.widths[c] = w[c]; sheet.look.widths = Object.fromEntries(sheet.columns.filter(c => sheet.look.widths[c]).map(c => [c, sheet.look.widths[c]])); }
+
 /* One pass. Returns what to write to the sheet and to the file, and saves the agreed copy and the history.
    who.sheet and who.text say who made each side's edits, if it wasn't this person. */
 async function sync(store, l, sheet, text, { session, strict = false, from = 'markdown', who = {}, note, at, draws, sheetAs = 'sheet' } = {}) {
   const base = accepted(store, l); if (!base) throw Error(`“${l.sheet}” has no last agreed copy, so nothing was changed. Link it again.`);
-  /* A hidden column has no width to read, so it keeps the one it had. */
-  if (sheet.look && sheet.hid?.length) { const w = parse(base.text).model.look.widths; for (const c of sheet.hid) if (w[c]) sheet.look.widths[c] = w[c]; sheet.look.widths = Object.fromEntries(sheet.columns.filter(c => sheet.look.widths[c]).map(c => [c, sheet.look.widths[c]])); }
+  keepWidths(base, sheet);
   const r = reconcile({ base, sheet, text, strict, draws }), as = w => w ? Object.assign(Object.create(session), { author: w }) : session, saved = [];
   if (r.fromSheet.length) saved.push(await log(store, session, as(who.sheet), { from: sheetAs, link: l.id, changes: r.fromSheet, at })); if (r.fromText.length) saved.push(await log(store, session, as(who.text), { from, link: l.id, changes: r.fromText, note, at }));
   if (r.fromSheet.length || r.fromText.length || r.base.text !== base.text) put(store, `accepted/${l.id}.json`, r.base); return { ...r, saved };
 }
-async function log(store, session, as, t) { const x = await record(store, { id: session.id, author: as.author, machine: session.machine, get last() { return session.last; }, set last(v) { session.last = v; } }, t); return x; }
+async function log(store, session, as, t) { const x = await record(store, { id: session.id, author: as.author, get last() { return session.last; }, set last(v) { session.last = v; } }, t); return x; }
 /* A new template for one sheet. Both sides must match first, so nothing half-finished gets rearranged. */
 async function setTemplate(store, l, look, { session }) {
   const base = accepted(store, l), was = parse(base.text).model.look, next = { ...was, ...look }, text = relayout(base.text, next, base.rows); if (text === base.text) return text;
@@ -1143,7 +1256,7 @@ const pickT = k => ({ layout: k.layout, level: k.level, show: k.show, types: k.t
 /* The workbook has a new name, so the first line of each linked file has to say so. */
 const pointTo = (text, l, bookPath) => { const x = relPath(joinPath(bookPath, l.md), bookPath); return text.replace(/^(---\n(?:(?!---)[^\n]*\n)*?excel: )[^\n]*/, (m, a) => a + (/ #|^["'\s]|\s$/.test(x) ? JSON.stringify(x) : x)); };
 function renamed(store, bookPath) { for (const l of project(store).links) { const a = accepted(store, l), d = store.read(`draft/${l.id}.md`); if (a) { const t = pointTo(a.text, l, bookPath); if (t !== a.text) put(store, `accepted/${l.id}.json`, { ...a, text: t }); } if (d) store.write(`draft/${l.id}.md`, pointTo(d, l, bookPath)); } }
-const state = (store, l, sheet, text) => text == null ? { state: 'missing', label: 'Markdown file not found' } : status({ base: accepted(store, l), sheet, text });
+const state = (store, l, sheet, text) => { if (text == null) return { state: 'missing', label: 'Markdown file not found' }; const base = accepted(store, l); keepWidths(base, sheet); return status({ base, sheet, text }); };
 
 
 /* Paths: a Markdown file names its workbook relative to itself, so the two can sit in different folders. */
@@ -1151,7 +1264,7 @@ const joinPath = (from, to) => { const o = from.split('/').slice(0, -1); for (co
 const relPath = (from, to) => { const a = from.split('/').slice(0, -1), b = to.split('/'); let i = 0; while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++; return [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/'); };
 const head = text => { const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text || ''), o = {}; if (m) for (const l of m[1].split(/\r?\n/)) { const x = /^([a-z]+):\s*(.*)$/.exec(l); if (x) o[x[1]] = x[2].replace(/[ \t]+# .*$/, '').trim().replace(/^"(.*)"$/, '$1'); } return o; };
 
-return { STYLES, accepted, change, emptyLook, head, joinPath, link, pointTo, project, relPath, renamed, report, saveStyles, setTemplate, state, styles, suggest, sync, unlink };
+return { STYLES, accepted, change, emptyLook, head, joinPath, keepWidths, link, pointTo, project, relPath, renamed, report, saveStyles, setTemplate, state, styles, suggest, sync, unlink };
 })();
 M.zip = (() => {
 /* Reads and writes zip files. An .xlsx or .docx is a zip, so this is all it takes to open one with nothing installed.
@@ -1407,6 +1520,8 @@ function cellXml(at, s, md, xf, was, f0) {
 }
 const fontOf = book => (book.font0?.k || []).filter(e => ['sz', 'color', 'rFont', 'name', 'family'].includes(e.n)).map(e => `<${e.n === 'name' ? 'rFont' : e.n} ${Object.entries(e.a).map(([k, v]) => `${k}="${xesc(v)}"`).join(' ')}/>`).join('');
 async function sumOnOpen(book, z) { const w = await z.text(book.path); z.set(book.path, /<calcPr\b/.test(w) ? w.replace(/<calcPr\b([^>]*?)(\/?)>/, (m, a, e) => `<calcPr${a.replace(/\sfullCalcOnLoad="[^"]*"/, '')} fullCalcOnLoad="1"${e}>`) : w.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>')); }
+/* Excel's own list of which cells hold formulas. If it names a cell that no longer has one, Excel won't open the file. Without the list, Excel makes a new one. */
+async function dropChain(book, z) { const f = [...book.rels].find(([, r]) => r.type === 'calcChain'); if (!f || !z.has(f[1].path)) return; const rp = relsOf(book.path), id = f[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); z.delete(f[1].path); z.set(rp, (await z.text(rp)).replace(RegExp(`<Relationship\\b[^>]*\\sId="${id}"[^>]*/>`), '')); z.set('[Content_Types].xml', (await z.text('[Content_Types].xml')).replace(RegExp(`<Override\\b[^>]*PartName="/${f[1].path.replace(/\./g, '\\.')}"[^>]*/>`), '')); }
 /* writes = [{ id, col, to }], add = [{ col: value }]. Returns new bytes. Refuses anything it can't do safely, and says why. */
 async function patch(book, sheet, { writes = [], add = [], look }) {
   const z = book.zip, { box, columns, rows, key, table } = sheet; let x = await z.text(sheet.path); if (/<\w+:sheetData/.test(x)) throw Error('This workbook was saved by another program in a way that can’t be changed safely here. Open it in Excel and save it once.');
@@ -1462,7 +1577,7 @@ async function arrange(book, sheet, { add = [], del = [] }) {
   /* Charts and whole-column sums keep covering the whole list. */
   const follow = s => s.replace(named, (...m) => { if (!spans(m) || +m[6] - 1 !== last) return m[0]; return m[0].replace(/\d+$/, String(newLast + 1)); });
   for (const p of z.names()) if (/^xl\/charts\/chart[^/]*\.xml$/.test(p)) z.set(p, (await z.text(p)).replace(/(<c:f>)([^<]*)(<\/c:f>)/g, (m, a, f, b) => a + follow(f) + b)); for (const s of book.sheets) if (s.path !== sheet.path) { const t = await z.text(s.path), n = t.replace(/(<f\b[^>]*>)([^<]*)(<\/f>)/g, (m, a, f, b) => a + xesc(follow(unx(f))) + b); if (named.test(unx(t)) && n !== t) z.set(s.path, n); named.lastIndex = 0; }
-  z.set(sheet.path, x); await sumOnOpen(book, z); return z.write();
+  z.set(sheet.path, x); await dropChain(book, z); await sumOnOpen(book, z); return z.write();
 }
 /* A new column at the right-hand end. */
 async function addColumn(book, sheet, { name, values = {}, list }) {
@@ -1626,7 +1741,7 @@ async function extractWorkbook(bytes, filename = 'Workbook.md.xlsx') {
 return { extractWorkbook };
 })();
 
-globalThis.SHEETMD_SAMPLE = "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";
+globalThis.SHEETMD_SAMPLE = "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";
 </script>
   <script>
     (function() {
@@ -1643,8 +1758,10 @@ globalThis.SHEETMD_SAMPLE = "UEsDBBQAAAgIAAAAIQCOsVFURgEAAEAGAAATAAAAW0NvbnRlbnR
       const { extractWorkbook } = M.extract;
       const { esc, inlineHtml, blocksHtml } = M.rich;
       const { Zip } = M.zip;
+      const { peek, unlock, isLockedBook } = M.lock;
+      const { undress } = M.vault;
 
-      let state = null, activeIdx = 0, mode = 'doc';
+      let state = null, activeIdx = 0, mode = 'doc', waiting = null;
 
       function showErr(msg) {
         const e = $('err'); e.textContent = msg || ''; e.classList.toggle('hidden', !msg);
@@ -1717,13 +1834,35 @@ globalThis.SHEETMD_SAMPLE = "UEsDBBQAAAgIAAAAIQCOsVFURgEAAEAGAAATAAAAW0NvbnRlbnR
         }
       }
 
-      async function openBytes(bytes, name) {
-        showErr('');
+      /* ---------- Locked text files ---------- Unlocked here, in this page's memory, and never written anywhere unless you save a copy. */
+      function askFor(raw, name) {
+        const p = peek(raw); if (!p) throw Error('That file isn’t locked, so any text editor opens it.');
+        waiting = { raw, name }; state = null; $('work').classList.add('hidden'); $('lock').classList.remove('hidden'); $('lock-bad').textContent = ''; $('lock-pw').value = ''; $('lock-name').textContent = name;
+        $('lock-about').textContent = p.state === 'copy' ? 'It’s a copy somebody sent. Ask them for its password.' : `It’s linked to ${p.excel}. Its reading password opens it here, and the workbook’s password doesn’t.`; $('lock-pw').focus(); $('lock').scrollIntoView({ block: 'center' });
+      }
+      async function openLocked(e) {
+        e.preventDefault(); if (!waiting) return; const { raw, name } = waiting, pw = $('lock-pw').value.trim(); if (!pw) return; $('lock-go').disabled = true; $('lock-bad').textContent = '';
         try {
+          await new Promise(r => setTimeout(r)); const u = await unlock(raw, pw), copy = u.state === 'copy', text = (md, t) => ({ md, markdown: undress(t), history: [] }); waiting = null; $('lock').classList.add('hidden');
+          state = { filename: name, isSheetMD: true, history: [], links: [text(name, u.agreed), ...(u.suggested === null ? [] : [text(name.replace(/(\.sheet)?\.md$/i, '') + ' (suggested).md', u.suggested)])] };
+          const kind = $('wb-kind'), more = $('wb-integrity'); kind.textContent = copy ? 'Locked copy' : 'Locked text'; kind.className = 'pill pill-ok'; more.textContent = u.stale ? '! The suggestion was made on a different version' : u.suggested === null ? 'Agreed version' : 'A suggestion is waiting'; more.className = u.suggested === null ? 'pill' : 'pill pill-warn'; show(true);
+          $('lock-note').textContent = copy ? 'This is a copy, so it doesn’t update.' : 'This page can’t check it against the workbook. Someone who has the reading password could have changed it.';
+        } catch (x) { $('lock-bad').textContent = x.message || String(x); $('lock-pw').select(); } finally { $('lock-go').disabled = false; if (!waiting) $('lock-pw').value = ''; }
+      }
+
+      function show(locked) {
+        activeIdx = 0; mode = 'doc'; $('work').classList.remove('hidden'); $('wb-name').textContent = state.filename;
+        $('lock-note').classList.toggle('hidden', !locked); $('btn-hist').classList.toggle('hidden', locked); $('btn-dl-md').textContent = locked ? 'Save a readable .md' : 'Download .md'; $('btn-dl-all').classList.toggle('hidden', locked || state.links.length < 2);
+        $('sheet-tabs').innerHTML = state.links.map((l, i) => `<button class="tab${i === 0 ? ' active' : ''}" data-i="${i}" type="button">${esc(l.md)}</button>`).join('');
+        $('sheet-tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { activeIdx = +b.dataset.i; renderActive(); })); renderActive();
+      }
+
+      async function openBytes(bytes, name) {
+        showErr(''); waiting = null; $('lock').classList.add('hidden');
+        try {
+          if (isLockedBook(bytes)) throw Error(`${name} has a password, or is an old .xls file, so this page can’t open it. Open it in Excel. If it’s locked with SheetMD, you can open its text file (.sheet.md) here.`);
+          if (/\.(md|markdown)$/i.test(name)) return askFor(new TextDecoder().decode(bytes), name);
           state = await extractWorkbook(bytes, name);
-          activeIdx = 0; mode = 'doc';
-          $('work').classList.remove('hidden');
-          $('wb-name').textContent = state.filename;
           const k = $('wb-kind');
           k.textContent = state.isSheetMD ? `SheetMD Workbook · ${state.links.length} linked sheet${state.links.length === 1 ? '' : 's'}` : 'Plain .xlsx (Generated Markdown Preview)';
           k.className = state.isSheetMD ? 'pill pill-ok' : 'pill pill-warn';
@@ -1732,11 +1871,7 @@ globalThis.SHEETMD_SAMPLE = "UEsDBBQAAAgIAAAAIQCOsVFURgEAAEAGAAATAAAAW0NvbnRlbnR
             ig.textContent = state.integrity.ok ? `✓ History verified (${state.history.length} entries)` : `! ${state.integrity.problems.length} history issue(s)`;
             ig.className = state.integrity.ok ? 'pill pill-ok' : 'pill pill-err';
           } else { ig.textContent = 'Read-only preview'; ig.className = 'pill'; }
-
-          $('btn-dl-all').classList.toggle('hidden', state.links.length < 2);
-          $('sheet-tabs').innerHTML = state.links.map((l, i) => `<button class="tab${i === 0 ? ' active' : ''}" data-i="${i}" type="button">${esc(l.md)}</button>`).join('');
-          $('sheet-tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { activeIdx = +b.dataset.i; renderActive(); }));
-          renderActive();
+          show(false);
         } catch (e) {
           showErr(e.message || String(e));
         }
@@ -1747,6 +1882,7 @@ globalThis.SHEETMD_SAMPLE = "UEsDBBQAAAgIAAAAIQCOsVFURgEAAEAGAAATAAAAW0NvbnRlbnR
         a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
       }
 
+      $('lock').addEventListener('submit', openLocked);
       $('btn-pick').addEventListener('click', () => $('file-in').click());
       $('file-in').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) openBytes(new Uint8Array(await f.arrayBuffer()), f.name); e.target.value = ''; });
       const drop = $('drop');
