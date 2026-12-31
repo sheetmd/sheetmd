@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp b8012af108c530f67b9a9aac
+id: ID  # stamp 479d52027da35757a1cfebee by Claude
 ---
 
 # Tasks
@@ -213,6 +213,16 @@ sheetmd open, the connector and the skill. Needs version 0.4.0 on npm
 A line at the top, and a checklist before the first file
 
 <!-- end T-23 -->
+
+## T-24 — Lock a workbook and its text files with a password
+
+- **Area:** Command line
+- **Status:** In review
+- **Who:**
+
+Experimental. Needs an independent security review, and tests on Mac and Linux
+
+<!-- end T-24 -->
 
 <!-- excel
 layout: items, heading 2

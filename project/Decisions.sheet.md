@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Decisions
-id: ID  # stamp 80b3b31c5b286c44f68741e6 by Claude
+id: ID  # stamp 53bcf71b1087a948f3b6d171 by Claude
 ---
 
 # Decisions
@@ -104,6 +104,15 @@ Changes get reviewed, and the spec is never copied
 One file to open, and it tests a workbook with several links
 
 <!-- end D-11 -->
+
+## D-12 — A project can lock its files with a password. This is an exception to D-02, only for projects that turn it on
+
+- **Status:** Agreed
+- **Where it’s written:** spec/LOCKING.md
+
+Anyone who can see a repository can read what’s in it, and some projects can’t allow that
+
+<!-- end D-12 -->
 
 <!-- excel
 layout: items, heading 2
