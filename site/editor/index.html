@@ -26,6 +26,7 @@
   <button type="button" id="theme" class="ib"></button>
   <button type="button" id="help" class="ib" title="About this editor" aria-label="About this editor" data-i="help"></button>
 </header>
+<section id="note" aria-label="Where your files are" hidden></section>
 <div id="strip" hidden></div>
 <main id="app">
   <aside id="side" aria-label="Files, changes and history">
@@ -73,13 +74,13 @@
       <h2>Edit a spreadsheet and its text file side by side</h2>
       <p>Change either one and the other follows. Every change is checked first, and you can see who made it.</p>
       <div class="go"><button type="button" id="wGuide" class="btn main">Show me how it works</button><button type="button" id="wOpen" class="btn">Open your own files…</button></div>
-      <p class="hint">Or drag files or a folder into this window. Excel workbooks (.xlsx, .xlsm) and text files (.md, .txt, .csv) can be edited.<br>Your files stay in this browser. Nothing is uploaded.</p>
+      <p class="hint">Or drag files or a folder into this window. Excel workbooks (.xlsx, .xlsm) and text files (.md, .txt, .csv) can be edited.</p>
       <p class="hint"><button type="button" id="wSample" class="lk">Open a finished sample project instead</button></p>
     </div>
   </section>
 </main>
 <footer id="status">
-  <button type="button" id="state" class="state" hidden></button><span id="where"></span><span class="grow"></span><span id="saved" role="status"></span>
+  <button type="button" id="state" class="state" hidden></button><span id="where"></span><span class="grow"></span><span id="saved" role="status"></span><button type="button" id="priv" class="lk" aria-controls="note">Privacy</button>
 </footer>
 <nav id="tabs" aria-label="Panes">
   <button type="button" data-go="files" data-i="folder" data-s="18"><span>Files</span></button>

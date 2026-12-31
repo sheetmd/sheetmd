@@ -15,7 +15,7 @@ import { extractWorkbook } from '../core/extract.mjs';
 import { guardFiles, PATHS } from '../skills/guard.mjs';
 import * as P from '../core/project.mjs';
 
-const HELP = `SheetMD CLI v0.3 (https://sheetmd.org) — An initiative of Ergoswift
+const HELP = `SheetMD CLI v0.4 (https://sheetmd.org) — An initiative of Ergoswift
 
 Proposing changes (validated by the Atomic Gate, stamped, and queued for review):
   show     Risks.md [R-03]                       rows, columns, and validation rules
@@ -26,6 +26,9 @@ Proposing changes (validated by the Atomic Gate, stamped, and queued for review)
     --by "name"                                  author/agent attribution on the stamp
 
 Inspecting & extracting .md.xlsx workbooks:
+  open     Plan.md.xlsx                          open it in the editor at a private link on this computer
+    --for "Your name"                            the name your changes are saved under
+    --stop                                       close every open link
   extract  Plan.md.xlsx [--out <dir>] [--json]   extract embedded Markdown & verify history
 
 Keeping folders matched & guarded:
@@ -170,6 +173,7 @@ async function main(rawArgs) {
   const takeFlag = flag => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : null; };
   const hasFlag = flag => { const i = args.indexOf(flag); if (i >= 0) { args.splice(i, 1); return true; } return false; };
   if (['git', 'accept', 'allow', 'merge'].includes(args[0])) return (await import('./git.mjs')).run(args);
+  if (args[0] === 'open') return (await import('./open.mjs')).run(args);
   const by = takeFlag('--by') || process.env.SHEETMD_AUTHOR || 'An agent', outDir = takeFlag('--out'), asJson = hasFlag('--json'), live = hasFlag('--sync');
   const [cmd, a, b, c, d] = args, dir = resolve(a || '.');
   const stdin = async () => { let s = ''; process.stdin.setEncoding('utf8'); for await (const x of process.stdin) s += x; return s.replace(/\r\n/g, '\n').replace(/\n$/, ''); };

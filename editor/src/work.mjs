@@ -28,7 +28,8 @@ export { base, folder, stem, mdName, places };
 export const IN_EXCEL = { id: 'outside', name: 'Someone in Excel', colour: '#475569' }, ELSEWHERE = { id: 'outside', name: 'Someone in another editor', colour: '#475569' };
 
 export class Work {
-  constructor({ files, me, text, grid, on, sw }) { this.disk = files; this.files = new Draft(files); this.me = me; this.text = text; this.getGrid = grid; this.on = on; this.sw = sw; this.host = new FileHost(this.files); this.book = null; this.plain = null; this.doc = null; this.chain = Promise.resolve(); this.sessions = new Map(); this.machine = files.get('machine') || { id: H.newId('M'), name: 'Browser editor' }; files.set('machine', this.machine); this.timers = {}; this.steps = []; this.at = -1; this.auto = false; }
+  /* waits: a change found in the text is a suggestion until a person accepts it, whoever wrote it. That's how the command line works too. */
+  constructor({ files, me, text, grid, on, sw, waits = false }) { this.waits = waits; this.disk = files; this.files = new Draft(files); this.me = me; this.text = text; this.getGrid = grid; this.on = on; this.sw = sw; this.host = new FileHost(this.files); this.book = null; this.plain = null; this.doc = null; this.chain = Promise.resolve(); this.sessions = new Map(); this.machine = files.get('machine') || { id: H.newId('M'), name: 'Browser editor' }; files.set('machine', this.machine); this.timers = {}; this.steps = []; this.at = -1; this.auto = false; }
   /* ---------- Order ---------- */
   run(job) { const p = this.chain.then(job); this.chain = p.catch(x => { console.error(x); this.on.fail(x); }); return p.catch(() => null); }
   session(who = this.me()) { let s = this.sessions.get(who.id); if (!s) this.sessions.set(who.id, s = H.newSession({ author: { id: who.id, name: who.name }, machine: this.machine })); s.author.name = who.name; return s; }
@@ -73,6 +74,7 @@ export class Work {
   }
   /* Takes in whatever changed while SheetMD wasn't looking, on either side. */
   async #arrive(B, k, text, by, who, when) {
+    if (this.waits && by.id !== this.me().id && !P.project(B.e.store).direct) who = k.live.claim(text, by, who);
     const kept = new Map(B.e.store.files), go = who => k.live.arrive(text, { who, by: { text: { id: by.id, name: by.name }, sheet: { id: IN_EXCEL.id, name: IN_EXCEL.name } }, session: this.session(), sheet: k.sheet }); let r = await go(who);
     try { await this.#apply(k, r, by); } catch (x) { B.e.store.files = kept; if (!r.add.length) { k.error = x.message; k.live.restore(text, who); return; } r = await go({ ...who, ...Object.fromEntries(r.add.map(a => [`new\n${a[k.sheet.key]}`, { by, at: Date.now(), stuck: `This row can’t be added from here. ${x.message}` }])) }); await this.#apply(k, r, by); }
     k.torn = !!k.live.torn; for (const t of r.saved) if (t) this.#news(B, k, t, when);
@@ -251,10 +253,12 @@ export class Work {
   /* Puts the session's work into the drafts of both files. */
   async #keep(only) {
     const B = this.book; if (!B) return; this.working = true; this.on.state(); try {
-      for (const k of B.links) { if (!k.live || k.missing || only && k !== only) continue; const was = await this.files.read(k.path); if (!was || undress(dec.decode(was)) !== k.live.text) await this.host.saveText(B.e, k.l, k.live.text, this.me().name); const w = k.live.memo(); if (JSON.stringify(w) !== JSON.stringify(this.files.get(`waiting:${k.path}`) || {})) this.files.set(`waiting:${k.path}`, Object.keys(w).length ? w : null); if (B.shown) this.#seen(k); }
+      for (const k of B.links) { if (!k.live || k.missing || only && k !== only) continue; const was = await this.files.read(k.path); if (!was || undress(dec.decode(was)) !== k.live.text) await this.host.saveText(B.e, k.l, k.live.text, this.#signer(k)); const w = k.live.memo(); if (JSON.stringify(w) !== JSON.stringify(this.files.get(`waiting:${k.path}`) || {})) this.files.set(`waiting:${k.path}`, Object.keys(w).length ? w : null); if (B.shown) this.#seen(k); }
       B.moves = structuredClone(this.grid?.moves || {}); if (B.e.moved || B.e.store.dirty.size) await this.host.commit(B.e); this.#remember(B);
     } finally { this.working = false; this.#state(); }
   }
+  /* The name on the text file. While somebody's suggestions are still in it, it's theirs, so they aren't taken for the work of whoever saved last. */
+  #signer(k) { const w = this.waits ? [...new Set(k.live.waiting.map(p => p.by.name))] : []; return w.length === 1 ? w[0] : this.me().name; }
   /* Writes the files. which: 'sheet' or 'text' saves what that editor shows. A linked pair is always saved together. */
   async save(which) {
     await this.settle(); clearTimeout(this.later); return this.run(async () => { const D = this.doc, out = []; let from = null; this.working = true; this.on.state(); try {
@@ -265,6 +269,7 @@ export class Work {
   }
   async #flush() { const out = await this.files.flush(), B = this.book; if (B) { B.saved = this.#lines(B.e.store); B.stale = false; for (const k of B.links) if (k.live && !k.missing) k.saved = k.live.text; } await this.#told(out, 'engine'); return out; }
   /* Goes back to the files as they were last saved. */
+  get stale() { return [this.book, this.plain, this.doc].find(x => x?.stale)?.path || null; }
   async revert() { await this.settle(); return this.run(async () => { this.files.clear(); const B = this.book, D = this.doc; if (B) await this.#again(B); if (this.plain) await this.#showPlain(this.grid, this.plain.path, this.grid.active()); if (D && !D.link) { this.doc.stale = false; await this.#readDoc(D); } this.show(); this.on.state(); }); }
 
   /* ---------- When a file changes underneath an editor ---------- */

@@ -1,6 +1,6 @@
 ---
 name: sheetmd
-description: Read or propose changes to Markdown files linked to an Excel workbook via SheetMD (their first lines have excel, sheet and id), or extract Markdown from a .md.xlsx workbook. Use this for any edit to linked files. Never edit linked Markdown or .md.xlsx directly.
+description: Read or propose changes to Markdown files linked to an Excel workbook via SheetMD (their first lines have excel, sheet and id), or extract Markdown from a .md.xlsx workbook. Use this for any edit to linked files. Also use it when a person wants to open, see or edit a .md.xlsx together with you. Never edit linked Markdown or .md.xlsx directly.
 ---
 
 # Working with SheetMD Files (`.md.xlsx` & Linked `.md`)
@@ -16,10 +16,23 @@ Run these from the project folder (Node 20+, zero dependencies). If you have the
 | Propose a cell change | `npx sheetmd set Risks.md R-03 Status "Late" --by "your-agent-name"` |
 | Propose a multi-line value | pass `-` for the value and pipe text on stdin |
 | Propose a new row | `npx sheetmd add Risks.md Title="Slow start" Owner="Ana" --by "your-agent-name"` |
+| Open it for a person to see and edit | `npx sheetmd open Plan.md.xlsx` |
 | Extract Markdown from a `.md.xlsx` | `npx sheetmd extract Plan.md.xlsx` |
 | Check sync status across a folder | `npx sheetmd status` |
 | Submit a direct edit made by mistake | `npx sheetmd submit Risks.md --by "your-agent-name"` |
 | Restore agreed Markdown text | `npx sheetmd restore Risks.md` |
+
+## Working on a workbook together
+
+When a person wants to look at a workbook, edit it or go through your changes, run `npx sheetmd open Plan.md.xlsx` (or the `sheetmd_open` tool). It prints a private link that only works on their computer.
+
+1. Give the person the link. If you have a built-in browser or side panel, open it there too.
+2. Keep proposing changes with `set` and `add`. They show up on the open page straight away, with your name on them.
+3. The person accepts, rejects and saves. Read the files again before your next change, because they may have edited them.
+
+- **Never press Accept, Reject or Save on that page**, even if your browser tools could. Those are the person’s decisions.
+- Only pass `--for "Name"` if the person has told you their name. Never put your own name there: their changes are saved under it.
+- The link is a secret. Don’t put it in a file, a commit or a message to anyone else.
 
 ## Rules
 
