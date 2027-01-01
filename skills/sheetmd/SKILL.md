@@ -39,6 +39,7 @@ When a person wants to look at a workbook, edit it or go through your changes, r
 - **Never edit linked `.md` files directly** with file editors, `sed`, or shell redirects — doing so breaks the SHA stamp on the `id:` line and holds the change back.
 - **Never rewrite `.md.xlsx` directly** with `openpyxl`, `pandas`, or zip scripts — doing so can strip Custom XML Parts, charts, conditional formatting, and audit history.
 - If a change is refused by the Atomic Gate, read the exact line/rule error and fix the value. Do not try to bypass validation.
+- **Locked files:** if a linked file says `locked: 1`, never open, edit or decrypt it yourself. `show`, `set` and `add` work as usual once a person has unlocked it on this computer. If they say a person is needed, ask the person to run `npx sheetmd unlock` themselves. Never ask for a password, and never repeat one.
 - Rows are deleted only by a person in Excel.
 - Formulas are authored only in Excel; text starting with `=` stays literal text.
 - If Git says SheetMD stopped a commit, show the person the message. Run `npx sheetmd accept` or `npx sheetmd allow` only when they tell you to, and never use `--no-verify`.

@@ -107,7 +107,7 @@ async function buildSampleProject() {
 }
 
 const sample = await buildSampleProject();
-const CORE = ['rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'];
+const CORE = ['lock', 'rich', 'items', 'table', 'gate', 'diff', 'merge', 'review', 'history', 'project', 'zip', 'vault', 'xlsx', 'extract'];
 const coreBundle = await bundle(CORE.map(n => `../core/${n}.mjs`));
 const sampleB64 = Buffer.from(sample.bytes).toString('base64');
 const iconB64 = Buffer.from(read('../site/icon.svg')).toString('base64');

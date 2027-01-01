@@ -23,7 +23,7 @@
   </picture>
 </a>
 
-<sub>Steps marked “Planned” aren’t built yet. The full story takes 39 pictures: <a href="https://sheetmd.org/how-it-works/">see it step by step</a>.</sub>
+<sub>Steps marked “Planned” aren’t built yet. The full story takes 49 pictures: <a href="https://sheetmd.org/how-it-works/">see it step by step</a>.</sub>
 
 ## One list, kept in two places
 
@@ -225,15 +225,16 @@ The full wording is in the [manifesto](spec/MANIFESTO.md).
 
 ## Where it’s up to
 
-Version 0.3, a working draft.
+Version 0.5, a working draft.
 
 | Works today | Not yet |
 | --- | --- |
 | Linking a sheet and making its text file | Updating a workbook while it’s open in Excel |
 | Holding back an edit that breaks a rule | Going back to an old version with one click |
 | AI suggestions, with a name on each one | The name `Budget.sheet.md` everywhere. The command line still writes `Budget.md` |
-| Accepting or rejecting them in the browser editor | |
+| Accepting or rejecting them in the browser editor | Joining two versions of a locked file |
 | Stopping a Git commit when the files don’t match | |
+| Experimental: [locking files with a password](docs/passwords.md) | |
 
 ## Help build it
 

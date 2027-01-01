@@ -15,10 +15,11 @@ By default, SheetMD stores project metadata inside Excel's native **Custom XML P
 | `history/<session>.jsonl` | Deflate | Append-only, hash-chained transaction log per session |
 | `styles.json` | Deflate | Optional document typography & colour preferences |
 | `draft/<link-id>.md` | Deflate | Unapproved draft Markdown (if any) |
+| `locks.json` | Deflate | The texts' reading password. Only ever in a workbook that is itself [locked](LOCKING.md) |
 
 ## Optional `.req/` Folder Mode (For Git Workflows)
 
-Run `npx sheetmd unpack Plan.md.xlsx` to store the exact same project files in `.req/<workbook>/` beside the workbook so Git can diff and branch them cleanly. Run `npx sheetmd pack Plan.md.xlsx` to pack them back inside `.md.xlsx` at any time.
+Run `npx sheetmd unpack Plan.md.xlsx` to store the exact same project files in `.req/<workbook>/` beside the workbook so Git can diff and branch them cleanly. Run `npx sheetmd pack Plan.md.xlsx` to pack them back inside `.md.xlsx` at any time. Packing removes the project's own files from `.req/`, once the workbook has been read back and holds them.
 
 ## Tamper-Evident Stamps (Lone-Edit Detection)
 

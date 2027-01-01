@@ -57,6 +57,19 @@ npx sheetmd extract Budget.md.xlsx --out .
 
 The workbook was renamed or moved. Give it back its old name, and keep it in the same folder as the text.
 
+## Messages about a password
+
+| Message | What to do |
+| --- | --- |
+| … should be locked, but its password has been removed | Put the password back in Excel, or run `npx sheetmd lock Budget.md.xlsx` |
+| … and … weren't saved together | Someone saved the workbook in Excel. Run `npx sheetmd sync` and type the workbook password |
+| … holds readable contents of … | Take that file out of Git, then move or delete it |
+| The suggestion was made on a different version of the agreed text | Take it back with `restore`, then make it again |
+| The agreed text isn't what the workbook holds | Someone who has the reading password may have changed it. `npx sheetmd lock Budget.md.xlsx` writes it again from the workbook |
+| A person has to do it | Run the command yourself, in a terminal. An agent can't type a password |
+
+[Lock files with a password](passwords.md) explains the rest.
+
 ## Git stopped my commit
 
 That message lists its own fixes. [Use it with Git](git.md#when-it-stops-you) explains each one.

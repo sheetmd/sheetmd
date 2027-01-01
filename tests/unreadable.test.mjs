@@ -1,0 +1,30 @@
+/* A file nobody can read is never reported as matching, and never treated as an ordinary one. */
+import { describe, test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, cpSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { newWorkbook, emptyLook, readKept, Zip } from '../core/index.mjs';
+
+const CLI = fileURLToPath(new URL('../cli/sheetmd.mjs', import.meta.url)), sm = (cwd, ...a) => new Promise(done => { execFile(process.execPath, [CLI, ...a], { cwd, env: { ...process.env, SHEETMD_NO_PROMPT: '1' }, windowsHide: true }, (e, out, err) => done({ code: e ? e.code ?? 1 : 0, out: out + err })).stdin.end(); });
+let ROOT, n = 0; const copy = () => { const d = join(ROOT, `c${++n}`); cpSync(join(ROOT, 'first'), d, { recursive: true }); return d; };
+/* How a file with an Excel password starts. The rest can't be read without it. */
+const LOCKED = Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(3000, 7)]);
+before(async () => { ROOT = mkdtempSync(join(tmpdir(), 'sheetmd-unread-')); const d = join(ROOT, 'first'); mkdirSync(d); writeFileSync(join(d, 'Budget.xlsx'), await newWorkbook('Budget', { key: 'ID', columns: ['ID', 'Item', 'Cost'], rows: [{ ID: 'B-01', Item: 'Desks', Cost: '250' }, { ID: 'B-02', Item: 'Rug', Cost: '400' }], merges: [], look: emptyLook() })); const r = await sm(d, 'link', 'Budget.xlsx', 'Budget'); assert.equal(r.code, 0, r.out); });
+after(() => rmSync(ROOT, { recursive: true, force: true, maxRetries: 5 }));
+
+describe('files that can’t be read', { concurrency: 3 }, () => {
+  test('check and status fail when a linked workbook can’t be opened, and pass over one that isn’t linked', async () => {
+    for (const bytes of [LOCKED, Buffer.from('not a workbook')]) { const d = copy(); writeFileSync(join(d, 'Budget.md.xlsx'), bytes); const [a, b] = await Promise.all([sm(d, 'check', '.'), sm(d, 'status', '.')]); assert.equal(a.code, 1, a.out); assert.equal(b.code, 1, b.out); assert.match(a.out, /Budget\.md\.xlsx/); }
+    const d = copy(); writeFileSync(join(d, 'Payroll.xlsx'), LOCKED); const [a, b] = await Promise.all([sm(d, 'check', '.'), sm(d, 'status', '.')]); assert.equal(a.code, 0, a.out); assert.equal(b.code, 0, b.out);
+  });
+  test('encrypted text is never called an ordinary file that can be edited', async () => {
+    for (const bytes of [Buffer.from('\0GITCRYPT\0\x01\x02\x03 9f8a7', 'latin1'), Buffer.from('-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n-----END AGE ENCRYPTED FILE-----\n')]) { const d = copy(); writeFileSync(join(d, 'Budget.md'), bytes); for (const a of [['show', 'Budget.md'], ['set', 'Budget.md', 'B-01', 'Cost', '1'], ['restore', 'Budget.md']]) { const r = await sm(d, ...a); assert.equal(r.code, 1); assert.doesNotMatch(r.out, /usual way/); assert.match(r.out, /encrypted/); } assert.ok(readFileSync(join(d, 'Budget.md')).equals(bytes)); }
+  });
+  test('pack leaves nothing readable behind in .req, and keeps anything that isn’t its own', async () => {
+    const d = copy(); for (const a of [['set', 'Budget.md', 'B-01', 'Cost', '260'], ['accept', 'Budget.md', '--by', 'Ana'], ['unpack', 'Budget.md.xlsx']]) { const r = await sm(d, ...a); assert.equal(r.code, 0, r.out); } assert.ok(existsSync(join(d, '.req/Budget/project.json'))); writeFileSync(join(d, '.req/Budget/mine.txt'), 'a note of my own'); const r = await sm(d, 'pack', 'Budget.md.xlsx'); assert.equal(r.code, 0, r.out);
+    const kept = await readKept(Zip.read(new Uint8Array(readFileSync(join(d, 'Budget.md.xlsx'))))); assert.ok(Object.keys(kept).some(k => k.startsWith('accepted/'))); assert.ok(Object.keys(kept).some(k => k.startsWith('history/'))); for (const k of Object.keys(kept).filter(k => k !== 'mine.txt')) assert.equal(existsSync(join(d, '.req/Budget', k)), false, `${k} was left behind`); assert.equal(existsSync(join(d, '.req/Budget/project.json.old')), false); assert.equal(readFileSync(join(d, '.req/Budget/mine.txt'), 'utf8'), 'a note of my own'); const s = await sm(d, 'status', '.'); assert.equal(s.code, 0, s.out);
+  });
+});
