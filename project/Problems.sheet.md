@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Problems
-id: ID  # stamp 0c21ec79efd2ffff75d65488 by Claude
+id: ID  # stamp f880a0054dab404c959d2115 by Claude
 ---
 
 # Problems
@@ -111,6 +111,16 @@ Read the messages, and don’t rely on the exit code. A fix is waiting to be rel
 Keep one version, then make the other’s changes again
 
 <!-- end P-11 -->
+
+## P-12 — Sync leaves a new Excel column out of the text, then puts the sheet on hold
+
+- **Area:** Engine
+- **Status:** Open
+- **Fixed in:**
+
+No simple fix yet. In a table, adding the column to the text by hand clears the hold, but the next accept takes it out again. Wanted: ask whether to add a new column to the text. If not, say it was left out and don’t put the sheet on hold.
+
+<!-- end P-12 -->
 
 <!-- excel
 layout: items, heading 2
