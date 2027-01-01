@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Problems
-id: ID  # stamp f880a0054dab404c959d2115 by Claude
+id: ID  # stamp f880a0054dab404c959d2115
 ---
 
 # Problems

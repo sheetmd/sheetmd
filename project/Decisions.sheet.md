@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Decisions
-id: ID  # stamp 53bcf71b1087a948f3b6d171 by Claude
+id: ID  # stamp 53bcf71b1087a948f3b6d171
 ---
 
 # Decisions
