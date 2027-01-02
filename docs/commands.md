@@ -78,9 +78,6 @@ You need version 0.5 or newer. A password can't go in a command. It's always ask
 | `sheetmd extract Budget.md.xlsx` | Prints the text inside a workbook, and checks its history |
 | `sheetmd extract Budget.md.xlsx --out folder` | Saves the text in a folder |
 | `sheetmd extract Budget.md.xlsx --json` | Prints everything, for a script to read |
-| `sheetmd backup Budget.md.xlsx` | Adds a copy to `Budget.backups.zip` |
-| `sheetmd unpack Budget.md.xlsx` | Moves SheetMD's data out of the workbook, into a `.req` folder |
-| `sheetmd pack Budget.md.xlsx` | Puts it back in the workbook |
 
 ## AI tools
 

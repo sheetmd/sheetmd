@@ -29,6 +29,23 @@ export class LocalFiles extends Files {
       } finally { this.busy--; this.onstate?.(); }
     });
   }
+  /* ---------- Work that isn't saved yet ---------- */
+  /* Kept in one hidden file beside the workbook, in case the page is shut. work: { files: [[path, bytes]], waiting }, or null once there's nothing to keep.
+     "was" says which version of each file the work began from. */
+  async keepUnsaved(work) {
+    if (!work && !this.kept_) return; let body = null; if (work) { const top = { at: new Date().toISOString(), waiting: work.waiting, files: work.files.map(([path, b]) => ({ path, size: b.length, was: this.v.get(path) ?? null })) }; body = new Blob([JSON.stringify(top) + '\n', ...work.files.map(x => x[1])]); }
+    try { const r = await fetch('unsaved', { method: 'POST', body }); if (r.ok) this.kept_ = !!work; } catch { /* the page already says when the link has closed */ }
+  }
+  /* Not decided yet, so it's left where it is until there's newer work to keep. */
+  leaveUnsaved() { this.kept_ = false; }
+  /* What an earlier visit left behind: { at, waiting, files, older }. older: the files have changed since, so putting it back would undo that. */
+  async unsaved() {
+    try {
+      const r = await fetch('unsaved', { cache: 'no-store' }); if (r.status !== 200) return null; this.kept_ = true; const b = new Uint8Array(await r.arrayBuffer()), cut = b.indexOf(10), top = JSON.parse(new TextDecoder().decode(b.subarray(0, cut))); let at = cut + 1, older = false; const files = [];
+      for (const f of top.files) { const bytes = b.slice(at, at += f.size); if (bytes.length !== f.size || !this.f.has(f.path)) throw Error('Not whole.'); if (this.v.get(f.path) !== f.was) older = true; const now = this.f.get(f.path); if (now.length !== bytes.length || now.some((x, i) => x !== bytes[i])) files.push([f.path, bytes]); }
+      if (files.length || Object.keys(top.waiting || {}).length && top.files.length === 0) return { at: top.at, waiting: top.waiting || {}, files, older };
+    } catch { /* half written, or about other files: there's nothing to put back */ } await this.keepUnsaved(null); return null;
+  }
   async write(p, b) { await this.batch([[p, b]]); }
   async remove(p) { await this.batch([[p, null]]); }
   async mkdir(d) { this.dirs.add(d); }

@@ -1,18 +1,17 @@
 /* Comments: what a person wants to say about a cell, a row, a line of the text, or a change that's waiting.
-   "Why wasn't this changed?" They decide nothing and change neither the workbook nor the text. They're kept in a
-   small file beside the workbook, such as Budget.comments.json, where an AI agent can read them with
-   "sheetmd comments". A locked workbook keeps none, because they can quote it. */
+   "Why wasn't this changed?" They decide nothing and change neither the workbook nor the text. They're kept
+   inside the workbook, where an AI agent can read them with "sheetmd comments". */
 import { h, avatar, ago, ask, menu, toast, colourFor } from './ui.mjs';
 
 /* Where a comment is. Two comments share a place when these all match. */
 export const placeKey = t => [t.sheet, t.row || '', t.col || '', t.row ? '' : t.cell || '', t.row || t.cell ? '' : t.line || ''].join('\n');
 export const placeName = t => [t.sheet, t.row, t.col, !t.row && t.cell, !t.row && !t.cell && t.line && `“${t.line.slice(0, 40)}”`].filter(Boolean).join(' · ');
 
-/* host: path() or null, read(path), write(path, bytes), me(), changed(), book(), pr() -> Promise of { number, repo, visibility } or null, post(body) -> { url } */
+/* host: read() -> text or null, write(text), me(), changed(), book(), pr() -> Promise of { number, repo, visibility } or null, post(body) -> { url } */
 export function notes(host) {
   const drafts = new Map(); let pr = null;
-  const load = () => { try { const p = host.path(), b = p && host.read(p); const d = b && JSON.parse(new TextDecoder().decode(b)); return Array.isArray(d?.comments) ? d.comments : []; } catch { return []; } };
-  const keep = async list => { try { await host.write(host.path(), new TextEncoder().encode(`${JSON.stringify({ comments: list }, null, 2)}\n`)); host.changed(); return true; } catch (x) { toast(`The comment couldn’t be kept. ${x.message}`, { bad: true }); return false; } };
+  const load = () => { try { const d = JSON.parse(host.read() || 'null'); return Array.isArray(d?.comments) ? d.comments : []; } catch { return []; } };
+  const keep = async list => { try { await host.write(`${JSON.stringify({ comments: list }, null, 2)}\n`); host.changed(); return true; } catch (x) { toast(`The comment couldn’t be kept. ${x.message}`, { bad: true }); return false; } };
   const edit = async (id, fn) => keep(load().flatMap(c => c.id !== id ? [c] : fn(c) ? [fn(c)] : []));
   const words = c => `**Comment on ${host.book()} · ${placeName(c)}**${c.about ? `\n\nSuggested change: \`${c.about.from || 'blank'}\` → \`${c.about.to || 'blank'}\`` : ''}\n\n${c.text}`;
   async function post(c) {
@@ -22,7 +21,6 @@ export function notes(host) {
   }
   /* The comments at one place, and a box for another. about: { from, to } when a change is waiting there. */
   async function open(at, target, about, extra) {
-    if (!host.path()) return toast('A locked workbook keeps no comments.', { bad: true });
     /* The button that opened this may be redrawn, so the place is remembered and not the button. */
     if (at instanceof Element) { const r = at.getBoundingClientRect(); at = { x: r.left, y: r.top }; }
     if (!pr) pr = await host.pr().catch(() => null);
@@ -34,7 +32,7 @@ export function notes(host) {
     const el = h('div', { class: 'nt' }, h('header', {}, h('b', {}, 'Comments'), h('small', {}, placeName(target))),
       mine.map(c => h('article', { class: c.done ? 'done' : '', onmouseenter: () => host.hover?.(c), onmouseleave: () => host.hover?.(null) }, c.anchor?.quote ? h('blockquote', {}, c.anchor.quote) : null, h('header', {}, avatar({ name: c.by, colour: colourFor(c.by) }, 18), h('b', {}, c.by), h('time', {}, ago(c.at))), h('p', {}, c.text),
         h('footer', {}, link(c.done ? 'Reopen' : 'Resolve', async () => { await edit(c.id, x => ({ ...x, done: !x.done })); open(at, target, about); }), link('Delete', async () => { host.hover?.(null); await edit(c.id, () => null); open(at, target, about); }), c.posted ? h('a', { href: c.posted, target: '_blank', rel: 'noopener' }, 'On the pull request ↗') : pr ? link(`Post to pull request ${pr.number}…`, () => post(c)) : null))),
-      box, h('footer', { class: 'nt-add' }, h('small', {}, 'Saved beside the workbook. It doesn’t accept or reject anything.'), h('button', { type: 'button', class: 'btn sm main', onclick: add }, 'Comment')));
+      box, h('footer', { class: 'nt-add' }, h('small', {}, 'Saved in the workbook. It doesn’t accept or reject anything.'), h('button', { type: 'button', class: 'btn sm main', onclick: add }, 'Comment')));
     menu(at, [el], { label: 'Comments', wide: true, focus: false }); box.focus({ preventScroll: true });
   }
   return { all: load, open, on: t => load().filter(c => placeKey(c) === placeKey(t)), waiting: () => load().filter(c => !c.done) };

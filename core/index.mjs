@@ -8,6 +8,7 @@ export * from './diff.mjs';
 export * from './review.mjs';
 export * from './history.mjs';
 export * from './vault.mjs';
+export * from './notes.mjs';
 export * from './xlsx.mjs';
 export * from './zip.mjs';
 export * from './files.mjs';

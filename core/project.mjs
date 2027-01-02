@@ -1,5 +1,5 @@
 /* One project: which sheets are linked, and what happens when either side moves.
-   Its files are the same whether they're kept inside the workbook (the default) or unpacked in a .req folder. See docs/STORAGE.md.
+   Its files are kept inside the workbook. See spec/STORAGE.md.
 
    project.json            name, and the linked sheets
    accepted/<link>.json    the last agreed copy of each linked sheet
@@ -11,7 +11,7 @@ import { record, newId } from './history.mjs';
 import { report } from './gate.mjs';
 
 export const STYLES = { font: 'Segoe UI', size: 11, heading: '#17191D', accent: '#107C41', table: '#F1F2F3' };
-export const project = store => store.json('project.json') || { v: 1, id: newId('P'), name: '', keep: 'workbook', links: [] };
+export const project = store => store.json('project.json') || { v: 1, id: newId('P'), name: '', links: [] };
 export const styles = store => ({ ...STYLES, ...store.json('styles.json', {}) });
 const put = (store, p, v) => store.write(p, JSON.stringify(v, null, 1));
 export const saveStyles = (store, s) => put(store, 'styles.json', s);

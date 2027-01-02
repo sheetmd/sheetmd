@@ -13,7 +13,7 @@ import * as P from './project.mjs';
 
 export const ALLOWED = '.sheetmd';
 export const isBook = p => /\.xls[xm]$/i.test(p) && !stem(p).startsWith('~$') && !/(^|\/)Backups\//i.test(p), isText = p => /\.md$/i.test(p), isKept = p => /(^|\/)\.req\//.test(p);
-/* SheetMD's own files beside a workbook. They're ordinary readable files, so they can't sit beside a locked one. */
+/* Files that SheetMD 0.5 and earlier left beside a workbook. Nothing makes them now, but any that are left are readable, so they can't sit beside a locked one. */
 const COPY = /^((?:.*\/)?)([^/]+)\.(history\.jsonl\.gz|recovered\.zip|backups\.zip)$/i, EDITED = /^(.*)\.edited [^/]*\.txt$/i;
 export const concerns = p => isBook(p) || isText(p) || isKept(p) || COPY.test(p) || EDITED.test(p);
 const dec = new TextDecoder(), lf = s => s.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'), name = p => p.replace(/^.*\//, ''), outside = p => p.startsWith('../');
@@ -34,9 +34,12 @@ export const scrambled = raw => { const s = raw.slice(0, 8000); return /^(-----B
    lock-copies   a file beside them holds readable contents       lock-off       it was locked before, and isn't now */
 export const PLAIN = new Set(['lock-lost', 'lock-text', 'lock-copies', 'lock-damaged']);       // nobody can allow these. The way out is to lock the files, or turn the lock off
 const lockFault = (raw, mark) => { let h; try { h = peek(raw); } catch (e) { return { why: 'lock-damaged', message: e.message }; } return !h ? { why: 'lock-text' } : h.book !== mark ? { why: 'lock-moved' } : h.stale ? { why: 'lock-stale' } : h.state === 'suggested' ? { why: 'lock-waiting' } : null; };
+/* Unsaved work from the private link waits in this hidden file, until it's saved or thrown away (see cli/open.mjs). */
+export const unsavedName = book => `${folder(book)}.~${name(book)}.tmp`;
 /* Files that would give away what's in a locked workbook. */
 export async function copies(fs, book, texts, all) {
   const at = folder(book), out = []; for (const p of all) {
+    if (p === unsavedName(book)) { out.push(p); continue; }
     if (p.startsWith(`${at}.req/${stem(book)}/`)) { out.push(p); continue; } if (folder(p) === at && texts.some(t => p.startsWith(t.replace(/\.md$/i, '.edited ')) && /\.txt$/i.test(p))) { out.push(p); continue; }
     const m = COPY.exec(p); if (!m || m[1] !== at || m[2] !== stem(book)) continue; if (!/backups\.zip$/i.test(p)) { out.push(p); continue; }
     /* Backups of a locked workbook are whole locked workbooks. Older ones, from before it was locked, are in readable parts. */
@@ -91,7 +94,7 @@ export async function judge(fs, { only = null, before = null } = {}) {
     const listed = new Set();
     for (const l of e.links) {
       const p = l.path; listed.add(p); if (outside(p) || !(touched(b) || hit(p))) continue;
-      const base = P.accepted(e.store, l), raw = has.has(p) ? texts.get(p)?.raw ?? await textAt(fs, p) : null, x = { book: b, text: p, sheet: l.sheet }, put = y => add({ ...x, ...y }, raw, e.bytes, e.out ? JSON.stringify(base) : '');
+      const base = P.accepted(e.store, l), raw = has.has(p) ? texts.get(p)?.raw ?? await textAt(fs, p) : null, x = { book: b, text: p, sheet: l.sheet }, put = y => add({ ...x, ...y }, raw, e.bytes);
       if (raw == null) { await put({ why: 'missing', gone: gone.has(p) || !!before && !!await before.read(p) }); continue; }
       const sheet = await h.readSheet(e, l).catch(q => ({ error: q.message })); if (sheet.error) { await put({ why: 'no-sheet', message: sheet.error }); continue; }
       if (!base) { await put({ why: 'new' }); continue; } P.keepWidths(base, sheet);

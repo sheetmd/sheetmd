@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const TMP = mkdtempSync(join(tmpdir(), 'sheetmd-open-')), CLI = fileURLToPath(new URL('../cli/sheetmd.mjs', import.meta.url)), sleep = ms => new Promise(r => setTimeout(r, ms)); process.env.SHEETMD_HOME = join(TMP, 'home');
 const { serve, already, stopAll, bookFor, unpack, Desk } = await import('../cli/open.mjs'), { handleMessage } = await import('../mcp/server.mjs'), run = (...a) => promisify(execFile)(process.execPath, [CLI, ...a], { env: process.env });
+const { Zip } = await import('../core/zip.mjs'), { readKept, writeKept } = await import('../core/xlsx.mjs'), { notesIn, withNotes } = await import('../core/notes.mjs'), note = async (f, name, text) => { const b = new Uint8Array(readFileSync(f)); writeFileSync(f, await withNotes(b, { ...await notesIn(b), [name]: text })); };
 let n = 0; const folder = () => { const d = join(TMP, `p${++n}`); cpSync(new URL('../examples/project/', import.meta.url), d, { recursive: true }); return d; }, open = [], start = async (f, o) => { const s = await serve(f, o); open.push(s); return s; };
 after(async () => { for (const s of open) s.close(); await stopAll(); await sleep(200); rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); });
 const state = s => fetch(`${s.url}state`).then(r => r.json()), pack = list => Buffer.concat([Buffer.from(JSON.stringify(list.map(({ path, was = null, bytes }) => bytes ? { path, was, size: bytes.length } : { path, was, gone: true })) + '\n'), ...list.filter(x => x.bytes).map(x => x.bytes)]);
@@ -54,9 +55,16 @@ test('the page is told when another program changes a file', { timeout: 20000 },
   await run('set', join(d, 'Risks.md'), 'R-01', 'Status', 'Done', '--by', 'Claude'); await until(() => /data: .*\n/.test(got)); const m = JSON.parse(/data: (.*)/.exec(got)[1]); assert.notEqual(m.files.find(f => f.path === 'Risks.md').v, first); stop.abort();
 });
 
+test('work that isn’t saved waits in one hidden file, and goes when it’s done with', async () => {
+  const d = folder(), before = readdirSync(d).sort(), s = await start(join(d, 'Plan.md.xlsx')), at = join(d, '.~Plan.md.xlsx.tmp'), put = (body, headers = { 'X-SheetMD': '1' }) => fetch(`${s.url}unsaved`, { method: 'POST', headers, body }); assert.equal((await fetch(`${s.url}unsaved`)).status, 204); assert.equal((await put('x', {})).status, 403);
+  for (const words of ['first', 'second']) { assert.equal((await put(words)).status, 200); assert.deepEqual(readdirSync(d).sort(), [...before, '.~Plan.md.xlsx.tmp'].sort()); assert.equal(readFileSync(at, 'utf8'), words); assert.equal(await (await fetch(`${s.url}unsaved`)).text(), words); }
+  if (process.platform === 'win32') assert.match((await promisify(execFile)('attrib', [at])).stdout, /^.{0,8}H/); assert.ok(!(await state(s)).files.some(f => /tmp/.test(f.path))); await run('check', d);
+  assert.equal((await put('')).status, 200); assert.deepEqual(readdirSync(d).sort(), before);
+});
+
 test('a text file leads to its workbook, and anything else is refused', () => { const d = folder(); assert.equal(bookFor(join(d, 'Risks.md')).book, bookFor(join(d, 'Plan.md.xlsx')).book); assert.throws(() => bookFor(join(d, 'AGENTS.md')), /linked to a workbook/); assert.throws(() => bookFor(join(d, 'none.xlsx')), /can’t be found/); });
 
-test('a workbook can’t name files outside its folder, or hidden ones, as its text', async () => { const d = folder(), k = new Desk(join(d, 'Plan.md.xlsx')); mkdirSync(join(d, '.req', 'Plan'), { recursive: true }); writeFileSync(join(d, '.req', 'Plan', 'project.json'), JSON.stringify({ links: ['../../outside.md', '.claude/skills/x.md', 'private.txt', 'Risks.md'].map((md, i) => ({ sheet: `S${i}`, md, key: 'ID', columns: ['ID'] })) })); mkdirSync(join(d, '.claude', 'skills'), { recursive: true }); writeFileSync(join(d, '.claude', 'skills', 'x.md'), 'x'); writeFileSync(join(d, 'private.txt'), 'secret'); const own = await k.own(); assert.ok(!own.some(p => /outside|claude|private/.test(p)), own.join()); });
+test('a workbook can’t name files outside its folder, or hidden ones, as its text', async () => { const d = folder(), k = new Desk(join(d, 'Plan.md.xlsx')); const f = join(d, 'Plan.md.xlsx'), z = Zip.read(new Uint8Array(readFileSync(f))), kept = await readKept(z); kept['project.json'] = JSON.stringify({ links: ['../../outside.md', '.claude/skills/x.md', 'private.txt', 'Risks.md'].map((md, i) => ({ sheet: `S${i}`, md, key: 'ID', columns: ['ID'] })) }); await writeKept(z, kept); writeFileSync(f, await z.write()); mkdirSync(join(d, '.claude', 'skills'), { recursive: true }); writeFileSync(join(d, '.claude', 'skills', 'x.md'), 'x'); writeFileSync(join(d, 'private.txt'), 'secret'); const own = await k.own(); assert.ok(!own.some(p => /outside|claude|private/.test(p)), own.join()); });
 
 test('from the command line: one link for each workbook, and --stop closes it', async () => {
   const f = join(folder(), 'Plan.md.xlsx'), url = o => /http:\/\/localhost\S+/.exec(o)[0], a = await run('open', f, '--for', 'Ana'), one = url(a.stdout); assert.match(a.stdout, /only works on this computer/); assert.equal((await fetch(`${one}state`).then(r => r.json())).me, 'Ana'); assert.equal(url((await run('open', f)).stdout), one);
@@ -80,14 +88,14 @@ test('comments are kept beside the workbook, read by the command line, and poste
   const post = headers => fetch(`${s.url}pr`, { method: 'POST', headers, body: JSON.stringify({ body: 'Why not this one?' }) });
   assert.equal((await post({})).status, 403); assert.equal(posted.length, 0);
   assert.equal((await post({ 'X-SheetMD': '1' })).status, 200); assert.deepEqual(posted, [[['pr', 'comment', '7', '--body-file', '-'], 'Why not this one?']]);
-  writeFileSync(join(d, 'Plan.comments.json'), JSON.stringify({ comments: [{ id: 'a', sheet: 'Tasks', row: 'T-01', col: 'Status', text: 'Why?', by: 'Sam' }, { id: 'b', sheet: 'Tasks', cell: 'B2', text: 'Old', by: 'Sam', done: true }] }));
+  await note(join(d, 'Plan.md.xlsx'), 'comments.json', JSON.stringify({ comments: [{ id: 'a', sheet: 'Tasks', row: 'T-01', col: 'Status', text: 'Why?', by: 'Sam' }, { id: 'b', sheet: 'Tasks', cell: 'B2', text: 'Old', by: 'Sam', done: true }] }));
   const out = (await run('comments', join(d, 'Plan.md.xlsx'))).stdout; assert.match(out, /Plan · Tasks · T-01 · Status\n  Sam: Why\?/); assert.doesNotMatch(out, /Old/);
   assert.match((await run('comments', d, '--all')).stdout, /Old/);
 });
 
 test('a finished review is handed back on the command line', async () => {
-  const d = folder(), f = join(d, 'Plan.md.xlsx'), write = at => writeFileSync(join(d, 'Plan.review.json'), JSON.stringify({ sheets: {}, finished: { at, by: 'Sam', message: 'Budget can wait.', decisions: [{ sheet: 'Tasks', id: 'T-01', col: 'Due', k: 'cell', was: '1', to: '2', by: 'Claude', outcome: 'rejected' }], comments: [{ sheet: 'Tasks', row: 'T-02', col: '', text: 'Why not this one?' }] } }));
+  const d = folder(), f = join(d, 'Plan.md.xlsx'), write = at => note(f, 'review.json', JSON.stringify({ sheets: {}, finished: { at, by: 'Sam', message: 'Budget can wait.', decisions: [{ sheet: 'Tasks', id: 'T-01', col: 'Due', k: 'cell', was: '1', to: '2', by: 'Claude', outcome: 'rejected' }], comments: [{ sheet: 'Tasks', row: 'T-02', col: '', text: 'Why not this one?' }] } }));
   assert.match((await run('review', f)).stdout, /No review/);
-  write('2000-01-01T00:00:00.000Z'); const out = (await run('review', f)).stdout; assert.match(out, /1 rejected/); assert.match(out, /Budget can wait/); assert.match(out, /T-01 · Due: rejected \("1" → "2"\), suggested by Claude/); assert.match(out, /Tasks · T-02: Why not this one\?/);
-  const waiting = run('review', f, '--wait'); await sleep(1500); write(new Date().toISOString()); assert.match((await waiting).stdout, /finished by Sam/);
+  await write('2000-01-01T00:00:00.000Z'); const out = (await run('review', f)).stdout; assert.match(out, /1 rejected/); assert.match(out, /Budget can wait/); assert.match(out, /T-01 · Due: rejected \("1" → "2"\), suggested by Claude/); assert.match(out, /Tasks · T-02: Why not this one\?/);
+  const waiting = run('review', f, '--wait'); await sleep(1500); await write(new Date().toISOString()); assert.match((await waiting).stdout, /finished by Sam/);
 });

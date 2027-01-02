@@ -13,7 +13,7 @@ import { plain } from '../core/rich.mjs';
 import { extractWorkbook } from '../core/extract.mjs';
 import { bookOf, locks, scrambled } from '../core/commit.mjs';
 import { peek, isLockedBook } from '../core/lock.mjs';
-import { LockFs, LockHost, reader, asker, backupLocked, changeLines, lockSays, staleSays, stop, quote } from './locks.mjs';
+import { LockFs, LockHost, reader, asker, changeLines, lockSays, staleSays, stop, quote } from './locks.mjs';
 import { guardFiles, PATHS } from '../skills/guard.mjs';
 import * as P from '../core/project.mjs';
 import * as C from './comments.mjs';
@@ -42,8 +42,6 @@ Keeping folders matched & guarded:
   sync     [folder]                              update Markdown from Excel (Markdown edits wait for review)
   watch    [folder] [--sync]                     watch a folder for changes
   link     Plan.xlsx Risks                       link a sheet and rename workbook to Plan.md.xlsx
-  backup   Plan.md.xlsx                          add a deduplicated snapshot to Plan.backups.zip
-  unpack | pack Plan.md.xlsx                     move metadata to .req/ for Git, or back inside .md.xlsx
   guard    [folder]                              install AGENTS.md, Agent Skill, Cursor rule & Claude hooks
   mcp                                            start the SheetMD stdio MCP server
 
@@ -223,9 +221,9 @@ async function main(rawArgs) {
   const need = (...x) => { if (x.some(v => v === undefined)) throw Error(`Missing arguments.\n\n${HELP}`); };
 
   if (cmd === 'mcp') { const { startServer } = await import('../mcp/server.mjs'); return startServer(args.slice(1)); }
-  if (cmd === 'show') { need(a); console.log(await show(a, b)); const n = C.read(a).length; if (n) console.log(`\n${n} comment${n > 1 ? 's' : ''} from a person in this folder. Read with: sheetmd comments ${a}`); }
-  else if (cmd === 'review') console.log(args.includes('--wait') ? await C.finished(args[1] === '--wait' ? args[2] : a) : C.review(a) || 'No review has been finished yet.');
-  else if (cmd === 'comments') console.log(C.list(a, { all: args.includes('--all') }));
+  if (cmd === 'show') { need(a); console.log(await show(a, b)); const n = (await C.read(a)).length; if (n) console.log(`\n${n} comment${n > 1 ? 's' : ''} from a person in this folder. Read with: sheetmd comments ${a}`); }
+  else if (cmd === 'review') console.log(args.includes('--wait') ? await C.finished(args[1] === '--wait' ? args[2] : a) : await C.review(a) || 'No review has been finished yet.');
+  else if (cmd === 'comments') console.log(await C.list(a, { all: args.includes('--all') }));
   else if (cmd === 'set') { need(a, b, c, d); console.log(await set(a, b, c, d === '-' ? await stdin() : d, by)); }
   else if (cmd === 'add') { need(a, b); console.log(await add(a, Object.fromEntries(args.slice(2).map(x => { const n = x.indexOf('='); if (n < 1) throw Error(`Write each value as Column=value, not “${x}”.`); return [x.slice(0, n), x.slice(n + 1)]; })), by)); }
   else if (cmd === 'submit') { need(a); console.log(await submit(a, by)); }
@@ -244,9 +242,8 @@ async function main(rawArgs) {
   else if (cmd === 'check') process.exitCode = await checkAll(dir) ? 1 : 0;
   else if (cmd === 'sync') { const n = await sync(dir, console.log, { ask: true }); console.log(n ? `${s_(n, 'file')} matched.` : 'Nothing to match from Excel.'); process.exitCode = await status(dir) ? 1 : 0; }
   else if (cmd === 'link') { need(a, b); console.log(await linkSheet(a, b)); }
-  else if (cmd === 'backup' || cmd === 'pack' || cmd === 'unpack') { need(a); const p = full(a), h = at(dirname(p)); if (isLockedBook(await h.fs.first(p))) { if (cmd !== 'backup') stop('refused', 'A locked workbook keeps everything inside it, so this can’t be used.'); return console.log(await backupLocked(h.fs.base, p) ? 'Backed up. The copy is locked too.' : 'The newest backup already matches this workbook.'); } h.all = await h.fs.list(); const e = await h.open(p); if (cmd === 'backup') console.log(await h.backup(e) ? 'Backed up.' : 'The newest backup already matches this workbook.'); else { if (!P.project(e.store).links.length) throw Error('This workbook has no linked sheets.'); await h.keepIn(e, cmd === 'unpack' ? 'folder' : 'workbook'); console.log(cmd === 'unpack' ? 'Project metadata unpacked to .req/ beside the workbook.' : 'Project metadata packed back inside the workbook.'); } }
   else if (cmd === 'guard') console.log(`Added or updated:\n${guard(dir).map(p => `  ${p}`).join('\n')}`);
-  else if (cmd === 'watch') { let t, busy = false, again = false; const run = async () => { if (busy) { again = true; return; } busy = true; console.log(`\n${new Date().toLocaleTimeString()}`); try { if (live) await sync(dir); await status(dir); } catch (e) { console.log(e.message); } busy = false; if (again) { again = false; run(); } }; await run(); fsWatch(dir, { recursive: true }, (_, f) => { if (!f || /(^|[\\/])(\.git|\.req|\.claude|Backups|node_modules)([\\/]|$)|~\$|\.tmp$/.test(f) || !/\.(md|xls[xm])$/i.test(f)) return; clearTimeout(t); t = setTimeout(run, 400); }); }
+  else if (cmd === 'watch') { let t, busy = false, again = false; const run = async () => { if (busy) { again = true; return; } busy = true; console.log(`\n${new Date().toLocaleTimeString()}`); try { if (live) await sync(dir); await status(dir); } catch (e) { console.log(e.message); } busy = false; if (again) { again = false; run(); } }; await run(); fsWatch(dir, { recursive: true }, (_, f) => { if (!f || /(^|[\\/])(\.git|\.claude|Backups|node_modules)([\\/]|$)|~\$|\.tmp$/.test(f) || !/\.(md|xls[xm])$/i.test(f)) return; clearTimeout(t); t = setTimeout(run, 400); }); }
   else { console.log(HELP); if (cmd && !/^(-h|--help|help)$/.test(cmd)) process.exitCode = 1; }
 }
 

@@ -2,7 +2,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, cpSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, cpSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,8 +23,12 @@ describe('files that can’t be read', { concurrency: 3 }, () => {
   test('encrypted text is never called an ordinary file that can be edited', async () => {
     for (const bytes of [Buffer.from('\0GITCRYPT\0\x01\x02\x03 9f8a7', 'latin1'), Buffer.from('-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n-----END AGE ENCRYPTED FILE-----\n')]) { const d = copy(); writeFileSync(join(d, 'Budget.md'), bytes); for (const a of [['show', 'Budget.md'], ['set', 'Budget.md', 'B-01', 'Cost', '1'], ['restore', 'Budget.md']]) { const r = await sm(d, ...a); assert.equal(r.code, 1); assert.doesNotMatch(r.out, /usual way/); assert.match(r.out, /encrypted/); } assert.ok(readFileSync(join(d, 'Budget.md')).equals(bytes)); }
   });
-  test('pack leaves nothing readable behind in .req, and keeps anything that isn’t its own', async () => {
-    const d = copy(); for (const a of [['set', 'Budget.md', 'B-01', 'Cost', '260'], ['accept', 'Budget.md', '--by', 'Ana'], ['unpack', 'Budget.md.xlsx']]) { const r = await sm(d, ...a); assert.equal(r.code, 0, r.out); } assert.ok(existsSync(join(d, '.req/Budget/project.json'))); writeFileSync(join(d, '.req/Budget/mine.txt'), 'a note of my own'); const r = await sm(d, 'pack', 'Budget.md.xlsx'); assert.equal(r.code, 0, r.out);
-    const kept = await readKept(Zip.read(new Uint8Array(readFileSync(join(d, 'Budget.md.xlsx'))))); assert.ok(Object.keys(kept).some(k => k.startsWith('accepted/'))); assert.ok(Object.keys(kept).some(k => k.startsWith('history/'))); for (const k of Object.keys(kept).filter(k => k !== 'mine.txt')) assert.equal(existsSync(join(d, '.req/Budget', k)), false, `${k} was left behind`); assert.equal(existsSync(join(d, '.req/Budget/project.json.old')), false); assert.equal(readFileSync(join(d, '.req/Budget/mine.txt'), 'utf8'), 'a note of my own'); const s = await sm(d, 'status', '.'); assert.equal(s.code, 0, s.out);
+  test('a workbook with a .req folder from an older version is never used without it', async () => {
+    const d = copy(); mkdirSync(join(d, '.req/Budget'), { recursive: true }); writeFileSync(join(d, '.req/Budget/project.json'), '{}'); const was = readFileSync(join(d, 'Budget.md.xlsx')); await sm(d, 'set', 'Budget.md', 'B-01', 'Cost', '260');
+    for (const a of [['accept', 'Budget.md', '--by', 'Ana'], ['sync', '.'], ['check', '.'], ['open', 'Budget.md.xlsx', '--no-browser']]) { const r = await sm(d, ...a); assert.equal(r.code, 1, r.out); assert.match(r.out, /npx sheetmd@0\.5\.0 pack "Budget\.md\.xlsx"/, a[0]); } assert.ok(readFileSync(join(d, 'Budget.md.xlsx')).equals(was));
+  });
+  test('changing a linked pair leaves only the pair', async () => {
+    const d = copy(), before = readdirSync(d).sort(); for (const a of [['set', 'Budget.md', 'B-01', 'Cost', '260'], ['accept', 'Budget.md', '--by', 'Ana']]) { const r = await sm(d, ...a); assert.equal(r.code, 0, r.out); } assert.deepEqual(readdirSync(d).sort(), before); assert.ok(!before.some(f => /backups|history|recovered/.test(f)));
+    for (const c of ['backup', 'pack', 'unpack']) { const r = await sm(d, c, 'Budget.md.xlsx'); assert.equal(r.code, 1, c); } assert.deepEqual(readdirSync(d).sort(), before);
   });
 });

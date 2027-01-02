@@ -237,8 +237,8 @@ jobs:
 const block = (old, lines) => { const A = '# sheetmd:start', B = '# sheetmd:end', t = `${A}\n${lines.join('\n')}\n${B}\n`, s = old.replace(/\r\n/g, '\n'), i = s.indexOf(A), j = s.indexOf(B, i); return i >= 0 && j > i ? s.slice(0, i) + t + s.slice(j + B.length).replace(/^\n/, '') : `${s && !s.endsWith('\n') ? `${s}\n` : s}${s ? '\n' : ''}${t}`; };
 export function protect(say = console.log) {
   const cwd = top(), old = f => existsSync(join(cwd, f)) ? readFileSync(join(cwd, f), 'utf8') : '', put = (f, t) => { mkdirSync(dirname(join(cwd, f)), { recursive: true }); writeFileSync(join(cwd, f), t); };
-  put(FLOW, flow()); put('.gitattributes', block(old('.gitattributes'), [`${ALLOWED} text merge=union`])); put('.gitignore', block(old('.gitignore'), ['*.backups.zip', '*.recovered.zip', '*.history.jsonl.gz', '~$*.xls*']));
-  say(`Added:\n  ${FLOW}   checks every pull request\n  .gitattributes                  lets notes about allowed differences merge\n  .gitignore                      leaves out SheetMD’s local backups\n\nCommit these. Then, so nobody can merge past it, make “Linked files match” a required check in the repository’s settings on GitHub.\nNot on GitHub? Have your build server run: npx --yes sheetmd@${VERSION} git check HEAD --since origin/main`);
+  put(FLOW, flow()); put('.gitattributes', block(old('.gitattributes'), [`${ALLOWED} text merge=union`])); put('.gitignore', block(old('.gitignore'), ['.~*.tmp', '~$*.xls*', /* left by version 0.5 and earlier */ '*.backups.zip', '*.recovered.zip', '*.history.jsonl.gz']));
+  say(`Added:\n  ${FLOW}   checks every pull request\n  .gitattributes                  lets notes about allowed differences merge\n  .gitignore                      leaves out temporary files\n\nCommit these. Then, so nobody can merge past it, make “Linked files match” a required check in the repository’s settings on GitHub.\nNot on GitHub? Have your build server run: npx --yes sheetmd@${VERSION} git check HEAD --since origin/main`);
 }
 
 /* ---------- Commands ---------- */

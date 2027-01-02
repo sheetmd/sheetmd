@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>History and backups · SheetMD docs</title>
-  <meta name="description" content="See what changed and who changed it, check that nothing was tampered with, and make a backup." />
+  <title>History · SheetMD docs</title>
+  <meta name="description" content="See what changed and who changed it, check that nothing was tampered with, and keep a spare copy." />
   <link rel="canonical" href="https://sheetmd.org/docs/history/" />
   <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
-  <meta property="og:title" content="History and backups · SheetMD docs" />
-  <meta property="og:description" content="See what changed and who changed it, check that nothing was tampered with, and make a backup." />
+  <meta property="og:title" content="History · SheetMD docs" />
+  <meta property="og:description" content="See what changed and who changed it, check that nothing was tampered with, and keep a spare copy." />
   <meta property="og:image" content="https://sheetmd.org/logo.jpg" />
   <link rel="stylesheet" href="../docs.css" />
   <script src="../docs.js" data-up="../"></script>
@@ -25,11 +25,11 @@
   </div></header>
   <div class="page">
     <button id="menu" type="button" aria-expanded="false" aria-controls="side">All pages</button>
-    <nav id="side" aria-label="Docs"><p>Start here</p><ul><li><a href="../">Overview</a></li><li><a href="../get-started/">Link your first sheet</a></li><li><a href="../browser-editor/">Use the browser editor</a></li><li><a href="../files/">The files</a></li></ul><p>Guides</p><ul><li><a href="../making-changes/">Make changes</a></li><li><a href="../layouts/">How rows look</a></li><li><a href="../ai/">AI tools</a></li><li><a href="../private-link/">Private link</a></li><li><a href="../git/">Git</a></li><li><a href="../passwords/">Passwords</a></li><li><a href="../sharing/">Share files</a></li><li><a href="../history/" aria-current="page">History and backups</a></li></ul><p>Look it up</p><ul><li><a href="../commands/">Commands</a></li><li><a href="../text-file/">The text file</a></li><li><a href="../javascript/">JavaScript</a></li><li><a href="../problems/">Fix a problem</a></li><li><a href="../status/">What works today</a></li><li><a href="../words/">Words we use</a></li></ul><p>The spec</p><ul><li><a href="../spec/">Overview</a></li><li><a href="../spec/manifesto/">Seven rules</a></li><li><a href="../spec/format/">Format</a></li><li><a href="../spec/template/">Templates</a></li><li><a href="../spec/protocol/">Comparing changes</a></li><li><a href="../spec/storage/">Storage and history</a></li><li><a href="../spec/git/">Git</a></li><li><a href="../spec/locking/">Passwords</a></li></ul><p>Take part</p><ul><li><a href="../contribute/">Help build it</a></li></ul></nav>
+    <nav id="side" aria-label="Docs"><p>Start here</p><ul><li><a href="../">Overview</a></li><li><a href="../get-started/">Link your first sheet</a></li><li><a href="../browser-editor/">Use the browser editor</a></li><li><a href="../files/">The files</a></li></ul><p>Guides</p><ul><li><a href="../making-changes/">Make changes</a></li><li><a href="../layouts/">How rows look</a></li><li><a href="../ai/">AI tools</a></li><li><a href="../private-link/">Private link</a></li><li><a href="../git/">Git</a></li><li><a href="../passwords/">Passwords</a></li><li><a href="../sharing/">Share files</a></li><li><a href="../history/" aria-current="page">History</a></li></ul><p>Look it up</p><ul><li><a href="../commands/">Commands</a></li><li><a href="../text-file/">The text file</a></li><li><a href="../javascript/">JavaScript</a></li><li><a href="../problems/">Fix a problem</a></li><li><a href="../status/">What works today</a></li><li><a href="../words/">Words we use</a></li></ul><p>The spec</p><ul><li><a href="../spec/">Overview</a></li><li><a href="../spec/manifesto/">Seven rules</a></li><li><a href="../spec/format/">Format</a></li><li><a href="../spec/template/">Templates</a></li><li><a href="../spec/protocol/">Comparing changes</a></li><li><a href="../spec/storage/">Storage and history</a></li><li><a href="../spec/git/">Git</a></li><li><a href="../spec/locking/">Passwords</a></li></ul><p>Take part</p><ul><li><a href="../contribute/">Help build it</a></li></ul></nav>
     <main id="main" tabindex="-1">
       <p class="crumb">Guides</p>
-      <h1>History and backups</h1>
-      <p class="lead">See what changed and who changed it, check that nothing was tampered with, and make a backup.</p>
+      <h1>History</h1>
+      <p class="lead">See what changed and who changed it, check that nothing was tampered with, and keep a spare copy.</p>
       <article>
 <h2 id="see-the-history">See the history<a class="here" href="#see-the-history" aria-label="Link to “See the history”">#</a></h2>
 <p>The workbook keeps a record of each change: what it was, what it became, when, and who made it. This prints a summary and checks that the record is complete:</p>
@@ -39,14 +39,13 @@ History entries: 3 · Integrity: ✓ verified
   - Budget → Budget.sheet.md (4 rows)</code></pre></div>
 <p>Each entry is locked to the one before it, so if someone removes or alters one, the check fails. For every detail, add <code>--json</code>.</p>
 <p>SheetMD can't put an old version back for you yet.</p>
-<h2 id="make-a-backup">Make a backup<a class="here" href="#make-a-backup" aria-label="Link to “Make a backup”">#</a></h2>
-<div class="code"><pre tabindex="0"><code>npx sheetmd backup Budget.md.xlsx</code></pre><button type="button" class="copy">Copy</button></div>
-<p>This adds a copy to <code>Budget.backups.zip</code>. Parts that haven't changed are stored once, so it stays small. SheetMD also makes a backup when you link a sheet.</p>
+<h2 id="keep-a-spare-copy">Keep a spare copy<a class="here" href="#keep-a-spare-copy" aria-label="Link to “Keep a spare copy”">#</a></h2>
+<p>The history is inside the workbook, so if you lose the workbook, you lose both. SheetMD doesn't make backups. Git keeps every version you commit, and OneDrive and Google Drive keep old versions too. If you use none of them, copy the workbook before a big change.</p>
       </article>
       <div class="near"><a class="prev" href="../sharing/"><small>Back</small>Share files</a><a class="next" href="../commands/"><small>Next</small>Commands</a></div>
       <p class="fix"><a href="https://github.com/sheetmd/sheetmd/edit/main/docs/history.md" target="_blank" rel="noopener">Edit this page<span class="vh"> (opens in a new tab)</span></a><a href="https://github.com/sheetmd/sheetmd/issues/new" target="_blank" rel="noopener">Tell us what’s wrong or missing<span class="vh"> (opens in a new tab)</span></a></p>
     </main>
-    <aside id="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#see-the-history">See the history</a></li><li><a href="#make-a-backup">Make a backup</a></li></ul></aside>
+    <aside id="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#see-the-history">See the history</a></li><li><a href="#keep-a-spare-copy">Keep a spare copy</a></li></ul></aside>
   </div>
   <footer><div><span>An initiative of <a href="https://ergoswift.tools" target="_blank" rel="noopener">Ergoswift<span class="vh"> (opens in a new tab)</span></a>. Apache-2.0.</span><span>Product names belong to their owners, who don’t necessarily endorse SheetMD.</span></div></footer>
 </body>

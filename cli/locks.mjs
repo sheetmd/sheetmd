@@ -6,7 +6,7 @@
 import { FileHost } from '../core/files.mjs';
 import { Zip } from '../core/zip.mjs';
 import { readKept, writeKept } from '../core/xlsx.mjs';
-import { dress, undress, stampBy, stem, folder, DAYS, DAY } from '../core/vault.mjs';
+import { dress, undress, stampBy } from '../core/vault.mjs';
 import { check } from '../core/gate.mjs';
 import { around, parse } from '../core/table.mjs';
 import { LOCKS, LockError, isLockedBook, fingerprint, newKey, peek, lock, unlock } from '../core/lock.mjs';
@@ -67,9 +67,8 @@ export class LockFs {
       await this.base.write(p, raw); this.open.set(p, { id: await fingerprint(raw), raw, plain: b, locks }); this.#learn(locks); return;
     }
     if (isText(p)) { const was = await this.base.read(p); let h = null; try { h = was && peek(dec.decode(was)); } catch { h = true; } if (h) stop('refused', `${name(p)} is locked, so a readable copy wasn’t written over it.`); }
-    /* A readable file is fine unless it would give away what's in a locked workbook. */
-    const at = folder(p), kept = /^(.*?)\.(history\.jsonl\.gz|backups\.zip|recovered\.zip|backups\.damaged.*|recovered\.damaged.*)$/i.exec(name(p)), req = /^((?:.*\/)?)\.req\/([^/]+)\//.exec(p), of = isText(p) ? [P.joinPath(p, P.head(dec.decode(b)).excel || '?')] : kept || req ? ['.md.xlsx', '.md.xlsm', '.xlsx', '.xlsm'].map(x => (req ? req[1] + req[2] : at + kept[1]) + x) : [];
-    for (const x of of) if (isLockedBook(await this.first(x))) stop('refused', `${name(p)} would hold readable contents of ${name(x)}, which is locked, so it wasn’t written. To lock its text files too, run: ${RUN} lock ${quote(name(x))}`);
+    /* A readable text can't be written beside a locked workbook either. */
+    const of = isText(p) && P.head(dec.decode(b)).excel, x = of && P.joinPath(p, of); if (x && isLockedBook(await this.first(x))) stop('refused', `${name(p)} would hold readable contents of ${name(x)}, which is locked, so it wasn’t written. To lock its text files too, run: ${RUN} lock ${quote(name(x))}`);
     return this.base.write(p, b);
   }
   /* The only way a locked text is written. Leaves the file alone if nothing in it changes. */
@@ -90,7 +89,7 @@ export class LockHost extends FileHost {
   guarded(e) { return e.store.json(LOCKS); }
   /* fs.mend: for the commands that lock a workbook again, or turn the lock off. Everything else stops at one that has lost its password. */
   async open(p, again) {
-    const e = await super.open(p, again), k = this.guarded(e), shut = this.shut(p); if (k && !shut && !this.fs.mend) stop('unlocked', `${name(p)} should be locked, but its password has been removed.`); if (shut && e.out) stop('refused', `The .req folder holds readable contents of ${name(p)}, which is locked.`); this.fs.kept.set(p, k);
+    const e = await super.open(p, again), k = this.guarded(e), shut = this.shut(p); if (k && !shut && !this.fs.mend) stop('unlocked', `${name(p)} should be locked, but its password has been removed.`); this.fs.kept.set(p, k);
     if (e.forged && !this.fs.mend) stop('forged', `The agreed text in ${name(e.forged)} isn’t what ${name(p)} holds, though it says it is. Somebody with the reading password may have changed it, so nothing was done. To write it again from the workbook: ${RUN} lock ${quote(name(p))}`); return e;
   }
   shut(p) { return this.fs.open.has(p); }
@@ -115,14 +114,6 @@ export class LockHost extends FileHost {
   async refresh(e, { texts = {}, make = false } = {}) {
     for (const l of P.project(e.store).links) { const t = await this.#text(this.mdPath(e, l)); if (!t && !make) continue; const base = P.accepted(e.store, l).text, next = texts[l.id] ?? (!t || e.off?.[l.id] || t.locked && (t.suggested === null || t.stale || undress(t.agreed) !== base) ? base : t.plain); await this.saveText(e, l, next, stampBy(t?.plain || '')); }
   }
-  /* Whole locked workbooks in an ordinary zip. Excel opens each one with the password it had at the time. */
-  async backup(e, why, bytes) { return this.guarded(e) ? backupLocked(this.fs.base, e.path) : super.backup(e, why, bytes); }
-  async backups(e) { return this.guarded(e) ? { list: [], left: [] } : super.backups(e); }
-  /* The history stays inside the locked workbook. */
-  async history(e) { if (!this.guarded(e)) return super.history(e); }
-  async lost(e) { return this.guarded(e) ? [] : super.lost(e); }
-  async snapshot(e, t) { if (!this.guarded(e)) return super.snapshot(e, t); }
-  async keepIn(e, where) { if (this.guarded(e)) stop('refused', 'A locked workbook keeps everything inside it, so this can’t be used.'); return super.keepIn(e, where); }
   async rename(e, to) {
     if (to === e.path || !this.guarded(e)) return super.rename(e, to); this.all = await this.fs.list(); if (this.all.includes(to)) throw Error(`${name(to)} already exists.`); if (this.locked(e)) throw Error(`${e.name} is open in Excel. Close it first, then rename it.`);
     const from = e.path, was = []; for (const l of P.project(e.store).links) { const t = await this.#text(this.mdPath(e, l)); if (e.off?.[l.id]) stop('stale', staleSays(l.md)); was.push([l, t]); }
@@ -130,13 +121,6 @@ export class LockHost extends FileHost {
     for (const [l, t] of was) if (t) await this.saveText(x, l, t.locked && t.suggested !== null ? P.pointTo(undress(t.plain), l, to) : P.accepted(x.store, l).text, stampBy(t.plain));
     await this.fs.base.remove(from); this.books.delete(from); this.stamps.delete(from); this.all = await this.fs.list(); return x;
   }
-}
-/* Needs no password. */
-export async function backupLocked(fs, p) {
-  const at = `${folder(p)}${stem(p)}.backups.zip`, raw = await fs.read(p), old = await fs.read(at), z = old ? Zip.read(old) : new Zip(), names = z.names().sort(), last = names.at(-1); if (!isLockedBook(raw)) return null;
-  for (const n of names) if (!isLockedBook(await z.bytes(n))) stop('refused', `${name(at)} holds readable copies from before the workbook was locked. Move it somewhere safe, or delete it.`); if (last && Buffer.compare(await z.bytes(last), raw) === 0) return null;
-  for (const n of names) { const m = /^(\d{4}-\d\d-\d\dT\d\d)-(\d\d)-(\d\d)/.exec(n); if (n !== last && m && Date.now() - Date.parse(`${m[1]}:${m[2]}:${m[3]}Z`) > DAYS * DAY) z.delete(n); }
-  z.set(`${new Date().toISOString().replace(/[:.]/g, '-')} ${name(p)}`, raw); await fs.write(at, await z.write()); return true;
 }
 
 /* ---------- Words ---------- */

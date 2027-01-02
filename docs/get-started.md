@@ -19,7 +19,6 @@ The first time, type `y` to fetch SheetMD from npm. You now have:
 | --- | --- |
 | `Budget.md.xlsx` | Your workbook, now linked. It replaces `Budget.xlsx` |
 | `Budget.md` | The sheet as text |
-| `Budget.backups.zip` | A backup |
 
 > [!NOTE]
 > The browser editor names the text `Budget.sheet.md`, so you can see it's linked. The command line still writes `Budget.md`, and will change to match.

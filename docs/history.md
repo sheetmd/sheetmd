@@ -1,6 +1,6 @@
 ---
-title: History and backups
-description: See what changed and who changed it, check that nothing was tampered with, and make a backup.
+title: History
+description: See what changed and who changed it, check that nothing was tampered with, and keep a spare copy.
 ---
 
 ## See the history
@@ -21,10 +21,6 @@ Each entry is locked to the one before it, so if someone removes or alters one, 
 
 SheetMD can't put an old version back for you yet.
 
-## Make a backup
+## Keep a spare copy
 
-```bash
-npx sheetmd backup Budget.md.xlsx
-```
-
-This adds a copy to `Budget.backups.zip`. Parts that haven't changed are stored once, so it stays small. SheetMD also makes a backup when you link a sheet.
+The history is inside the workbook, so if you lose the workbook, you lose both. SheetMD doesn't make backups. Git keeps every version you commit, and OneDrive and Google Drive keep old versions too. If you use none of them, copy the workbook before a big change.

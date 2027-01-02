@@ -78,7 +78,6 @@ Git can't combine two versions of a workbook. When a merge, rebase or cherry-pic
 - Both branches' history is kept.
 - Each branch has to match before they can be joined.
 - [Locked files](LOCKING.md) can't be merged this way yet. Keep one version and make the other's changes again.
-- Workbooks in [`.req/` mode](STORAGE.md) are checked, but can't be merged this way yet. Run `npx sheetmd pack` first.
 
 ## Other build servers
 

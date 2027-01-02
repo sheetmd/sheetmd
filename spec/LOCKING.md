@@ -42,7 +42,7 @@ An AI agent must never be the person in this table. A tool that connects one sho
 1. It is an ordinary Excel file with a password to open: MS-OFFCRYPTO agile encryption, AES-256, SHA-512, and 100,000 rounds or more. A tool must refuse anything weaker.
 2. A part called `locks.json` sits beside `project.json` in the [workbook's stored parts](STORAGE.md). It holds the texts' reading password (`password`), its name (`kid`), its salt (`p2s`) and its rounds (`p2c`), under `reading`.
 3. A workbook that holds `locks.json` must be locked. If a tool can open one without a password, it must stop.
-4. Everything stays inside the workbook. A locked workbook can't use a `.req/` folder.
+4. Everything stays inside the workbook: the agreed texts, the history, and any comments or saved views.
 
 ## The text file
 
@@ -101,7 +101,7 @@ The [Git check](GIT.md) passes only when all of these are true:
 - The workbook and every linked text are locked.
 - Each text's `book` value fits the workbook beside it.
 - No suggestion is waiting.
-- No readable history, recovery file or `.req/` folder for that workbook is beside it.
+- Nothing beside it holds readable contents of that workbook, such as unsaved work, or a backup, history file or `.req/` folder from an older version.
 - Compared with the earlier commit, no lock came off and no locked text was deleted.
 
 Anything damaged or unknown stops the commit. It never counts as a match.
@@ -111,8 +111,7 @@ A person can let a pair differ, or let a lock come off, [as with any linked file
 ## What a tool may write
 
 1. Never a readable copy of a locked file, not even a temporary one, unless a person asks to stop locking it.
-2. Backups are whole locked workbooks, inside an ordinary zip.
-3. The separate history file isn't written. The history stays inside the workbook.
+2. Nothing else beside it. The history stays inside the workbook, and work that isn't saved stays in memory.
 
 ## Sending one sheet
 

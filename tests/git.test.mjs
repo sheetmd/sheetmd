@@ -141,8 +141,8 @@ describe('SheetMD and Git', { concurrency: Math.max(4, availableParallelism() * 
     const d = copy(); assert.match(await good(sm(d, 'merge')), /nothing to do/); await bad(sm(d, 'gti', 'check')); await bad(sm(d, 'git', 'chekc'), /There’s no/);
   });
 
-  test('a repository that keeps SheetMD data in a .req folder is checked too', async () => {
-    const d = copy(); await good(sm(d, 'unpack', BOOK)); await good(git(d, 'add', '-A')); await good(git(d, 'commit', '-qm', 'unpacked')); await excel(d, { set: [['B-02', 'Cost', '95']] }); await bad(git(d, 'commit', '-qam', 'x'), /B-02/); await good(sm(d, 'sync')); await good(git(d, 'add', '-A')); await good(git(d, 'commit', '-qm', 'x'));
+  test('a .req folder from an older version stops the commit, and says what to do', async () => {
+    const d = copy(); mkdirSync(join(d, '.req/Budget'), { recursive: true }); writeFileSync(join(d, '.req/Budget/project.json'), '{}'); await good(git(d, 'add', '-A')); await bad(git(d, 'commit', '-qm', 'x'), /sheetmd@0\.5\.0 pack/);
   });
 
   test('a workbook that Git LFS hasn’t downloaded is never passed as matching', async () => {

@@ -6,6 +6,7 @@ import { xml, Book, patch, arrange, NS, LEGACY_NS } from './xlsx.mjs';
 import { parse, around, renderLook } from './table.mjs';
 import { FileHost, MemFs } from './files.mjs';
 import { undress, dress, stampOf } from './vault.mjs';
+import { joinNotes } from './notes.mjs';
 import { reconcile, same } from './merge.mjs';
 import { record, sha, verify } from './history.mjs';
 import * as P from './project.mjs';
@@ -137,6 +138,7 @@ export async function mergeBooks({ path, base, ours, theirs, clean = {}, take = 
     }
     /* Both branches' history is kept. Each session has a file of its own, so they sit side by side. */
     for (const f of D.e.store.list('history/')) { const x = e.store.read(f), y = D.e.store.read(f); if (x === y || x?.startsWith(y)) continue; if (x == null || y.startsWith(x)) e.store.write(f, y); else e.store.write(f.replace(/\.jsonl$/, `-${(await sha(y)).slice(0, 6)}.jsonl`), y); }
+    for (const [n, t] of Object.entries(joinNotes(O.e.store, e.store, D.e.store))) e.store.write(n, t);
     const after = await pieces(e.book, e.store, await Promise.all(C.links.map(async c => ({ ...c, sheet: await h.readSheet(e, c.l) })))); for (const [k, v] of C.map) if (!/\/row\/|^sheetmd\//.test(k) && after.get(k) !== v) return stop(`Adding the rows would disturb ${label(k)}. Do this one in Excel.`);
   } catch (x) { return stop(x.message); }
   await h.commit(e); const bytes = await h.fs.read(path), texts = {}, done = new FileHost(new MemFs({ [path]: bytes })), z = await done.open(path);

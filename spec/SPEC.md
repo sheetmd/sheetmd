@@ -12,7 +12,7 @@ SheetMD is a local-first, lossless, human-governed protocol for keeping an Excel
 | [FORMAT.md](FORMAT.md) | Markdown table syntax, merge arrows (`↑`, `←`), and the hidden `<!-- excel -->` formatting block |
 | [TEMPLATE.md](TEMPLATE.md) | Declarative item/document layout (`heading`, `list`, `text`, `table`, `collapsed`, `hidden`) and `check:` validation rules |
 | [PROTOCOL.md](PROTOCOL.md) | Field-level 3-way reconciliation, idempotency, conflict handling, and atomic hold-back rules |
-| [STORAGE.md](STORAGE.md) | `.md.xlsx` Custom XML Parts (`https://sheetmd.org/ns/1`), `.req/` Git mode, tamper-evident stamps, and hash-chained history |
+| [STORAGE.md](STORAGE.md) | `.md.xlsx` Custom XML Parts (`https://sheetmd.org/ns/1`), tamper-evident stamps, and hash-chained history |
 | [GIT.md](GIT.md) | What to check before a commit, push or pull request, allowed differences, and joining two branches |
 | [LOCKING.md](LOCKING.md) | Experimental: workbooks and text files that need a password, and what can be checked without one |
 

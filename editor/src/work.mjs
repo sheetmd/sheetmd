@@ -11,10 +11,11 @@ import { inline, plain } from '../../core/rich.mjs';
 import { parse, emptyLook } from '../../core/table.mjs';
 import { infer, hiddenCols } from '../../core/items.mjs';
 import { same } from '../../core/merge.mjs';
-import { mdName, stem, folder, stampBy, stampOf, undress, beside } from '../../core/vault.mjs';
+import { mdName, stem, folder, stampBy, stampOf, undress } from '../../core/vault.mjs';
 import * as P from '../../core/project.mjs';
 import { relayout } from '../../core/table.mjs';
 import * as H from '../../core/history.mjs';
+import { notesIn, withNotes, onlyNotes } from '../../core/notes.mjs';
 import { openBook, saveBook, slide, doc as docOf } from './xlsx.mjs';
 import { Linked, places, catchUp, editRow, keyOf } from './link.mjs';
 import { Draft } from './vfs.mjs';
@@ -60,11 +61,11 @@ export class Work {
     });
   }
   async #showBook(g, sheet) { const B = this.book, o = B.opened = await openBook(B.e.bytes), names = B.e.book.sheets.filter(s => !s.hidden).map(s => s.name); o.areas = this.#areas(B); this.#since(B, B.path); B.shown = true; B.touched = B.dirty = false; g.load(o.snapshot, o.tables, names.includes(sheet) ? sheet : B.links[0]?.l.sheet || names[0]); for (const k of B.links) this.#seen(k); B.good = structuredClone(o.snapshot); this.#step(); this.#remember(B); this.show(); }
-  async #showPlain(g, path, sheet) { const bytes = await this.disk.read(path); if (!bytes) throw Error(`${base(path)} can’t be found.`); if (this.book?.shown) { this.book.shown = false; if (!this.doc?.link) this.#end(); } const o = await openBook(bytes); this.plain = { path, opened: o, dirty: false, bytes }; const n = o.sheets.filter(s => !s.hidden).map(s => s.name); g.load(o.snapshot, o.tables, n.includes(sheet) ? sheet : n[0]); this.show(); return this.plain; }
+  async #showPlain(g, path, sheet) { const bytes = await this.disk.read(path); if (!bytes) throw Error(`${base(path)} can’t be found.`); await this.#readNotes(path); if (this.book?.shown) { this.book.shown = false; if (!this.doc?.link) this.#end(); } const o = await openBook(bytes); this.plain = { path, opened: o, dirty: false, bytes }; const n = o.sheets.filter(s => !s.hidden).map(s => s.name); g.load(o.snapshot, o.tables, n.includes(sheet) ? sheet : n[0]); this.show(); return this.plain; }
   #areas(B) { return B.links.filter(k => k.sheet?.box && !k.sheet.table).map(k => ({ id: B.opened.sheets.find(s => s.name === k.l.sheet)?.id, g: { ...k.sheet.box, r2: k.sheet.box.r + k.sheet.rows.length } })).filter(a => a.id); }
   /* Starts the engine on one workbook and its text files. The workbook doesn't have to be on screen. texts: what's on screen but not saved. */
   async #start(path, texts = {}) {
-    this.host.all = await this.files.list(); const e = await this.host.open(path, true), B = { path, e, links: [], shown: false, how: 'sheet', news: [] }; B.saved = this.#lines(e.store); this.book = B; this.sessions.clear();
+    await this.#readNotes(path); this.host.all = await this.files.list(); const e = await this.host.open(path, true), B = { path, e, links: [], shown: false, how: 'sheet', news: [] }; B.saved = this.#lines(e.store); this.book = B; this.sessions.clear();
     for (const l of P.project(e.store).links) B.links.push(await this.#open(B, l, texts)); await this.#keep(); this.steps = []; this.at = -1; this.#step(true); return B;
   }
   #end() { this.book = null; this.steps = []; this.at = -1; }
@@ -231,7 +232,7 @@ export class Work {
 
   /* ---------- Undo and redo, for both files at once ---------- */
   #mine() { this.pushNext = true; }
-  #tracks(B) { return [B.path, beside(B.path, 'history.jsonl.gz'), ...B.links.map(k => k.path)]; }
+  #tracks(B) { return [B.path, ...B.links.map(k => k.path)]; }
   /* Remembers how both files stand. A follow-up, such as a formula finishing, belongs to the edit before it. */
   #step(first) { const B = this.book; if (!B) return; const f = {}, m = {}; for (const p of this.#tracks(B)) f[p] = this.files.peek(p); for (const k of B.links) m[`waiting:${k.path}`] = this.files.get(`waiting:${k.path}`); const s = { f, m, moves: JSON.stringify(B.shown ? this.grid?.moves || {} : {}), opened: B.shown ? B.opened : null }, o = this.steps[this.at], eq = o && Object.keys({ ...o.f, ...f }).every(p => (o.f[p] ?? null) === (f[p] ?? null)) && JSON.stringify(o.m) === JSON.stringify(m); if (eq) { o.moves = s.moves; o.opened = s.opened; this.pushNext = false; return; } if (this.pushNext || first) { this.steps.length = this.at + 1; this.steps.push(s); if (this.steps.length > 100) this.steps.shift(); this.at = this.steps.length - 1; } else this.steps[this.at] = s; this.pushNext = false; this.on.state(); }
   can(d) { return !!this.book && !!this.steps[this.at + d]; }
@@ -265,12 +266,41 @@ export class Work {
   /* Writes the files. which: 'sheet' or 'text' saves what that editor shows. A linked pair is always saved together. */
   async save(which) {
     await this.settle(); clearTimeout(this.later); return this.run(async () => { const D = this.doc, out = []; let from = null; this.working = true; this.on.state(); try {
-      if (this.plain?.dirty && which !== 'text') { const p = this.plain, g = this.grid, bytes = await saveBook(p.opened, structuredClone(g.snapshot()), g.moves, g.ruled); await this.disk.write(p.path, bytes); p.bytes = bytes; p.dirty = p.stale = false; p.alone = true; out.push(p.path); from = 'sheet'; await this.#told([p.path], 'sheet'); }
+      if (this.plain?.dirty && which !== 'text') { const p = this.plain, bytes = await this.#plainBytes(); await this.disk.write(p.path, bytes); p.bytes = this.notes.bytes = bytes; p.dirty = p.stale = false; p.alone = true; out.push(p.path); from = 'sheet'; await this.#told([p.path], 'sheet'); }
       if (D && !D.link && this.text.text !== D.saved && which !== 'sheet') { const t = this.text.text; await this.disk.write(D.path, enc((D.bom ? '\ufeff' : '') + (D.eol === '\r\n' ? t.replace(/\n/g, '\r\n') : t))); D.saved = t; D.stale = false; D.alone = true; out.push(D.path); from = 'text'; await this.#told([D.path], 'text'); }
       if (this.files.dirty && !(which === 'sheet' && this.plain) && !(which === 'text' && D && !D.link)) out.push(...await this.#flush());
     } finally { this.working = false; } if (out.length) this.on.saved(out.filter(p => !ours(p)), from); this.show(); this.on.state(); return out; });
   }
-  async #flush() { const out = await this.files.flush(), B = this.book; if (B) { B.saved = this.#lines(B.e.store); B.stale = false; for (const k of B.links) if (k.live && !k.missing) k.saved = k.live.text; } await this.#told(out, 'engine'); return out; }
+  async #plainBytes() { const p = this.plain, g = this.grid; return withNotes(await saveBook(p.opened, structuredClone(g.snapshot()), g.moves, g.ruled), this.notes.files); }
+  async #flush() { await this.#addNotes(); const out = await this.files.flush(); if (this.notes) this.notes.bytes = this.disk.f.get(this.notes.path) ?? null; const B = this.book; if (B) { B.saved = this.#lines(B.e.store); B.stale = false; for (const k of B.links) if (k.live && !k.missing) k.saved = k.live.text; } await this.#told(out, 'engine'); return out; }
+
+  /* ---------- Comments, saved views and the review ----------
+     They're inside the workbook (see core/notes.mjs), but they aren't edits to it. Each is saved as it's made, and edits that aren't saved stay that way.
+     notes.bytes is the saved workbook they were read from. */
+  note(name) { return this.notes?.files[name] ?? null; }
+  async #readNotes(path) { const bytes = this.disk.f.get(path) ?? null; let files = {}; try { if (bytes) files = await notesIn(bytes); } catch { /* not a workbook that can be read, and opening it says so */ } this.notes = { path, bytes, files }; }
+  async setNote(name, text) {
+    let bad = null; await this.run(async () => { try {
+      const N = this.notes, was = N && this.disk.f.get(N.path); if (!was) throw Error('The workbook isn’t open.'); const files = { ...N.files, [name]: text }, next = await withNotes(was, files); if (next !== was) await this.disk.write(N.path, next); this.#swap(was, next); this.notes = { path: N.path, bytes: next, files }; this.#state();
+    } catch (x) { bad = x; } }); if (bad) throw bad;
+  }
+  /* The same workbook with other notes. Undo mustn't take it for a change, or bring the old notes back. */
+  #swap(was, next) { if (was === next) return; for (const s of this.steps) for (const [p, b] of Object.entries(s.f)) if (b === was) s.f[p] = next; if (this.plain?.bytes === was) this.plain.bytes = next; }
+  /* Edits were worked out from a workbook whose notes may be older, so the notes of today go in as it's saved. */
+  async #addNotes() {
+    const N = this.notes; if (!N) return; for (const [p, b] of [...this.files.f]) if (b && (p === N.path || p === mdName(N.path))) { N.files = { ...N.files, ...this.on.notes?.() }; const next = await withNotes(b, N.files); this.files.f.set(p, next); this.#swap(b, next); }
+  }
+  /* Everything that isn't saved yet, so it can be kept in case the page is shut. Null if there's nothing. */
+  unsavedWork() { return this.run(async () => { if (this.plain?.dirty) return { files: [[this.plain.path, await this.#plainBytes()]], waiting: {} }; return this.files.dirty ? { files: [...this.files.f].filter(x => x[1]), waiting: Object.fromEntries(this.files.m) } : null; }); }
+  /* Puts it back on screen. It still isn't saved. */
+  bringBack({ files, waiting }) {
+    return this.run(async () => {
+      const p = this.plain, B = this.book; if (p) { const b = files.find(x => x[0] === p.path)?.[1]; if (!b) return; const g = this.grid, o = await openBook(b), n = o.sheets.filter(s => !s.hidden).map(s => s.name); p.opened = o; p.dirty = true; g.load(o.snapshot, o.tables, n.includes(g.active()) ? g.active() : n[0]); }
+      else if (B) { for (const [path, b] of files) this.files.put(path, b); for (const [k, v] of Object.entries(waiting)) if (Draft.own(k)) this.files.set(k, v); const saved = B.saved; await this.#again(B); this.book.saved = saved; }
+      this.show(); this.#state();
+    });
+  }
+
   /* Goes back to the files as they were last saved. */
   get stale() { return [this.book, this.plain, this.doc].find(x => x?.stale)?.path || null; }
   async revert() { await this.settle(); return this.run(async () => { this.files.clear(); const B = this.book, D = this.doc; if (B) await this.#again(B); if (this.plain) await this.#showPlain(this.grid, this.plain.path, this.grid.active()); if (D && !D.link) { this.doc.stale = false; await this.#readDoc(D); } this.show(); this.on.state(); }); }
@@ -279,6 +309,10 @@ export class Work {
   /* Something else wrote to a file. from: 'outside', or the editor that did it. */
   changed(paths, from = 'outside') { return this.run(async () => { await this.#told(paths, from); this.show(); }); }
   async #told(paths, from) {
+    const at = this.notes?.path; if (from === 'outside' && at && paths.includes(at)) {
+      /* Somebody commented in another window, or a saved view changed. Nothing in the sheets did, so nothing is read again and nothing is out of date. */
+      const was = this.notes.bytes, now = this.disk.f.get(at), just = was && now && await onlyNotes(was, now); await this.#readNotes(at); if (just) { this.#swap(was, now); paths = paths.filter(x => x !== at); this.on.noted?.(); }
+    }
     const p = this.plain, D = this.doc, B = this.book;
     if (p && from !== 'sheet' && paths.includes(p.path)) { if (p.dirty) p.stale = true; else { const at = this.grid.where(); await this.#showPlain(this.grid, p.path, this.grid.active()); if (at) this.grid.select(at.sheet, at.r, at.c); this.plain.reread = true; } }
     if (D && !D.link && from !== 'text' && paths.includes(D.path)) { if (this.text.text !== D.saved) D.stale = true; else { await this.#readDoc(D); D.reread = true; } }

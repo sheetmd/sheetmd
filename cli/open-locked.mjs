@@ -3,13 +3,12 @@
    The link shows a password page first. The right password unlocks the files in this program's memory, for that one browser. Saving locks them
    again before anything reaches the disk. The page never gets the reading password, and a program that only knows the link gets the workbook's name.
 
-   The editor also keeps backups and a history beside a workbook. For a locked one those would be readable, so they stay in memory here and go when the
-   link closes. A locked backup is written instead, and the history is inside the workbook as always. */
+   Work that isn't saved yet stays in the page. For any other workbook it waits in a hidden file, but here that would be a readable copy. */
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { basename } from 'node:path';
 import { Desk } from './open.mjs';
 import { DiskFs } from './sheetmd.mjs';
-import { LockFs, LockHost, Ring, backupLocked, stop, RUN } from './locks.mjs';
+import { LockFs, LockHost, Ring, stop, RUN } from './locks.mjs';
 import { LOCKS } from '../core/lock.mjs';
 import { undress, stampBy } from '../core/vault.mjs';
 import { readKept, writeKept } from '../core/xlsx.mjs';
@@ -19,29 +18,28 @@ import * as P from '../core/project.mjs';
 const TRIES = 10, slash = p => p.replace(/\\/g, '/'), isBook = p => /\.xls[xm]$/i.test(p), isText = p => /\.(md|markdown)$/i.test(p), dec = new TextDecoder(), mark = b => createHash('sha256').update(b).digest('hex').slice(0, 24), html = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), wait = ms => new Promise(r => setTimeout(r, ms));
 
 export class LockedDesk extends Desk {
-  constructor(book, ring) { super(book); this.fs = new LockFs(new DiskFs(this.dir), ring); this.memory = new Map(); this.backed = 0; }
+  constructor(book, ring) { super(book); this.fs = new LockFs(new DiskFs(this.dir), ring); }
+  async unsaved() {}
+  left() { return null; }
   path(p) { return slash(this.at(p)); }
   async linked() { const b = await this.fs.book(this.path(this.name)); if (!b?.locks) stop('unlocked', `${this.name} should be locked, but its password has been removed.`); if (this.links?.id !== b.id) this.links = { id: b.id, list: JSON.parse((await readKept(Zip.read(b.plain)))['project.json']).links.map(l => l.md).filter(p => isText(p) && !/(^|[\\/])\.|^[a-z]:|^\//i.test(p)) }; return this.links.list; }
-  version(p) { return this.memory.has(p) ? mark(this.memory.get(p)) : super.version(p); }
-  async own() { return [this.name, ...await this.linked()].filter(p => this.stat(p)).concat([...this.memory.keys()]); }
   async bytes(p) {
-    if (this.memory.has(p)) return [this.memory.get(p), this.version(p)]; const v = this.version(p); if (isText(p)) return [await this.fs.read(this.path(p)), v];
+    const v = this.version(p); if (isText(p)) return [await this.fs.read(this.path(p)), v];
     const z = Zip.read(await this.fs.read(this.path(p))), kept = await readKept(z); delete kept[LOCKS]; await writeKept(z, kept); return [await z.write(), v];
   }
   /* All of it is locked and saved, or it's all put back as it was. */
   async put(list, next) {
-    const keep = list.filter(x => this.beside(x.path) || x.path.startsWith('.req/')), real = list.filter(x => !keep.includes(x)), book = real.find(x => x.bytes && isBook(x.path)), from = this.path(this.name), at = next ? this.path(next) : from, base = this.fs.base, now = await this.fs.book(from), was = [];
+    const real = list, book = real.find(x => x.bytes && isBook(x.path)), from = this.path(this.name), at = next ? this.path(next) : from, base = this.fs.base, now = await this.fs.book(from), was = [];
     const save = async (p, fn) => { was.push([p, await base.read(p)]); return fn(); };
     try {
       for (const x of real) if (x.bytes && !isBook(x.path) && !isText(x.path)) stop('refused', `${basename(x.path)} can’t be saved beside a locked workbook.`); for (const p of await this.linked()) was.push([this.path(p), await base.read(this.path(p))]);
       if (book) {
-        if (Date.now() - this.backed > 9e5) { await backupLocked(base, from); this.backed = Date.now(); } const z = Zip.read(book.bytes), kept = await readKept(z); if (!kept['project.json'] || JSON.parse(kept['project.json']).id !== JSON.parse((await readKept(Zip.read(now.plain)))['project.json']).id) stop('refused', 'That’s a different workbook.');
+        const z = Zip.read(book.bytes), kept = await readKept(z); if (!kept['project.json'] || JSON.parse(kept['project.json']).id !== JSON.parse((await readKept(Zip.read(now.plain)))['project.json']).id) stop('refused', 'That’s a different workbook.');
         kept[LOCKS] = JSON.stringify(now.locks); await writeKept(z, kept); this.fs.ring.pw.set(at, this.fs.ring.pw.get(from)); this.fs.kept.set(at, now.locks); await save(at, async () => this.fs.write(at, await z.write()));
       }
       const h = new LockHost(this.fs); h.all = await this.fs.list(); const e = await h.open(at), texts = Object.fromEntries(real.filter(x => x.bytes && isText(x.path)).map(x => [x.path, dec.decode(x.bytes)]));
       for (const l of P.project(e.store).links) if (texts[l.md] !== undefined) { await save(h.mdPath(e, l), () => h.saveText(e, l, undress(texts[l.md]), stampBy(texts[l.md]))); delete texts[l.md]; } const odd = Object.keys(texts)[0]; if (odd) stop('refused', `${basename(odd)} isn’t linked to this workbook, so it can’t be saved from here.`);
       if (book) await h.refresh(e); for (const x of real) if (!x.bytes) await save(this.path(x.path), () => base.remove(this.path(x.path)));
-      for (const x of keep) x.bytes ? this.memory.set(x.path, new Uint8Array(x.bytes)) : this.memory.delete(x.path);
     } catch (e) { for (const [p, b] of was.reverse()) try { b ? await base.write(p, b) : await base.remove(p); } catch { /* the message below says it wasn't saved */ } this.fs.open.clear(); throw Object.assign(Error(`Nothing was saved. ${/^(EPERM|EBUSY|EACCES)$/.test(e.code) ? 'Another program is using the file. Close it there, then save again.' : e.message}`), { code: e.code }); }
   }
 }
