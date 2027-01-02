@@ -6,7 +6,7 @@ import { Files } from './vfs.mjs';
 
 export const LOCAL = !!document.querySelector('meta[name="sheetmd-local"]');
 /* What may be remembered between visits. It's about the editor, never about a workbook. The server checks this too. */
-const PREFS = /^(theme|view|raw|auto|tuck|notips|people|me|--side|--part|hid:(tip:\w+|note))$/;
+const PREFS = /^(theme|view|dock|wrap|flip|diffs|scope|raw|auto|tuck|notips|people|me|--side|--part|hid:(tip:\w+|note))$/;
 
 export class LocalFiles extends Files {
   static async open() { const v = new LocalFiles(); v.local = true; v.v = new Map(); v.chain = Promise.resolve(); v.excel = false; v.cut = false; v.prefs = {}; const s = await v.#get('state').then(r => r.json()); v.book = s.book; v.show = s.show; v.excel = s.excel;

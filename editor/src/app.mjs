@@ -13,8 +13,18 @@ import { addSample, SAMPLE, SCENARIOS, pretend } from './sample.mjs';
 import { setup } from './setup.mjs';
 import { tour as makeTour } from './guide.mjs';
 import { arranger, previewer, ruler } from './arrange.mjs';
+import * as P from '../../core/project.mjs';
+import { notes, placeName } from './notes.mjs';
+import { submitted } from './submitted.mjs';
+import { said as handedBack, counts } from '../../core/handback.mjs';
+import { withThem } from './link.mjs';
+import { plain } from '../../core/rich.mjs';
+import { overlay } from './overlay.mjs';
 import { stepper } from './steps.mjs';
 import * as Out from './outside.mjs';
+import { reviewer, diffView, parts } from './review.mjs';
+import { views, meets } from './views.mjs';
+import { flipper, SHAPES } from './flip.mjs';
 import { Zip } from '../../core/zip.mjs';
 import { newWorkbook } from '../../core/xlsx.mjs';
 import { emptyLook } from '../../core/table.mjs';
@@ -32,7 +42,7 @@ let grid = null, loading = null;
 async function getGrid() {
   if (grid) return grid; $('#gridWait').hidden = false; $('#sheetPane').classList.add('has');
   loading ||= new Promise((ok, no) => { document.head.append(h('link', { rel: 'stylesheet', href: 'sheet.css' })); const s = h('script', { src: 'sheet.js' }); s.onload = ok; s.onerror = () => { loading = null; no(Error('The spreadsheet part of the editor didn’t load. Check your connection, then try again.')); }; document.head.append(s); }).then(() => Promise.all(['Aptos Narrow', 'Aptos'].flatMap(f => ['', 'bold '].map(b => document.fonts.load(`${b}12px "${f}"`).catch(() => {}))))).then(() => new Promise(r => requestAnimationFrame(() => r())));
-  await loading; if (!grid) grid = window.SheetMDSheet.start($('#grid'), { dark: isDark(), allow, onRefuse: w => toast(w, { bad: true }), onChange: k => work.moved(k), onStep: d => stepSheet(d), onSheet: () => { bars(); paint(); follow(); }, onScroll: () => { if (!$('#card').hidden || S.cell) requestAnimationFrame(card); }, onSelect: c => { if (S.echo) return; S.cell = c; pointText(); paint(); } }); $('#gridWait').hidden = true; return grid;
+  await loading; if (!grid) grid = window.SheetMDSheet.start($('#grid'), { wrap: LOCAL && files.get('wrap', true), dark: isDark(), allow, onRefuse: w => toast(w, { bad: true }), onChange: k => work.moved(k), onStep: d => stepSheet(d), onSheet: () => { bars(); paint(); follow(); }, onScroll: () => { if (!$('#card').hidden || S.cell) requestAnimationFrame(card); }, onSelect: c => { if (S.echo) return; S.cell = c; pointText(); paint(); const a = review && work.shown && work.atCell(c.sheet, c.r, c.c); if (a) { review.pick(a.k.path, a.id, a.col); tell({ type: 'at', sheet: c.sheet, id: a.id, col: a.col }); } } }); $('#gridWait').hidden = true; return grid;
 }
 getGrid.now = () => grid;
 
@@ -49,8 +59,8 @@ function allow(cmd, c) {
 
 /* ====================================================== The text ====================================================== */
 const text = startText($('#text'), {
-  onEdit: () => work.typed(), onAct: (what, key) => work.doc?.link && work.decide(work.doc.link, what, [key]), onLocked: (why, x = {}) => locked(why, x), onStep: d => stepText(d),
-  onCursor: p => { const a = work.atText(p); if (a) pointSheet(a.k, a.id, a.col); }, onMenu: listMenu
+  onEdit: () => work.typed(), onAct: (what, key, at) => { if (what === 'note') return noteOpen(key, at); const k = work.doc?.link; if (!k) return; if (what === 'comment') { const s = k.live.list().find(y => y.key === key); if (s) commentOn({ k, s }, at); return; } if (S.locked) return toast('It’s read only. You can still comment.'); work.decide(k, what, [key]); }, onLocked: (why, x = {}) => locked(why, x), onStep: d => stepText(d),
+  onCursor: p => { const a = work.atText(p); if (a) { tell({ type: 'at', sheet: a.k.l.sheet, id: a.id, col: a.col }); pointSheet(a.k, a.id, a.col); review?.pick(a.k.path, a.id, a.col); } }, onMenu: listMenu
 });
 /* Why something in the text can't be typed over, said beside it. */
 const readable = f => f.replace(/\[@\[?([^\]]+)\]?\]/g, '$1').replace(/\*/g, '×').replace(/ *([-+×/]) */g, (m, o) => ` ${o === '-' ? '−' : o} `);
@@ -75,7 +85,7 @@ const stepIn = (which, d) => { if (which === 'sheet' ? work.shown : work.doc?.li
 const names = l => l.map(base).join(' and ');
 const work = new Work({ files, me, text, grid: getGrid, sw: () => sw, waits: LOCAL, on: {
   saved: (paths, from) => { if (paths.length && !work.auto) toast(`Saved ${names([...new Set(paths)])}.`); S.first = true; later(); },
-  person, fail: x => { toast(x.message || String(x), { bad: true }); saved(); saveButtons(); }, note: t => toast(t), state: () => { saved(); saveButtons(); }, change: () => { later(); },
+  view: k => textView(k), person, fail: x => { toast(x.message || String(x), { bad: true }); saved(); saveButtons(); }, note: t => toast(t), state: () => { saved(); saveButtons(); }, change: () => { later(); },
   suggested: (n, no) => { if (no.length) toast(no[0], { bad: true }); else if (n && !S.told && (S.told = true)) toast(`${plural(n, 'suggestion')} added. ${n === 1 ? 'It waits' : 'They wait'} for someone to accept.`); }
 } });
 files.onstate = () => saved();
@@ -83,7 +93,8 @@ files.onstate = () => saved();
 const web = x => LOCAL ? null : x, only = () => LOCAL && !!toast(`This link is only for ${base(files.book)}. Use its folder to add, rename or delete files.`);
 work.auto = files.get('auto', false);
 let redraw = 0; const later = () => { if (!redraw) redraw = requestAnimationFrame(async () => { redraw = 0; S.survey = await work.survey(); paint(); }); };
-const paint = () => { side(); heads(); bars(); status(); card(); badge(); };
+const paint = () => { side(); heads(); bars(); status(); card(); badge(); review?.draw(); looking(); flips(); };
+let review = null, turned = null, kept = null, said = null;
 
 /* ---------- Opening ---------- */
 const linkedOf = p => { const b = isBook(p) ? p : S.survey?.md.get(p); return b && files.has(b) ? { book: b, links: S.survey?.book.get(b) || [] } : null; };
@@ -195,9 +206,11 @@ const what = (k, id) => { const m = k.live.model, r = m.rows.find(x => x[m.key] 
 const val = v => v === '' || v == null ? h('i', {}, 'blank') : v.length > 160 ? `${v.slice(0, 160)}…` : v;
 function goTo(k, id, col) { if (LOCAL) drawer(false); pointSheet(k, id, col); if (work.doc?.link === k) { const p = work.places(k)?.rows.find(r => r.id === id); if (p) text.reveal((p.values[col] || p.row)[0]); } if (small()) { S.pane = work.doc?.link === k ? 'text' : 'sheet'; layout(); } }
 const head = (t, ...r) => h('h4', {}, t, r.length ? h('span', { class: 'r' }, r) : null), lk = (t, run, title) => h('button', { type: 'button', class: 'lk', title, onclick: run }, t);
+/* On a private link the lists are about the sheet in front, and nothing else. */
+const here = () => { const l = work.book?.links || []; return LOCAL && work.shown && grid?.open ? l.filter(k => k.l.sheet === grid.active()) : l; };
 function changes() {
-  const box = $('#changes'), B = work.book; if (!B) return box.replaceChildren(h('p', { class: 'none' }, work.sheetPath || work.textPath ? !sw.sheet || !sw.text ? 'SheetMD is off, so nothing here is being compared or checked.' : 'What’s open isn’t linked, so there’s nothing to compare.' : 'Open a linked file to see what’s waiting.')); if (!B.links.length) return box.replaceChildren(h('p', { class: 'none' }, 'Nothing in this workbook is linked yet.')); const can = !work.suggesting, out = [];
-  for (const k of B.links) { if (!k.live) { out.push(h('p', { class: 'none' }, k.error)); continue; } const list = k.live.list().sort((a, b) => b.at - a.at), good = list.filter(s => !s.fault && !s.clash && !s.gone), bad = [...problems(k), ...k.live.sheetProblems], fresh = work.fresh(k), tw = work.twins(k), clash = list.filter(s => s.clash), wait = list.filter(s => !s.clash); if (B.links.length > 1) out.push(h('h3', {}, base(k.path)));
+  const box = $('#changes'), B = work.book; if (!B) return box.replaceChildren(h('p', { class: 'none' }, work.sheetPath || work.textPath ? !sw.sheet || !sw.text ? 'SheetMD is off, so nothing here is being compared or checked.' : 'What’s open isn’t linked, so there’s nothing to compare.' : 'Open a linked file to see what’s waiting.')); if (!here().length) return box.replaceChildren(h('p', { class: 'none' }, LOCAL && B.links.length ? `“${grid.active()}” isn’t linked to a text file.` : 'Nothing in this workbook is linked yet.')); const can = !work.suggesting, out = [];
+  for (const k of here()) { if (!k.live) { out.push(h('p', { class: 'none' }, k.error)); continue; } const list = k.live.list().sort((a, b) => b.at - a.at), good = list.filter(s => !s.fault && !s.clash && !s.gone), bad = [...problems(k), ...k.live.sheetProblems], fresh = work.fresh(k), tw = work.twins(k), clash = list.filter(s => s.clash), wait = list.filter(s => !s.clash); if (LOCAL || B.links.length > 1) out.push(h('h3', {}, LOCAL ? `${k.l.sheet} sheet` : base(k.path)));
     if (clash.length || tw.length) out.push(head(`In conflict (${clash.length + tw.length})`), ...tw.map(t => twin(k, t, can)), ...clash.map(s => decision(k, s, can)));
     if (bad.length) out.push(head(`Blocked (${bad.length})`), ...bad.map(p => problem(k, p)));
     if (wait.length) out.push(head(`Suggestions (${wait.length})`, ...(can && good.length > 1 ? [lk('Accept all', () => work.decide(k, 'accept', good.map(s => s.key))), lk('Reject all', () => work.decide(k, 'reject', wait.map(s => s.key)))] : [])), ...wait.map(s => decision(k, s, can)));
@@ -207,7 +220,7 @@ function changes() {
 }
 const undoNews = async () => { const by = new Map(); for (const n of work.book?.news || []) by.set(n.k, [...(by.get(n.k) || []), n.t]); for (const [k, t] of by) await work.undoChange(k, t); work.seenNews(); };
 /* Something that has already gone across, from an edit made somewhere else. */
-const arrival = (k, c, can) => h('article', { class: 'ch in' }, h('header', {}, avatar(person(c.t.author), 22), h('b', {}, person(c.t.author).name), h('time', {}, ago(c.t.at))), h('button', { type: 'button', class: 'where', title: 'Show it', onclick: () => goTo(k, c.row, c.col) }, c.kind === 'new' ? `Added ${c.row}` : c.kind === 'gone' ? `Deleted ${c.row}` : `${c.row} · ${c.col}`, h('small', {}, what(k, c.row))), c.col ? h('div', { class: 'fromto' }, h('del', {}, val(c.from)), h('span', { 'aria-label': 'to' }, '→'), h('ins', {}, val(c.to))) : null, h('footer', {}, h('small', {}, c.t.from === 'sheet' ? `From the workbook, now in ${base(k.path)}` : c.t.from === 'undo' ? 'Undid a change' : `From ${base(k.path)}, now in the workbook`), can ? lk('Undo', () => work.undoChange(k, [c.t])) : null));
+const arrival = (k, c, can) => h('article', { class: 'ch in' }, h('header', {}, avatar(person(c.t.author), 22), h('b', {}, person(c.t.author).name), h('time', {}, ago(c.t.at))), h('button', { type: 'button', class: 'where', title: 'Show it', onclick: () => goTo(k, c.row, c.col) }, c.kind === 'new' ? `Added ${c.row}` : c.kind === 'gone' ? `Deleted ${c.row}` : `${c.row} · ${c.col}`, h('small', {}, what(k, c.row))), c.col ? diffView(c.from, c.to) : null, h('footer', {}, h('small', {}, c.t.from === 'sheet' ? `From the workbook, now in ${base(k.path)}` : c.t.from === 'undo' ? 'Undid a change' : `From ${base(k.path)}, now in the workbook`), can ? lk('Undo', () => work.undoChange(k, [c.t])) : null));
 /* Something that broke a rule, so it stopped here. */
 function problem(k, p) {
   const m = k.live.model, now = p.id && p.col ? m.rows.find(r => r[m.key] === p.id)?.[p.col] : null; let tried = null; if (now != null && !k.torn) try { tried = parse(k.live.text).model.rows.find(r => r[m.key] === p.id)?.[p.col]; } catch { /* can't be read */ } const by = p.by && person(p.by), sheet = /^sheet-|many-rows/.test(p.code);
@@ -219,7 +232,7 @@ function versions(k, id, cols, a, b, na, nb, id2 = id) {
 }
 function decision(k, s, can) {
   const by = person(s.by), md = base(k.path); return h('article', { class: `ch${s.clash ? ' clash' : ''}`, style: `--who:${by.colour}` }, h('header', {}, avatar(by, 22), h('b', {}, by.name), h('time', {}, ago(s.at))), h('button', { type: 'button', class: 'where', title: 'Show it', onclick: () => goTo(k, s.id, s.col) }, s.k === 'new' ? `New row ${s.id}` : h('span', {}, `${s.id} · ${s.col}`), h('small', {}, s.k === 'new' ? '' : what(k, s.id))),
-    s.k === 'new' ? h('dl', {}, Object.entries(s.row).filter(([c, v]) => v && c !== k.live.model.key).slice(0, 6).map(([c, v]) => [h('dt', {}, c), h('dd', {}, val(v))])) : s.clash ? [h('p', {}, 'Both files changed this. It was ', h('b', {}, val(s.was)), '.'), versions(k, s.id, [s.col], { [s.col]: s.now }, { [s.col]: s.to }, 'Sheet', 'Text')] : h('div', { class: 'fromto' }, h('del', {}, val(s.was)), h('span', { 'aria-label': 'to' }, '→'), h('ins', {}, val(s.to))), s.fault ? h('p', { class: 'note' }, icon('warn', 14), s.fault) : null, s.gone ? h('p', { class: 'note' }, icon('warn', 14), 'That row has since been deleted.') : null, void md,
+    s.k === 'new' ? h('dl', {}, Object.entries(s.row).filter(([c, v]) => v && c !== k.live.model.key).slice(0, 6).map(([c, v]) => [h('dt', {}, c), h('dd', {}, val(v))])) : s.clash ? [h('p', {}, 'Both files changed this. It was ', h('b', {}, val(s.was)), '.'), versions(k, s.id, [s.col], { [s.col]: s.now }, { [s.col]: s.to }, 'Sheet', 'Text')] : diffView(s.was, s.to), s.fault ? h('p', { class: 'note' }, icon('warn', 14), s.fault) : null, s.gone ? h('p', { class: 'note' }, icon('warn', 14), 'That row has since been deleted.') : null, void md,
     can ? h('footer', {}, s.clash ? [h('button', { type: 'button', class: 'btn sm', onclick: () => work.decide(k, 'reject', [s.key]) }, `Keep “${short(s.now)}”`), h('button', { type: 'button', class: 'btn sm', disabled: !!(s.fault || s.gone), onclick: () => work.decide(k, 'accept', [s.key]) }, `Use “${short(s.to)}”`), h('button', { type: 'button', class: 'btn sm', disabled: !!(s.fault || s.gone), title: `Copies ${s.id} to a row underneath, with the other version in it`, onclick: () => work.split(k, s.key) }, 'Show both as rows')] : [h('button', { type: 'button', class: 'btn sm main', disabled: !!(s.fault || s.gone), onclick: () => work.decide(k, 'accept', [s.key]) }, 'Accept'), h('button', { type: 'button', class: 'btn sm', onclick: () => work.decide(k, 'reject', [s.key]) }, 'Reject')]) : h('p', { class: 'hint' }, 'Someone who can edit decides this.'));
 }
 const short = v => v === '' || v == null ? 'blank' : v.length > 18 ? `${v.slice(0, 17)}…` : v;
@@ -230,7 +243,7 @@ function twin(k, t, can) { const s = k.sheet, row = id => s.rows.find(r => r[s.k
 function runs(k) { const m = k.live.model, out = []; for (const t of H.load(k.B.e.store, k.l.id)) { if (t.broken) continue; const c = t.changes.filter(x => x.row && !(x.col && m.look.formulas[x.col])); if (!c.length) continue; const p = out.at(-1), key = c.map(x => `${x.row}/${x.col || x.kind}`).join(); if (p && p.key === key && !c.some(x => x.kind) && p.author.name === t.author.name && p.from === t.from && p.note === t.note && new Date(t.at) - new Date(p.at) < 12e4) { p.txns.push(t); p.at = t.at; p.changes = p.changes.map((x, i) => ({ ...x, to: c[i].to })); } else out.push({ key, author: t.author, at: t.at, from: t.from, note: t.note, changes: c, txns: [t] }); } return out.filter(r => r.changes.some(c => c.kind || c.from !== c.to)).reverse(); }
 function historyList() {
   const box = $('#history'), B = work.book; if (!B?.links.some(k => k.live)) return box.replaceChildren(h('p', { class: 'none' }, 'Open a linked file to see who changed what.')); const out = [], can = !work.suggesting;
-  for (const k of B.links) { if (!k.live) continue; const list = runs(k); if (B.links.length > 1) out.push(h('h3', {}, base(k.path))); if (!list.length) { out.push(h('p', { class: 'none' }, 'No changes yet. Every accepted change will be listed here.')); continue; } let day = ''; for (const r of list.slice(0, 200)) { const d = new Date(r.at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); if (d !== day) { out.push(h('h4', {}, new Date(r.at).toDateString() === new Date().toDateString() ? 'Today' : d)); day = d; } const by = person(r.author);
+  for (const k of here()) { if (!k.live) continue; const list = runs(k); if (LOCAL || B.links.length > 1) out.push(h('h3', {}, LOCAL ? `${k.l.sheet} sheet` : base(k.path))); if (!list.length) { out.push(h('p', { class: 'none' }, 'No changes yet. Every accepted change will be listed here.')); continue; } let day = ''; for (const r of list.slice(0, 200)) { const d = new Date(r.at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); if (d !== day) { out.push(h('h4', {}, new Date(r.at).toDateString() === new Date().toDateString() ? 'Today' : d)); day = d; } const by = person(r.author);
     out.push(h('article', { class: 'hs' }, avatar(by, 22), h('div', {}, h('header', {}, h('b', {}, by.name), h('time', { title: new Date(r.at).toLocaleString() }, new Date(r.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))), r.changes.slice(0, 4).map(c => h('button', { type: 'button', class: 'where', onclick: () => goTo(k, c.row, c.col) }, c.kind === 'new' ? `Added ${c.row}` : c.kind === 'gone' ? `Deleted ${c.row}` : [`${c.row} · ${c.col}`, h('span', { class: 'fromto' }, h('del', {}, val(c.from)), h('span', { 'aria-label': 'to' }, '→'), h('ins', {}, val(c.to)))])), r.changes.length > 4 ? h('small', {}, `and ${r.changes.length - 4} more`) : null, h('footer', {}, h('small', {}, [r.note, { sheet: 'In the sheet', markdown: 'In the text', file: 'In the text', undo: 'Undid a change' }[r.from]].filter(Boolean)[0]), can ? h('button', { type: 'button', class: 'lk', title: 'Put back what was there before', onclick: () => work.undoChange(k, r.txns) }, 'Undo') : null)))); } }
   box.replaceChildren(...out);
 }
@@ -286,7 +299,7 @@ function tip(s, t) {
 }
 /* The change waiting on the selected cell, with its buttons beside it. */
 function card() {
-  const c = S.cell, a = c && work.shown && work.atCell(c.sheet, c.r, c.c), s = a && a.k.live?.list().find(x => x.id === a.id && x.col === a.col), box = $('#card'), g = grid?.active() === c?.sheet && s && grid.rect(c.sheet, c.r, c.c); if (!g || $('#text').contains(document.activeElement)) { box.hidden = true; return; }
+  const c = S.cell, a = c && work.shown && work.atCell(c.sheet, c.r, c.c), s = a && a.k.live?.list().find(x => x.id === a.id && x.col === a.col), box = $('#card'), g = !LOCAL && grid?.active() === c?.sheet && s && grid.rect(c.sheet, c.r, c.c); if (!g || $('#text').contains(document.activeElement)) { box.hidden = true; return; }
   box.replaceChildren(decision(a.k, s, !work.suggesting)); box.hidden = false; const P = $('#grid').getBoundingClientRect(), o = $('#sheetPane').getBoundingClientRect(), x = g.left - o.left, y = g.bottom - o.top; box.style.left = `${Math.max(6, Math.min(x, P.width - box.offsetWidth - 6))}px`; box.style.top = `${y + 6 + box.offsetHeight > o.height - 40 ? Math.max(6, g.top - o.top - box.offsetHeight - 6) : y + 6}px`;
 }
 function saved() { const e = $('#saved'), u = work.unsaved, w = files.failed ? `Not saved: ${files.failed}` : !files.kept ? 'Not kept: this browser blocks storage' : work.busy || files.busy ? 'Working…' : files.cut ? u ? 'The link has closed, so this isn’t saved' : 'The link has closed' : u ? 'Not saved' : LOCAL ? 'Saved on this computer' : files.f.size ? 'Saved in this browser' : ''; if (e.textContent !== w) { e.textContent = w; e.classList.toggle('bad', !!files.failed || !files.kept || !!files.cut); e.classList.toggle('un', u); } }
@@ -319,7 +332,7 @@ async function guide(path, sheet, dir) {
 }
 /* How rows are written, for a pair that's already linked. */
 async function layoutDialog(k) {
-  if (k.live.waiting.length || k.live.problems.length) return toast('Sort out what’s waiting first, then change the layout.', { act: 'Show', run: () => tabTo('changes'), bad: true }); const s = k.sheet, look = k.live.model.look; if (!s) return; let now; const pv = previewer(s, { name: base(k.path) }), a = arranger({ sheet: s, look: { ...s.look, layout: look.layout, level: look.level, show: look.show }, onchange: v => { now = v; pv.draw(v); st.draw(); }, onpoint: c => pv.point(c) }); now = a.get();
+  if (k.torn || k.live.problems.some(p => !k.live.waiting.some(w => w.id === p.id))) return toast('Fix what’s blocked first, then change the layout.', { act: 'Show', run: () => tabTo('changes'), bad: true }); const s = k.sheet, look = k.live.model.look; if (!s) return; let now; const pv = previewer(s, { name: base(k.path) }), a = arranger({ sheet: s, look: { ...s.look, layout: look.layout, level: look.level, show: look.show }, onchange: v => { now = v; pv.draw(v); st.draw(); }, onpoint: c => pv.point(c) }); now = a.get();
   const st = stepper([{ id: 'look', title: 'Choose how the text looks', body: a.shape, sum: () => a.said.shape(), why: h('p', {}, 'Pick one and watch the output change. The spreadsheet stays as it is.') }, { id: 'cols', title: 'Choose what goes in', body: h('div', { class: 'fill' }, a.cols), sum: () => a.said.cols(), why: () => h('p', {}, a.items ? 'Untick a column to leave it out.' : 'Untick a column to leave it out of the text. It stays in the spreadsheet.', a.items ? ' Use the menu beside it to change how it’s written, and drag to reorder.' : '') }]); setTimeout(() => pv.draw(now));
   if (await dialog({ title: `Row layout for ${base(k.path)}`, wide: true, body: () => h('div', { class: 'two2' }, st.el, h('div', { class: 'fill' }, pv.el)), onopen: d => d.classList.add('wide2'), buttons: [{ label: 'Cancel' }, { label: 'Use this layout', main: true, run: async () => { const r = await work.setLayout(k, { ...now, types: look.types, checks: look.checks }); if (!r) throw Error('The layout couldn’t be changed.'); return true; } }] })) toast('The text was rewritten in the new layout. The workbook hasn’t changed.');
 }
@@ -364,7 +377,7 @@ for (const x of document.querySelectorAll('[data-pin]')) x.addEventListener('cli
 for (const x of document.querySelectorAll('[data-cmd]')) { x.addEventListener('mousedown', e => e.preventDefault()); x.addEventListener('click', () => x.dataset.cmd === 'style' ? menu(x, [['Paragraph', 0], ['Heading 1', 1], ['Heading 2', 2], ['Heading 3', 3], ['Heading 4', 4]].map(([label, n]) => ({ label, run: () => text.cmd.heading(n) })), { label: 'Text style', focus: false }) : text.cmd[x.dataset.cmd]()); }
 for (const x of document.querySelectorAll('[data-i]')) x.prepend(icon(x.dataset.i, +(x.dataset.s || 16)));
 /* Dragging the lines between panes. Arrow keys work too. */
-for (const [id, key, get] of [['#splitL', '--side', x => Math.max(180, Math.min(480, x))], ['#splitM', '--part', (x, y) => { if (LOCAL) { const r = $('#app').getBoundingClientRect(); return Math.max(15, Math.min(85, (y - r.top) / r.height * 100)); } const a = $('#sheetPane').getBoundingClientRect().left, w = innerWidth - a; return Math.max(24, Math.min(76, (x - a) / w * 100)); }]]) { const s = $(id), draw = v => key === '--side' ? document.documentElement.style.setProperty(key, `${v}px`) : [['--sheet', `calc((100% - var(--side) - 10px) * ${v / 100})`], ['--half', `${v}%`]].forEach(x => document.documentElement.style.setProperty(...x)), set = v => { draw(v); files.set(key, v); }; const v0 = files.get(key); if (v0) draw(v0); s.addEventListener('pointerdown', e => { e.preventDefault(); s.setPointerCapture(e.pointerId); document.body.classList.add('sizing'); const mv = q => set(get(q.clientX, q.clientY)), up = () => { s.removeEventListener('pointermove', mv); document.body.classList.remove('sizing'); }; s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up, { once: true }); s.addEventListener('pointercancel', up, { once: true }); }); s.addEventListener('keydown', e => { const d = { ArrowLeft: -16, ArrowRight: 16, ArrowUp: -16, ArrowDown: 16 }[e.key], r = s.getBoundingClientRect(); if (d) { e.preventDefault(); set(get(r.left + d, r.top + d)); } }); s.addEventListener('dblclick', () => { for (const x of key === '--side' ? [key] : ['--sheet', '--half']) document.documentElement.style.removeProperty(x); files.drop(key); }); }
+for (const [id, key, get] of [['#splitL', '--side', x => Math.max(180, Math.min(480, x))], ['#splitM', '--part', (x, y) => { if (LOCAL) { const r = $('#app').getBoundingClientRect(); return Math.max(15, Math.min(85, sideNow() ? (x - r.left) / r.width * 100 : (y - r.top) / r.height * 100)); } const a = $('#sheetPane').getBoundingClientRect().left, w = innerWidth - a; return Math.max(24, Math.min(76, (x - a) / w * 100)); }]]) { const s = $(id), draw = v => key === '--side' ? document.documentElement.style.setProperty(key, `${v}px`) : [['--sheet', `calc((100% - var(--side) - 10px) * ${v / 100})`], ['--half', `${v}%`]].forEach(x => document.documentElement.style.setProperty(...x)), set = v => { draw(v); files.set(key, v); }; const v0 = files.get(key); if (v0) draw(v0); s.addEventListener('pointerdown', e => { e.preventDefault(); s.setPointerCapture(e.pointerId); document.body.classList.add('sizing'); const mv = q => set(get(q.clientX, q.clientY)), up = () => { s.removeEventListener('pointermove', mv); document.body.classList.remove('sizing'); }; s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up, { once: true }); s.addEventListener('pointercancel', up, { once: true }); }); s.addEventListener('keydown', e => { const d = { ArrowLeft: -16, ArrowRight: 16, ArrowUp: -16, ArrowDown: 16 }[e.key], r = s.getBoundingClientRect(); if (d) { e.preventDefault(); set(get(r.left + d, r.top + d)); } }); s.addEventListener('dblclick', () => { for (const x of key === '--side' ? [key] : ['--sheet', '--half']) document.documentElement.style.removeProperty(x); files.drop(key); }); }
 /* F6 steps between the panes, as it does in Excel. The grid keeps Tab for itself, so this is the way out of it. */
 const steps = () => [['#side', () => $('#sideTabs [aria-selected=true]')?.focus()], ['#sheetPane', () => grid?.open ? grid.focus() : $('#sEmpty button')?.focus()], ['#textPane', () => text?.view && $('#text').offsetParent ? text.focus() : $('#tEmpty button')?.focus()], ['#top', () => $('#me').focus()], ['.gc', () => tour.focus()]].filter(([q]) => $(q)?.offsetParent || q === '#top' || q === '.gc' && $('.gc'));
 addEventListener('keydown', e => { if (e.key !== 'F6' || document.querySelector('dialog[open]')) return; e.preventDefault(); e.stopPropagation(); const l = steps(), i = l.findIndex(([q]) => $(q).contains(document.activeElement)), at = i < 0 && document.activeElement?.closest('[class*=univer]') ? l.findIndex(([q]) => q === '#sheetPane') : i; l[(at + (e.shiftKey ? -1 : 1) + l.length) % l.length][1](); }, true);
@@ -396,23 +409,259 @@ let askAt = -1;
 function badge() {
   const b = $('#asks'); if (!b) return; const all = (work.book?.links || []).flatMap(k => (k.live?.list() || []).filter(s => !s.clash).map(s => ({ k, s }))), n = count(), who = [...new Set(all.map(x => x.s.by.name))], other = n - all.length; b.hidden = !n; if (!n) { askAt = -1; return; }
   b.replaceChildren(all.length ? avatar(person(all[0].s.by), 18) : icon('warn', 14), String(n)); b.title = [all.length ? `${who.length === 1 ? who[0] : 'Others'} suggested ${plural(all.length, 'change')}. Press to see the next one.` : '', other ? `${plural(other, 'thing')} to sort out.` : ''].filter(Boolean).join(' '); b.setAttribute('aria-label', b.title);
-  b.onclick = async () => { if (!all.length) return tabTo('changes'); const { k, s } = all[askAt = (askAt + 1) % all.length]; if (S.view === 'sheet') setView('both'); if (work.textPath !== k.path) await open(k.path); goTo(k, s.id, s.col); };
+  b.onclick = () => all.length ? review.step(1) : tabTo('changes');
 }
 /* Each sheet brings its own text with it. */
 let following = false;
 async function follow() { if (!LOCAL || !S.here || following) return; const k = work.shown && work.link(grid?.active()); if (!k?.live || k.path === work.textPath || !files.has(k.path)) return; following = true; try { await open(k.path); } finally { following = false; } }
 /* The gear on either header: what's about this file first, then what's about the editor. */
-const settings = (which, where) => [{ label: 'Show the toolbar', on: !tuck[which], run: () => pin(which) }, { label: 'Save after every change', on: work.auto, run: () => $('#auto').click() }, { label: 'Changes and history', icon: 'clock', run: () => tabTo(count() ? 'changes' : 'history') }, { label: `${me().name}…`, icon: avatar(me(), 16), note: 'The name on your changes', run: () => meMenu(where) }, { label: isDark() ? 'Light colours' : 'Dark colours', icon: isDark() ? 'sun' : 'moon', run: () => $('#theme').click() }, '-', { label: 'Where your files are', icon: 'lock', run: whereFiles }, { label: 'About this editor', icon: 'help', run: help }];
+const settings = (which, where) => [{ label: 'Layout…', icon: 'view', run: () => shapeMenu(where) }, ...LOCAL && which === 'text' ? [{ label: 'Show the raw text', icon: 'rows', on: text.isRaw, run: () => document.querySelector(`[data-fmt="${text.isRaw ? 'formatted' : 'raw'}"]`).click() }] : [], { label: 'Read only', icon: 'lock', on: S.locked, run: () => setLocked(!S.locked) }, ...LOCAL ? [{ label: 'Comment…', icon: 'comment', run: () => which === 'sheet' ? commentSheet(where) : commentText(where) }, { label: solo ? 'Close this window' : 'Open in its own window', icon: solo ? 'x' : 'pop', run: () => popOut(which) }] : [], { label: 'Wrap text in the spreadsheet', on: wrapOn(), run: () => setWrap(!wrapOn()) }, { label: 'Text beside the spreadsheet', on: sideNow(), run: () => setDock(sideNow() ? 'bottom' : 'side') }, { label: 'Show the toolbar', on: !tuck[which], run: () => pin(which) }, { label: 'Save after every change', on: work.auto, run: () => $('#auto').click() }, { label: 'Changes and history', icon: 'clock', run: () => tabTo(count() ? 'changes' : 'history') }, { label: `${me().name}…`, icon: avatar(me(), 16), note: 'The name on your changes', run: () => meMenu(where) }, { label: isDark() ? 'Light colours' : 'Dark colours', icon: isDark() ? 'sun' : 'moon', run: () => $('#theme').click() }, '-', { label: 'Where your files are', icon: 'lock', run: whereFiles }, { label: 'About this editor', icon: 'help', run: help }];
+/* The text goes beside the spreadsheet in a wide window and under it in a narrow one, until the person says which. */
+const dock = () => files.get('dock', 'auto'), sideNow = () => dock() === 'side' || dock() === 'auto' && innerWidth >= 1000 && innerWidth > innerHeight * 1.15, wrapOn = () => files.get('wrap', true);
+function docked() {
+  const on = sideNow(), b = $('#dockBtn'), w = $('#wrapBtn'); document.body.dataset.dock = on ? 'side' : 'bottom'; $('#splitM').setAttribute('aria-orientation', on ? 'vertical' : 'horizontal');
+  if (b) { b.title = on ? 'Put the text under the spreadsheet' : 'Put the text beside the spreadsheet'; b.setAttribute('aria-label', b.title); b.replaceChildren(icon(on ? 'below' : 'both', 15)); }
+  w?.setAttribute('aria-pressed', String(wrapOn()));
+}
+const setDock = v => { files.set('dock', v); docked(); }, setWrap = v => { files.set('wrap', v); grid?.wrap(v); docked(); };
+/* Everything waiting, in the order the rows are in. */
+const waiting = () => (work.book?.links || []).flatMap(k => { if (!k.live) return []; const order = id => { const i = k.sheet?.rows.findIndex(r => r[k.sheet.key] === id) ?? -1; return i < 0 ? 1e9 : i; }, col = x => k.sheet?.columns.indexOf(x) ?? 0; return k.live.list().sort((x, y) => order(x.id) - order(y.id) || col(x.col) - col(y.col)).map(s => ({ k, s })); });
+function startReview() {
+  const el = h('section', { id: 'review', 'aria-label': 'Changes to review', hidden: true }); $('#app').after(el);
+  review = reviewer(el, {
+    items: waiting, who: person, can: () => !work.suggesting && !S.locked, why: () => S.locked ? 'Read only.' : 'Someone who can edit decides this.', version, finish: () => finishReview(), canFinish: () => LOCAL && stage === 'final' && !!work.sheetPath && record().count > 0, stage: () => stage, setStage, submitted: () => LOCAL && work.sheetPath ? record().count : 0, said: x => said.on(placeOf(x)), comment: commentOn, title: x => x.s.k === 'new' ? '' : what(x.k, x.s.id), unsaved: () => work.unsaved,
+    scope: () => files.get('scope', 'cell'), setScope: v => files.set('scope', v), key: x => x.k.live.model.key,
+    fields: x => { const m = x.k.live.model, row = m.rows.find(r => r[m.key] === x.s.id) || {}; return m.columns.filter(c => c !== m.key).map(c => [c, row[c] ?? '']); },
+    blocked: () => (work.book?.links || []).reduce((n, k) => n + (k.live ? problems(k).length + k.live.sheetProblems.length + work.twins(k).length : 0), 0),
+    look: () => tabTo('changes'), save: async () => { await saveNow(); await refresh(); }, undo: async () => { await work.step(-1); await refresh(); },
+    show: async x => { /* Not where the text is in a window of its own. */ if (S.view === 'sheet' && !solo && !popped.text) setView('both'); if (work.textPath !== x.k.path && files.has(x.k.path)) await open(x.k.path); else if (work.shown) grid.show(x.k.l.sheet); goTo(x.k, x.s.id, x.s.col); flips(); /* Again once the review bar and a newly opened workbook have taken their size. */ for (const wait of [400, 1500]) setTimeout(() => { if (review.current?.s.id === x.s.id && !grid?.editing()) pointSheet(x.k, x.s.id, x.s.col); }, wait); },
+    decide: async (l, what) => { for (const k of new Set(l.map(x => x.k))) await work.decide(k, what, l.filter(x => x.k === k).map(x => x.s.key)); await refresh(); }
+  });
+  addEventListener('resize', docked);
+}
+/* The sheet turned on its side, over the top of the grid. The grid stays as it is underneath. */
+/* Changes inside their cells, and only the rows the view asks for. */
+/* How a waiting change is shown: old and new together, or only how it is now, or how it would be. */
+const textVersion = () => { const v = files.get('tdiffs', 'both'); return v === 'before' || v === 'after' ? v : 'both'; };
+/* Submitted: how it all stood when it was handed in. Looking only. */
+let stage = 'final', unlocked = false, noted = null, focus = null;
+function setStage(v) {
+  if (v === stage) return; stage = v; if (v === 'submitted') { unlocked = !S.locked; setLocked(true, true); } else if (unlocked) setLocked(false, true);
+  paint(); work.show();
+}
+const record = () => noted ||= submitted({ path: () => work.sheetPath ? folder(work.sheetPath) + stem(work.sheetPath) + '.review.json' : null, read: p => files.f.get(p), write: (p, b) => files.write(p, b) });
+/* How each change that was handed in ended up: read from the files as they are, however it was decided. */
+function decisions() {
+  const still = new Set(waiting().map(({ k, s }) => `${k.l.sheet}\n${s.k === 'new' ? 'new' : s.col}\n${s.id}`)), v = x => plain(String(x ?? ''));
+  return record().sheets().flatMap(sheet => { const k = work.link(sheet); if (!k?.sheet) return [];
+    return record().entries(sheet).map(e => { const row = k.sheet.rows.find(r => r[k.sheet.key] === e.id);
+      const outcome = still.has(`${sheet}\n${e.k === 'new' ? 'new' : e.col}\n${e.id}`) ? 'waiting' : e.k === 'new' ? row ? 'accepted' : 'rejected' : v(row?.[e.col]) === v(e.to) ? 'accepted' : v(row?.[e.col]) === v(e.was) ? 'rejected' : 'changed';
+      return { sheet, id: e.id, col: e.col, k: e.k, was: e.was, to: e.to, by: e.by?.name, outcome }; }); });
+}
+async function finishReview() {
+  const list = decisions(), notes_ = said.waiting(), left = list.filter(d => d.outcome === 'waiting').length, box = h('textarea', { rows: 3, 'aria-label': 'Message', placeholder: 'Anything to tell whoever made the changes? (optional)' });
+  const ok = await dialog({ title: 'Finish review', body: () => h('div', { class: 'fin' }, h('p', {}, h('b', {}, counts(list)), notes_.length ? `, ${plural(notes_.length, 'comment')}` : ''), left ? h('p', {}, `${plural(left, 'change')} you haven’t decided will still be waiting next time.`) : null, box, h('p', { class: 'hint' }, 'This saves to your files and hands back your decisions, comments and message.')), buttons: [{ label: 'Cancel' }, { label: 'Save and finish', main: true, run: () => true }] });
+  if (ok !== true) return;
+  if (work.unsaved) { await saveNow(); await work.settle(); if (work.unsaved) return toast('It couldn’t be saved, so the review isn’t finished.', { bad: true }); }
+  const result = { at: new Date().toISOString(), by: me().name, message: box.value.trim(), decisions: decisions(), comments: said.waiting() }, words = handedBack(base(work.sheetPath), result);
+  let kept = true; try { await record().finish(result); } catch { kept = false; }
+  const copy = h('button', { type: 'button', class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(words); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren(text_); toast('Press Ctrl+C to copy it.'); } } }, 'Copy for the chat'), text_ = h('pre', {}, words);
+  const end = h('div', { class: 'fin-done', role: 'dialog', 'aria-label': 'Review finished' }, h('div', {}, h('h2', {}, icon('check', 20), 'Review finished'),
+    h('p', {}, kept ? 'Saved and handed back. You can close this.' : 'Saved. This workbook keeps no record beside it, so copy the summary into your chat.'), text_,
+    h('footer', {}, h('button', { type: 'button', class: 'lk', onclick: () => end.remove() }, 'Back to the review'), h('span', { class: 'grow' }), copy, h('button', { type: 'button', class: 'btn main', onclick: () => { window.close(); toast('Close this tab or pane to finish.'); } }, 'Close'))));
+  document.body.append(end);
+}
+const noteWaiting = () => { if (LOCAL) record().note(waiting().map(({ k, s }) => ({ sheet: k.l.sheet, s }))); };
+/* What's marked as changed on a linked sheet: what's waiting, or everything that was handed in. */
+const changesOn = k => stage === 'submitted' ? record().entries(k.l.sheet) : waiting().filter(x => x.k === k).map(x => x.s);
+function cellDiffs() {
+  const version_ = version(), then = stage === 'submitted', out = [];
+  for (const k of work.book?.links || []) {
+    const sh = k.live && k.sheet; if (!sh?.box) continue; let extra = 0;
+    for (const s of changesOn(k)) {
+      if (s.k === 'new') {
+        const there = work.cellOf(k, s.id); if (there && !then) continue; if (version_ === 'before') { if (there) for (const col of sh.columns) { const at = work.cellOf(k, s.id, col); if (at) out.push({ ...at, parts: [] }); } continue; }
+        /* A suggested row isn't in the sheet, so it's drawn under the last one. */
+        const r = there ? there.r : sh.box.r + 1 + sh.rows.length + extra++; sh.columns.forEach((col, i) => { const v = String(s.row?.[col] ?? ''); out.push({ sheet: k.l.sheet, r, c: sh.box.c + i, parts: v ? [['ins', v]] : [['ins', ' ']] }); }); continue;
+      }
+      if (s.clash) continue; const at = work.cellOf(k, s.id, s.col); if (!at) continue;
+      if (version_ === 'both') out.push({ ...at, parts: parts(s.was, s.to) }); else if (version_ === 'after') out.push({ ...at, parts: [['ins', String(s.to ?? '')]] }); else if (then) out.push({ ...at, parts: [['same', String(s.was ?? '')]] });
+    }
+  }
+  return out;
+}
+/* Where each comment on this sheet belongs in the text: the line, and the words it was left on. */
+function locate(c, p, doc) {
+  const lines = doc.split('\n'); let at = 0; const L = lines.map(text => { const l = { text, from: at, to: at + text.length }; at = l.to + 1; return l; }), quote = c.anchor?.quote;
+  const same = c.anchor && L.filter(l => short_(l.text) === c.anchor.line); let line = same?.[c.anchor.n] || same?.[0], from = null;
+  if (line && quote) { const i = line.text.indexOf(quote); if (i >= 0) from = line.from + i; }
+  if (!line && quote) { const i = doc.indexOf(quote); if (i >= 0) from = i; }
+  if (!line && from == null && c.row) { const r = p?.rows.find(x => x.id === c.row), a = r && (r.values[c.col] || r.row); if (a) { from = a[0]; return { line: from, at: c.col && r.values[c.col] ? from : -1, from: a[0], to: a[1] }; } }
+  if (!line && from == null && c.line) line = L.find(l => short_(l.text) === c.line);
+  if (!line && from == null) return null;
+  if (from == null) return { line: line.from, at: -1, from: line.from, to: line.to };
+  const inl = line || L.find(l => from >= l.from && from <= l.to); return { line: inl.from, at: from, from, to: from + quote.length, quote };
+}
+function textNotes(k, p, doc) {
+  if (!said) return []; const by = new Map();
+  for (const c of said.waiting()) { if (c.sheet !== k.l.sheet) continue; const x = locate(c, p, doc); if (!x) continue; const key = `${x.line}/${x.at}`, had = by.get(key); if (had) { had.n++; had.title += `\n${c.by}: ${c.text}`; } else by.set(key, { ...x, n: 1, key: c.id, title: `${c.by}: ${c.text}` }); }
+  return [...by.values()];
+}
+function textView(k) {
+  if (!LOCAL || !k.live) return {}; const version_ = textVersion(), notes_ = (p, doc) => textNotes(k, p, doc);
+  if (stage !== 'submitted') return { version: version_, notes: notes_ };
+  const list = record().entries(k.l.sheet).map(e => ({ ...e })); return { version: version_, notes: notes_, list, doc: list.length ? withThem(k.live.text, list) : k.live.text };
+}
+function noteOpen(id, el) { const c = said.waiting().find(x => x.id === id); if (c) said.open(el, { sheet: c.sheet, row: c.row, col: c.col, cell: c.cell, line: c.line }, null, c.anchor && { anchor: c.anchor }); }
+function noteHover(c) { const k = work.doc?.link; if (!c || !k) return text.hover(null); const x = locate(c, work.places(k), text.text); text.hover(x ? [x.from, x.to] : null); }
+/* Old and new side by side or one over the other, for the one row or column being looked at. */
+function focusItems(name, k, on_, edge) {
+  const sh = k?.sheet; if (!sh?.box) { focus = null; return []; } const c = S.cell, mine = c?.sheet === name, here = mine && work.atCell(name, c.r, c.c), changes = changesOn(k).filter(s => s.k === 'cell');
+  if (focus && (focus.sheet !== name || !mine || (focus.mode === 'row' ? c.r !== focus.r : c.c !== focus.c) || shape() !== 'grid')) { focus = null; grid.grow(null, null); }
+  const out = [], change = here && changes.find(s => s.id === here.id && s.col === here.col);
+  if (change) out.push({ key: 'cmp', sig: `${c.r}/${c.c}/${focus?.mode}`, side: 'in', at: () => { const x = on_(c.r, c.c); if (!x) return null; const left = x.right + 60 > edge.right ? x.left - 58 : x.right + 2; return { left, right: left + 58, top: x.top, bottom: x.bottom }; },
+    make: () => h('span', { class: 'cmp', role: 'group', 'aria-label': 'Compare old and new' }, [['row', 'rowNew', 'Show the old row and the new one'], ['col', 'colNew', 'Show the old column and the new one']].map(([mode, ic, title]) => h('button', { type: 'button', title, 'aria-label': title, 'aria-pressed': String(focus?.mode === mode), onmousedown: e => e.preventDefault(), onclick: () => { focus = focus?.mode === mode ? null : { mode, sheet: name, r: c.r, c: c.c }; grid.grow(name, focus && (mode === 'row' ? { r: c.r } : { c: c.c })); } }, icon(ic, 14)))) });
+  if (!focus) return out;
+  const shown = (r, col) => String(grid.table(name, { r, c: col, r2: r, c2: col }).rows[0]?.[0] ?? ''), change_ = (r, col) => { const a = work.atCell(name, r, col); return a && changes.find(s => s.id === a.id && s.col === a.col); };
+  const clip = x => x && x.left < edge.right - 8 && x.top < edge.bottom - 30 ? { left: x.left, top: x.top, right: Math.min(x.right, edge.right), bottom: Math.min(x.bottom, edge.bottom - 30) } : null;
+  const box = (r, col, dir, head) => { const s = head ? null : change_(r, col), now = shown(r, col), old = s ? String(s.was) : now, next = s ? String(s.to) : head ? `${now} · new` : now;
+    out.push({ key: `cmp/${dir}/${r}/${col}`, sig: JSON.stringify([old, next, !!s, head]), side: 'fill', at: () => clip(grid.rect(name, r, col)), make: () => h('div', { class: `strip ${dir}${s ? ' hit' : ''}${head ? ' head' : ''}` }, h('span', { class: 'was-v', title: old }, old), h('span', { class: 'new-v', title: next }, next)) }); };
+  if (focus.mode === 'row') for (let i = 0; i < sh.columns.length; i++) box(focus.r, sh.box.c + i, 'down', false);
+  else for (let r = sh.box.r; r <= sh.box.r + sh.rows.length; r++) box(r, focus.c, 'across', r === sh.box.r);
+  return out;
+}
+const version = () => { const v = files.get('diffs', 'both'); return v === false || v === 'before' ? 'before' : v === 'after' ? 'after' : 'both'; }, setVersion = v => { files.set('diffs', v); paint(); };
+const unseen = name => { const rules = kept?.rules(name) || []; if (!rules.length) return new Set(); const t = flipTable(), [head = [], ...rows] = t.rows, waits = new Set(waiting().filter(x => x.k.l.sheet === name).map(x => x.s.id)), s = work.shown && work.link(name)?.sheet, id = s ? head.indexOf(s.key) : 0; return new Set(rows.flatMap((row, i) => !row.some(Boolean) || meets(rules, head, row) || waits.has(row[id]) ? [] : [t.top + 1 + i])); };
+/* The switches on the two headers, and the bookmark. */
+function marked() {
+  for (const [id, is] of [['sheetVer', version()], ['textVer', textVersion()]]) for (const b of document.querySelectorAll(`#${id} button`)) b.setAttribute('aria-pressed', String(b.dataset.v === is));
+  const b = $('#viewBtn'), more = $('#viewMore'); if (!b || !kept) return; const m = kept.mark, sig = `${m.n}/${m.cycle}`; if (b.dataset.sig !== sig) { b.dataset.sig = sig; b.replaceChildren(icon(m.n ? 'bookmarked' : 'bookmark', 15), ...(m.n ? [h('b', { class: 'bm-n' }, String(m.n))] : [])); b.classList.toggle('on', !!m.n); more.hidden = !(m.cycle && m.n); }
+  b.title = !m.n ? 'Saved views' : m.cycle ? `“${m.name}”, view ${m.n} of ${m.count}. Press for the next.` : `“${m.name}” is on`; b.setAttribute('aria-label', b.title);
+}
+const verSwitch = (id, label, get, set) => h('span', { class: 'seg words ver', id, role: 'group', 'aria-label': label }, [['before', 'Before', 'As it is now'], ['after', 'After', 'As it would be'], ['both', 'Both', 'Old and new together']].map(([k, n, t]) => h('button', { type: 'button', 'data-v': k, title: t, 'aria-pressed': String(get() === k), onclick: () => set(k) }, n)));
+function looking() {
+  if (grid && S.locked) grid.lock(true);
+  if (!kept || !grid?.open || !work.shown && !work.plain) return; const name = grid.active(), hide = unseen(name), b = $('#viewBtn'); kept.hidden = hide; grid.filter(name, hide);
+    noteWaiting(); grid.diffs(cellDiffs()); marked();
+}
+/* The text written another way: a table, points under headings, or one saved earlier. */
+function layoutMenu(where) {
+  if (S.locked) return toast('It’s read only. Turn editing on to change the layout.');
+  const k = work.doc?.link; if (!k?.sheet) return; const s = k.sheet, look = k.live.model.look, items = P.suggest(s);
+  const choose = async next => { if (!await work.setLayout(k, { ...next, types: look.types, checks: look.checks })) return toast('The layout couldn’t be changed.', { bad: true }); await refresh(); /* The old place in the text means nothing in the new one. */ setTimeout(() => { const s = $('#text .cm-scroller'); if (s) s.scrollTop = 0; }, 120); toast('The text was rewritten. The workbook hasn’t changed.'); };
+  kept.layouts(where, k.l.sheet, look, [{ label: 'Table', look: { layout: null, level: look.level || 2, show: [] } }, { label: 'Headings and points', look: { layout: 'items', level: items.level, show: items.show } }], choose, () => layoutDialog(k));
+}
+const shape = () => { const v = files.get('flip', 'grid'); return v === true ? 'columns' : SHAPES.some(x => x[0] === v) ? v : 'grid'; }, flipOn = () => shape() !== 'grid', setShape = v => { files.set('flip', v); flips(); if (v === 'grid') { grid?.redraw(); if (S.cell) grid?.select(S.cell.sheet, S.cell.r, S.cell.c); } };
+function flips() {
+  const el = $('#flip'); if (!el) return; const on = flipOn() && !!grid?.open && !!work.sheetPath; el.hidden = !on; $('#shapeBtn')?.classList.toggle('on', flipOn()); if (!on) return; el.style.top = `${$('#grid').offsetTop}px`; turned.draw(flipAt());
+}
+/* The linked table if there is one, and otherwise everything that's used, with the first row as the names. */
+const flipTable = () => { const name = grid.active(), s = work.shown && work.link(name)?.sheet, t = grid.table(name, s?.box && { r: s.box.r, c: s.box.c, r2: s.box.r + s.rows.length, c2: s.box.c2 }); /* A suggested row isn't in the sheet yet, so it's added on the end. */ const added = s?.box ? newRows(name).map(x => s.columns.map(c => String(x.s.row[c] ?? ''))) : []; return { name, sheets: grid.sheets(), ...t, rows: [...t.rows, ...added], hide: kept?.hidden }; };
+const newRows = name => waiting().filter(x => x.k.l.sheet === name && x.s.k === 'new');
+/* Where the change being reviewed is, when it's a row the sheet doesn't have yet. */
+const flipAt = () => { const x = review?.current, s = x?.s.k === 'new' && x.k.sheet; if (!s?.box) return S.cell; const i = newRows(x.k.l.sheet).findIndex(y => y.s.key === x.s.key); return { sheet: x.k.l.sheet, r: s.box.r + 1 + s.rows.length + i, c: s.box.c }; };
+const flipChanges = () => new Map((work.book?.links || []).filter(k => k.live && k.l.sheet === grid.active()).flatMap(k => changesOn(k).map(s => ({ k, s }))).flatMap(({ k, s }) => { const colour = person(s.by).colour, sh = k.sheet; if (s.k === 'new') { if (!sh?.box) return []; const r = sh.box.r + 1 + sh.rows.length + newRows(k.l.sheet).findIndex(y => y.s.key === s.key); return sh.columns.flatMap((c, i) => s.row[c] ? [[`${r}/${sh.box.c + i}`, { s: { was: '', to: String(s.row[c]) }, colour, fresh: true }]] : []); } const at = work.cellOf(k, s.id, s.col); return at ? [[`${at.r}/${at.c}`, { s, colour }]] : []; }));
+function flipPick(r, c) { const sheet = grid.active(), k = work.shown && work.link(sheet), box = k?.sheet?.box, over = box ? r - box.r - 1 - k.sheet.rows.length : -1; if (over >= 0) { const x = newRows(sheet)[over]; if (x) { review.pick(x.k.path, x.s.id); goTo(x.k, x.s.id); } return; } S.cell = { sheet, r, c, r2: r, c2: c }; S.echo++; try { grid.select(sheet, r, c); } finally { setTimeout(() => { S.echo--; }, 60); } pointText(); const a = work.shown && work.atCell(sheet, r, c); if (a) review.pick(a.k.path, a.id, a.col); paint(); }
 function panel() {
   for (const w of ['sheet', 'text']) { const pane = $(`#${w}Pane`), bar = pane.querySelector('.ph'), gear = $(`#${w}More`); gear.replaceChildren(icon('gear')); gear.title = 'Settings'; gear.setAttribute('aria-label', `Settings for the ${w === 'sheet' ? 'spreadsheet' : 'text'}`); bar.append(h('button', { type: 'button', class: 'ib', id: `${w}Fold`, onclick: () => fold(w) })); bar.addEventListener('click', e => { if (pane.classList.contains('shut') && !e.target.closest('button')) fold(w); }); }
-  $('#textName').after(h('button', { type: 'button', id: 'asks', hidden: true })); $('#textPane .ph .grow').after($('#textPane .seg.words'));
+  $('#textName').after(h('button', { type: 'button', id: 'asks', hidden: true })); $('#sheetMore').before(h('button', { type: 'button', class: 'ib', id: 'wrapBtn', title: 'Wrap text', 'aria-label': 'Wrap text', onclick: () => setWrap(!wrapOn()) }, icon('wrap', 15))); kept = views({ path: () => folder(work.sheetPath || files.book) + stem(work.sheetPath || files.book) + '.views.json', read: p => files.f.get(p), write: (p, b) => files.write(p, b), changed: () => paint() }); startReview(); docked(); $('#sheetMore').before(h('button', { type: 'button', class: 'ib', id: 'viewBtn', onclick: e => kept.press(e.currentTarget) }, icon('bookmark', 15)), h('button', { type: 'button', class: 'ib', id: 'viewMore', title: 'Saved views', 'aria-label': 'Saved views list', hidden: true, onclick: e => kept.list(e.currentTarget) }, icon('down', 12))); $('#textMore').before(h('button', { type: 'button', class: 'ib', id: 'layoutsBtn', title: 'How the text is laid out', 'aria-label': 'How the text is laid out', onclick: e => layoutMenu(e.currentTarget) }, icon('rows', 15))); $('#wrapBtn').before(h('button', { type: 'button', class: 'ib', id: 'shapeBtn', title: 'How the sheet and its changes are shown', 'aria-label': 'How the sheet and its changes are shown', onclick: e => shapeMenu(e.currentTarget) }, icon('view', 15))); extras(); $('#shapeBtn').before(verSwitch('sheetVer', 'Before or after, in the spreadsheet', version, v => { setVersion(v); flips(); })); $('#layoutsBtn').before(verSwitch('textVer', 'Before or after, in the text', textVersion, v => { files.set('tdiffs', v); marked(); work.show(); })); $('#sheetPane').append(h('div', { id: 'flip', hidden: true })); turned = flipper($('#flip'), { shape, version, table: flipTable, changes: flipChanges, pick: flipPick, edit: (r, c) => { flipPick(r, c); setShape('grid'); }, show: n => { grid.show(n); paint(); } }); $('#textPane .ph .grow').after($('#textPane .seg.words'));
   $('#sideTabs').append(h('span', { class: 'grow' }), h('button', { type: 'button', class: 'ib', title: 'Close', 'aria-label': 'Close', onclick: () => drawer(false) }, icon('x'))); addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('drawer') && !document.querySelector('dialog[open], .menu')) drawer(false); }); S.tab = 'changes'; $('#splitM').setAttribute('aria-orientation', 'horizontal');
 }
+/* ---------- Layouts, comments, read only and windows of their own ---------- */
+const shapeMenu = where => menu(where, [h('p', { class: 'mh' }, 'Layout'), ...SHAPES.map(([v, label, ic]) => ({ label, icon: ic, on: shape() === v, run: () => setShape(v) }))], { label: 'Layout', wide: true });
+const short_ = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 80), a1 = (r, c) => { let n = ''; for (let i = c + 1; i; i = Math.floor((i - 1) / 26)) n = String.fromCharCode(65 + (i - 1) % 26) + n; return n + (r + 1); };
+/* Where a comment on a waiting change, a cell or a place in the text belongs. */
+const placeOf = x => ({ sheet: x.k.l.sheet, row: x.s.id, col: x.s.k === 'new' ? '' : x.s.col });
+const commentOn = (x, at) => said.open(at || $('#textName'), placeOf(x), x.s.k === 'new' ? null : { from: x.s.was, to: x.s.to });
+function commentSheet(at) {
+  const c = S.cell, name = grid?.active(); if (!name) return; if (!c || c.sheet !== name) return toast('Choose a cell first, then comment on it.');
+  const a = work.shown && work.atCell(name, c.r, c.c); if (!a) return said.open(at, { sheet: name, cell: a1(c.r, c.c) });
+  const s = a.k.live.list().find(y => y.id === a.id && y.col === a.col); said.open(at, { sheet: name, row: a.id, col: a.col }, s && { from: s.was, to: s.to });
+}
+/* Where the cursor is in the text, or the words picked out, and where that is on screen. */
+let picked = null, lastIn = 'sheet';
+const inCell = (node, offset) => { const v = text.view, td = (node?.nodeType === 3 ? node.parentElement : node)?.closest?.('.grid td, .grid th'), b = td?.querySelector('.v'); if (!b) return null; const r = +b.dataset.r, L = v.state.doc.line(v.state.doc.lineAt(v.posAtDOM(b.closest('.grid'))).number + (r ? r + 1 : 0)), bars = [...L.text.matchAll(/(?<!\\)\|/g)].map(m => m.index), start = L.from + Math.min(L.length, (bars[+b.dataset.c] ?? 0) + 2); return start; };
+function pick(event) {
+  const v = text.view, sel = getSelection(), chosen = sel && !sel.isCollapsed && v.dom.contains(sel.anchorNode) ? sel.toString() : '';
+  let pos = null, box = null;
+  if (chosen) { const r = sel.getRangeAt(0); box = r.getBoundingClientRect(); pos = inCell(r.startContainer) ?? v.posAtDOM(r.startContainer, r.startOffset); }
+  else if (event?.type === 'mouseup') { pos = inCell(event.target) ?? v.posAtCoords({ x: event.clientX, y: event.clientY }, false); box = { left: event.clientX, bottom: event.clientY + 6 }; }
+  else { pos = v.state.selection.main.head; const c = v.coordsAtPos(pos); box = c && { left: c.left, bottom: c.bottom }; }
+  if (pos != null) picked = { pos, quote: chosen.split('\n')[0].trim().slice(0, 200), box };
+}
+function commentText(at) {
+  const v = text.view, k = work.doc?.link; if (!work.doc) return; if (!picked || picked.pos > v.state.doc.length) pick();
+  const { pos, quote, box } = picked, L = v.state.doc.lineAt(pos), a = work.atText(pos), anchor = { line: short_(L.text), n: 0, ...(quote ? { quote } : {}) };
+  for (let i = 1; i < L.number; i++) if (short_(v.state.doc.line(i).text) === anchor.line) anchor.n++;
+  const where = box ? { x: box.left, y: box.bottom } : at;
+  if (a) { const s = a.k.live.list().find(y => y.id === a.id && y.col === a.col); return said.open(where, { sheet: a.k.l.sheet, row: a.id, col: a.col || '' }, s && { from: s.was, to: s.to }, { anchor }); }
+  said.open(where, { sheet: k?.l.sheet || base(work.doc.path), line: anchor.line || 'The top of the file' }, null, { anchor });
+}
+/* Read only: nothing can be changed, accepted or rejected from here. Comments still can. */
+function setLocked(on, quiet) {
+  S.locked = on; grid?.lock(on); text.lock(on); document.body.classList.toggle('ro', on); for (const b of document.querySelectorAll('.lockBtn')) { b.setAttribute('aria-pressed', String(on)); b.replaceChildren(icon(on ? 'lock' : 'unlock', 15)); b.title = on ? 'Read only. Press to allow editing.' : 'Make it read only'; b.setAttribute('aria-label', b.title); }
+  if (!quiet) { tell({ type: 'lock', on }); toast(on ? 'Read only. You can still comment.' : 'Editing is on again.'); } paint();
+}
+/* A page for one editor. Each saves as it goes, so the others are never behind. */
+const solo = LOCAL ? new URLSearchParams(location.search).get('only') : null;
+const line_ = LOCAL && window.BroadcastChannel ? new BroadcastChannel(`sheetmd${location.pathname}`) : null;
+function tell(m) { line_?.postMessage(m); }
+if (line_) line_.onmessage = ({ data: m }) => { if (!S.here) return; if (m.type === 'lock') return setLocked(m.on, true); if (m.type === 'at') { const k = work.shown && work.link(m.sheet); if (!k?.live) return; S.echo++; try { if (grid.active() !== m.sheet) grid.show(m.sheet); goTo(k, m.id, m.col); review?.pick(k.path, m.id, m.col); } finally { setTimeout(() => { S.echo--; }, 120); } } if (m.type === 'hello') tell({ type: 'lock', on: S.locked }); };
+const popped = {};
+async function popOut(which) {
+  /* Some panes open a new window in place of this one. There, closing would shut everything, so it goes back to both editors. */
+  if (solo) return window.opener ? window.close() : location.replace('./');
+  if (popped[which] && !popped[which].closed) return popped[which].focus();
+  if (work.unsaved) { await saveNow(); if (work.unsaved) return toast('Save your changes first, then open it in its own window.', { bad: true }); }
+  const w = window.open(`./?only=${which}`, `sheetmd-${which}`, which === 'sheet' ? 'popup,width=1100,height=720' : 'popup,width=760,height=900');
+  if (!w) return toast('This window can’t open another one here. Open this address in your browser: ' + location.href + '?only=' + which, { stay: 20000 });
+  popped[which] = w; work.auto = true; S.view = which === 'sheet' ? 'text' : 'sheet'; layout();
+  const watch = setInterval(() => { if (!w.closed) return; clearInterval(watch); delete popped[which]; if (!Object.keys(popped).length) { work.auto = files.get('auto', false); S.view = 'both'; layout(); } }, 500);
+}
+function extras() {
+  said = notes({
+    path: () => work.sheetPath ? folder(work.sheetPath) + stem(work.sheetPath) + '.comments.json' : null, read: p => files.f.get(p), write: (p, b) => files.write(p, b), me, changed: () => { seenNotes.at = 0; paint(); work.show(); }, hover: noteHover, book: () => base(work.sheetPath),
+    pr: () => fetch('pr').then(r => r.ok ? r.json() : null).then(x => x?.number ? x : null), post: async body => { const r = await fetch('pr', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SheetMD': '1' }, body: JSON.stringify({ body }) }), x = await r.json(); if (!r.ok) throw Error(x.error || 'It couldn’t be posted.'); return x; }
+  });
+  for (const [which, gear, name] of [['sheet', '#sheetMore', 'spreadsheet'], ['text', '#textMore', 'text']]) {
+    const add = (cls, title, ic, run) => $(gear).before(h('button', { type: 'button', class: `ib ${cls}`, id: `${which}-${cls}`, title, 'aria-label': title, onclick: e => run(e.currentTarget) }, icon(ic, 15)));
+    add('sayBtn', which === 'sheet' ? 'Comment on the chosen cell (Ctrl+Alt+M)' : 'Comment where the cursor is (Ctrl+Alt+M)', 'comment', which === 'sheet' ? commentSheet : commentText);
+    /* One switch for both editors, so it's on the first header only. Settings has it on each. */
+    if (which === 'sheet') add('lockBtn', 'Make it read only', 'unlock', () => setLocked(!S.locked));
+    add('popBtn', solo ? 'Close this window' : `Open the ${name} in its own window`, solo ? 'x' : 'pop', () => popOut(which));
+  }
+  addEventListener('keydown', e => { if (!(e.altKey && (e.ctrlKey || e.metaKey) && e.code === 'KeyM')) return; e.preventDefault(); lastIn === 'text' ? commentText($('#text-sayBtn')) : commentSheet($('#sheet-sayBtn')); }, true);
+  addEventListener('mousedown', e => { if ($('#text').contains(e.target)) lastIn = 'text'; else if ($('#grid').contains(e.target)) lastIn = 'sheet'; }, true);
+  $('#text').addEventListener('mouseup', e => { if (!e.target.closest('button')) setTimeout(() => pick(e), 0); }, true);
+  $('#text').addEventListener('keyup', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) pick(); }, true);
+  /* Typing into a table in the text goes round the editor's own lock. */
+  for (const t of ['beforeinput', 'paste', 'cut', 'drop']) $('#text').addEventListener(t, e => { if (S.locked && !e.target.closest('.nt')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  overlay(marksOnScreen);
+}
+/* A filter arrow on each column's name, and a mark on each cell somebody has commented on. */
+let seenNotes = { at: 0, list: [] };
+function marksOnScreen() {
+  if (!grid?.open || flipOn() || document.body.classList.contains('drawer') || S.view === 'text' || grid.editing() || document.querySelector('dialog[open]')) return [];
+  if (performance.now() - seenNotes.at > 500) seenNotes = { at: performance.now(), list: said.waiting() };
+  const name = grid.active(), k = work.shown && work.link(name), s = k?.sheet, out = [], edge = $('#grid').getBoundingClientRect();
+  /* Only where the cell itself is on screen. The grid draws a little past its own edges. */
+  const on_ = (r, c) => { const x = grid.rect(name, r, c); return x && x.left < edge.right - 20 && x.right <= edge.right + 2 && x.left >= edge.left - 2 && x.bottom <= edge.bottom - 20 ? x : null; };
+  if (s?.box) for (const [i, col] of s.columns.entries()) {
+    const on = kept.rules(name).some(x => x.column === col);
+    out.push({ key: `f/${name}/${i}`, sig: `${col}/${on}`, side: 'in', at: () => on_(s.box.r, s.box.c + i), make: () => h('button', { type: 'button', class: `ov-f${on ? ' on' : ''}`, title: `Filter ${col}`, 'aria-label': `Filter ${col}`, onclick: e => filterColumn(e.currentTarget, name, col) }, icon(on ? 'filter' : 'down', 12)) });
+  }
+  const at = new Map(); for (const c of seenNotes.list) { if (c.sheet !== name) continue; const p = c.row ? k && work.cellOf(k, c.row, c.col || undefined) : cellNamed(c.cell); if (p) { const key = `${p.r}/${p.c}`; at.set(key, [...(at.get(key) || []), c]); } }
+  for (const [key, list] of at) { const [r, c] = key.split('/').map(Number), t = { sheet: list[0].sheet, row: list[0].row, col: list[0].col, cell: list[0].cell }; out.push({ key: `c/${name}/${key}`, sig: String(list.length), side: 'corner', at: () => on_(r, c), make: () => h('button', { type: 'button', class: 'ov-c', title: `${list.length} comment${list.length > 1 ? 's' : ''} on ${placeName(t)}`, 'aria-label': `Comments on ${placeName(t)}`, onclick: e => said.open(e.currentTarget, t) }, icon('comment', 11), list.length > 1 ? String(list.length) : '') }); }
+  out.push(...focusItems(name, k, on_, edge));
+  return out;
+}
+const cellNamed = n => { const m = /^([A-Z]+)(\d+)$/.exec(n || ''); return m && { r: Number(m[2]) - 1, c: [...m[1]].reduce((x, ch) => x * 26 + ch.charCodeAt(0) - 64, 0) - 1 }; };
+function filterColumn(where, name, col) { const t = flipTable(), [head = [], ...rows] = t.rows, i = head.indexOf(col); if (i >= 0) kept.column(where, name, head, rows.filter(r => r.some(Boolean)), i); }
 /* Opened with "sheetmd open": the workbook is on screen straight away, and stays in step with what other programs do to it. */
 async function beginHere() {
   document.body.classList.add('local'); panel();
-  theme(); text.raw(files.get('raw', false)); text.label('Markdown text'); if (!['sheet', 'both', 'text'].includes(S.view)) S.view = 'both'; S.survey = await work.survey(); layout(); paint(); document.body.classList.remove('boot'); await open(files.book, { pair: true }); if (files.show && files.has(files.show)) { await open(files.show); if (S.view === 'sheet') setView('both'); } S.here = true; follow();
-  files.watch({ onlink: () => { saved(); bars(); }, onmoved: async paths => { await work.changed(paths); await refresh(); follow(); } });
+  theme(); text.raw(files.get('raw', false)); text.label('Markdown text'); if (!['sheet', 'both', 'text'].includes(S.view)) S.view = 'both'; S.survey = await work.survey(); layout(); paint(); document.body.classList.remove('boot'); await open(files.book, { pair: true }); if (files.show && files.has(files.show)) { await open(files.show); if (S.view === 'sheet') setView('both'); } S.here = true; follow(); docked(); kept.start(); if (solo === 'sheet' || solo === 'text') { work.auto = true; S.view = solo; document.body.classList.add('only'); layout(); tell({ type: 'hello' }); } paint(); review.first();
+  files.watch({ onlink: () => { saved(); bars(); }, onmoved: async paths => { const had = review.waiting; await work.changed(paths); await refresh(); follow(); /* Something new to look at, and the person isn’t in the middle of typing. */ if (!had && !grid?.editing() && !$('#text').contains(document.activeElement)) review.first(); } });
 }
 /* On the website, somebody whose own files are already here sees the checklist once too. */
 const beginWeb = async () => { privacy({ files, el: $('#note'), button: $('#priv') }); await begin(); if ([...files.f.keys()].some(p => !pretend(p) && !ours(p))) agree(files); };

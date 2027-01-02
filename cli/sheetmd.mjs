@@ -16,6 +16,7 @@ import { peek, isLockedBook } from '../core/lock.mjs';
 import { LockFs, LockHost, reader, asker, backupLocked, changeLines, lockSays, staleSays, stop, quote } from './locks.mjs';
 import { guardFiles, PATHS } from '../skills/guard.mjs';
 import * as P from '../core/project.mjs';
+import * as C from './comments.mjs';
 
 const HELP = `SheetMD CLI v0.5 (https://sheetmd.org) — An initiative of Ergoswift
 
@@ -28,6 +29,8 @@ Proposing changes (validated by the Atomic Gate, stamped, and queued for review)
     --by "name"                                  author/agent attribution on the stamp
 
 Inspecting & extracting .md.xlsx workbooks:
+  review [Plan.md.xlsx] [--wait]                 what a person decided at the private link
+  comments [Plan.md.xlsx] [--all]                read what a person said at the private link
   open     Plan.md.xlsx                          open it in the editor at a private link on this computer
     --for "Your name"                            the name your changes are saved under
     --stop                                       close every open link
@@ -220,7 +223,9 @@ async function main(rawArgs) {
   const need = (...x) => { if (x.some(v => v === undefined)) throw Error(`Missing arguments.\n\n${HELP}`); };
 
   if (cmd === 'mcp') { const { startServer } = await import('../mcp/server.mjs'); return startServer(args.slice(1)); }
-  if (cmd === 'show') { need(a); console.log(await show(a, b)); }
+  if (cmd === 'show') { need(a); console.log(await show(a, b)); const n = C.read(a).length; if (n) console.log(`\n${n} comment${n > 1 ? 's' : ''} from a person in this folder. Read with: sheetmd comments ${a}`); }
+  else if (cmd === 'review') console.log(args.includes('--wait') ? await C.finished(args[1] === '--wait' ? args[2] : a) : C.review(a) || 'No review has been finished yet.');
+  else if (cmd === 'comments') console.log(C.list(a, { all: args.includes('--all') }));
   else if (cmd === 'set') { need(a, b, c, d); console.log(await set(a, b, c, d === '-' ? await stdin() : d, by)); }
   else if (cmd === 'add') { need(a, b); console.log(await add(a, Object.fromEntries(args.slice(2).map(x => { const n = x.indexOf('='); if (n < 1) throw Error(`Write each value as Column=value, not “${x}”.`); return [x.slice(0, n), x.slice(n + 1)]; })), by)); }
   else if (cmd === 'submit') { need(a); console.log(await submit(a, by)); }

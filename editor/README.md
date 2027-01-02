@@ -30,6 +30,12 @@ Run `npm run preview` in the main folder to open the site locally with the same 
 | `guide.mjs`, `guide.css`, `guide/` | The guide for newcomers, and the files in its pretend project |
 | `outside.mjs` | The “Try a scenario” examples: edits written straight to a file, the way another program would |
 | `sheet.mjs` | The spreadsheet, built on Univer |
+| `review.mjs` | The private link’s review bar: one waiting change at a time, word by word, with Accept and Reject |
+| `views.mjs` | The private link’s saved views and saved text layouts, kept in `<name>.views.json` beside the workbook |
+| `flip.mjs` | The private link’s other layouts: rows as columns and stacked records |
+| `notes.mjs` | The private link’s comments, kept in `<name>.comments.json` beside the workbook |
+| `submitted.mjs` | What was handed in for review, kept in `<name>.review.json` beside the workbook |
+| `overlay.mjs` | Filter arrows and comment marks drawn over the spreadsheet’s cells |
 | `text.mjs` | The text editor, built on CodeMirror |
 | `xlsx.mjs`, `shift.mjs` | Opens and saves `.xlsx` without losing what the spreadsheet can't show |
 | `vfs.mjs` | The files kept in the browser, and edits that aren't saved yet |

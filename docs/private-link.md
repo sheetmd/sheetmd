@@ -24,10 +24,31 @@ The spreadsheet is on top, with its text underneath. Each has a header bar that 
 
 Suggestions appear as your AI makes them. You don't need to open the file again.
 
+## Looking closer
+
+- **Before, After and Both** on each header show either side of the waiting changes, or the two together.
+- **A changed cell** has two small buttons beside it when you select it. They show the old and new values for that row or column only.
+- **Accept or reject all** decides every change on this sheet, or everything still left.
+- **Finish review** saves, then hands your decisions, comments and message back. `sheetmd review Budget.md.xlsx` prints them, and an AI agent can wait for them with `--wait`.
+- **Submitted and Final** under the editors compare what you were handed with what you've accepted and rejected.
+- **The arrows on the column headings** filter rows. **The bookmark** saves a filter as a view. Once you pick a saved view, each press of the bookmark goes to the next one, then back to all rows.
+- **The eye** shows rows as columns, or as stacked records.
+- **The lock** makes both editors read only. You can still comment.
+- **The speech bubble** comments on a cell, a change, a line of text or words you've highlighted. A comment accepts and rejects nothing.
+- **The arrow out of a box** opens one editor in its own window.
+
+In a narrow pane, some of these are under the gear.
+
+## Comments
+
+Comments are saved in `Budget.comments.json` beside the workbook, and `sheetmd comments Budget.md.xlsx` lists them for you or your AI. If you commit that file to Git, anyone who can see the repository can read them.
+
+Where the branch has an open pull request and GitHub's `gh` program is signed in, a comment also has a button to post it there. You see the exact words first, and nothing is posted until you press it.
+
 ## Who can open it
 
 - The link only works on the computer that made it, and it's hard to guess. Don't share it.
-- It reaches that workbook, its text files, its history and its backups. Nothing else in the folder.
+- It reaches that workbook, its text files, its history, backups, saved views, comments and the record of what was submitted. Nothing else in the folder.
 - It closes 10 minutes after you shut the page. To close every link now, run `npx sheetmd open --stop`.
 
 > [!WARNING]

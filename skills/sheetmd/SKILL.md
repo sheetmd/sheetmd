@@ -17,6 +17,8 @@ Run these from the project folder (Node 20+, zero dependencies). If you have the
 | Propose a multi-line value | pass `-` for the value and pipe text on stdin |
 | Propose a new row | `npx sheetmd add Risks.md Title="Slow start" Owner="Ana" --by "your-agent-name"` |
 | Open it for a person to see and edit | `npx sheetmd open Plan.md.xlsx` |
+| Wait for the person to finish a review | `npx sheetmd review Plan.md.xlsx --wait` |
+| Read what the person commented there | `npx sheetmd comments Plan.md.xlsx` |
 | Extract Markdown from a `.md.xlsx` | `npx sheetmd extract Plan.md.xlsx` |
 | Check sync status across a folder | `npx sheetmd status` |
 | Submit a direct edit made by mistake | `npx sheetmd submit Risks.md --by "your-agent-name"` |
@@ -24,7 +26,7 @@ Run these from the project folder (Node 20+, zero dependencies). If you have the
 
 ## Working on a workbook together
 
-When a person wants to look at a workbook, edit it or go through your changes, run `npx sheetmd open Plan.md.xlsx` (or the `sheetmd_open` tool). It prints a private link that only works on their computer.
+When a person wants to look at a workbook, edit it or go through your changes, run `npx sheetmd open Plan.md.xlsx` (or the `sheetmd_open` tool). It prints a private link that only works on their computer. After giving them the link for a review, run `npx sheetmd review Plan.md.xlsx --wait` in the background. It ends when they press Finish review, and prints what they accepted and rejected, their comments and their message. Act on that: a comment may ask for another change, or why one wasn’t made. If you didn’t wait, `npx sheetmd review Plan.md.xlsx` prints the last one.
 
 1. Give the person the link. If you have a built-in browser or side panel, open it there too.
 2. Keep proposing changes with `set` and `add`. They show up on the open page straight away, with your name on them.

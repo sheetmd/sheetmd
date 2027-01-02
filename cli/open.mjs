@@ -15,12 +15,13 @@ import { Store } from '../core/history.mjs';
 import { mdName, stem } from '../core/vault.mjs';
 import { isLockedBook } from '../core/lock.mjs';
 import * as P from '../core/project.mjs';
+import { findPr, postPr } from './pr.mjs';
 
 const MIN = 60000, MOST = 2e8, here = p => fileURLToPath(new URL(p, import.meta.url)), slash = p => p.replace(/\\/g, '/'), isBook = p => /\.xls[xm]$/i.test(p), wait = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 /* What the editor may remember between visits. Never anything from a workbook. */
-const PREFS = /^(theme|view|raw|auto|tuck|notips|people|me|--side|--part|hid:(tip:\w+|note))$/;
+const PREFS = /^(theme|view|dock|wrap|flip|diffs|tdiffs|scope|raw|auto|tuck|notips|people|me|--side|--part|hid:(tip:\w+|note))$/;
 const sheetmdHome = () => process.env.SHEETMD_HOME || join(homedir(), '.sheetmd');
 const readJson = (f, other) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return other; } };
 const writeJson = (f, v) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(v), { mode: 0o600 }); };
@@ -58,7 +59,7 @@ export class Desk {
     try { const kept = existsSync(this.at(req)) ? { 'project.json': readFileSync(this.at(req), 'utf8') } : await readKept((await Book.open(new Uint8Array(readFileSync(this.at(this.name))))).zip); list = P.project(new Store(kept)).links.map(l => textOf(l.md)).filter(Boolean); } catch { /* being written just now, or not readable: keep what was known */ }
     this.links = { v, list }; return list;
   }
-  beside(p) { const s = stem(this.name); return p.startsWith(`${s}.`) && /^(history\.jsonl\.gz|(backups|recovered)(\.damaged \d+)?\.zip)$/.test(p.slice(s.length + 1)); }
+  beside(p) { const s = stem(this.name); return p.startsWith(`${s}.`) && /^(history\.jsonl\.gz|views\.json|comments\.json|review\.json|(backups|recovered)(\.damaged \d+)?\.zip)$/.test(p.slice(s.length + 1)); }
   /* Everything the link reaches, as it is now. */
   async own() {
     const out = [this.name, ...await this.linked()], req = `.req/${stem(this.name)}`; for (const e of readdirSync(this.dir)) if (this.beside(e)) out.push(e);
@@ -108,7 +109,7 @@ async function body(q) { const c = []; let n = 0; for await (const x of q) { n +
 
 /* ---------- The server ---------- */
 /* idle: how long it stays once the page is shut. unopened: how long it waits to be opened at all. */
-export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened = 30 * MIN, every = 400, onclose } = {}) {
+export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened = 30 * MIN, every = 400, onclose, run } = {}) {
   const { book, show } = bookFor(file), shut = isLockedBook(readFileSync(book)), gate = shut ? new (await import('./open-locked.mjs')).Gate(book) : null; let desk = new Desk(book); if (!shut) await desk.own(); let known = book; const key = randomBytes(24).toString('base64url'), prefsFile = join(sheetmdHome(), 'editor.json'), pages = new Set(); let last = '', settling = '', opened = false, seen = Date.now(), url = '', closed = false; const name = by || process.env.SHEETMD_AUTHOR || userInfo().username;
   const page = () => { const f = editorFile('index.html'); if (!f) throw new Refused(500, 'This copy of SheetMD doesn’t include the editor. Install it again with npm.'); return (f.raw || brotliDecompressSync(f.br)).toString('utf8').replace(/"\/icon\.svg[^"]*"/g, '"icon.svg"').replace('<head>', '<head>\n<meta name="sheetmd-local" content="1">\n<meta name="robots" content="noindex">').replace(/<link rel="canonical"[^>]*>\n?/, ''); };
 
@@ -129,11 +130,14 @@ export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened
         if (!q.headers.origin && q.headers['x-sheetmd'] !== '1') throw new Refused(403, 'Wrong address.');
         if (what === 'save') { const v = await desk.save(unpack(await body(q))), now = desk.at(desk.name); if (now !== known) { forget(known, url); remember(known = now, url); } return json({ versions: v }); }
         if (what === 'prefs') { const p = JSON.parse((await body(q)).subarray(0, 20000).toString('utf8')), old = readJson(prefsFile, {}); for (const [k, v] of Object.entries(p)) if (PREFS.test(k)) { if (v == null) delete old[k]; else old[k] = v; } writeJson(prefsFile, old); return json({}); }
+        /* Only the page itself can post, and only what the person has just read and agreed to. */
+        if (what === 'pr') { if (q.headers['x-sheetmd'] !== '1') throw new Refused(403, 'Wrong address.'); const text = String(JSON.parse((await body(q)).subarray(0, 60000).toString('utf8')).body || '').trim(); if (!text) throw new Refused(400, 'There’s nothing to post.'); return json(await postPr(desk.dir, text, run)); }
         if (what === 'stop') { json({}); return close(); } throw new Refused(404, 'Not found.');
       }
       if (q.method !== 'GET') throw new Refused(405, 'Not allowed.');
       if (what === '') { head(200, TYPES.html); return r.end(page()); }
       if (what === 'state') return json({ ...await desk.state(), show: show ? slash(show).slice(slash(desk.dir).length + 1) : null, me: name, named: !!by, prefs: Object.fromEntries(Object.entries(readJson(prefsFile, {})).filter(([k]) => PREFS.test(k))) });
+      if (what === 'pr') return json(await findPr(desk.dir, run) || {});
       if (what === 'file') { const p = u.searchParams.get('p'), [bytes, version] = await desk.read(p); head(200, 'application/octet-stream', { 'X-Version': version, 'Content-Disposition': 'attachment' }); return r.end(bytes); }
       if (what === 'events') { head(200, 'text/event-stream'); r.write('retry: 1000\n\n'); pages.add(r); opened = true; q.on('close', () => { pages.delete(r); seen = Date.now(); }); const now = JSON.stringify(await desk.state()); if (pages.size === 1) last = now; r.write(`data: ${now}\n\n`); return; }
       const f = editorFile(what); if (!f) throw new Refused(404, 'Not found.'); const type = TYPES[what.split('.').pop()]; if (f.raw) { head(200, type); return r.end(f.raw); } if (/\bbr\b/.test(q.headers['accept-encoding'] || '')) { head(200, type, { 'Content-Encoding': 'br' }); return r.end(f.br); } head(200, type); return r.end(brotliDecompressSync(f.br));
