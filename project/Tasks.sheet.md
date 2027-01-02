@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp 52b098299bbe69f3579aad8b by Claude
+id: ID  # stamp 02a2bed48105cd647ed9afa6 by Claude
 ---
 
 # Tasks
@@ -231,6 +231,14 @@ Experimental. Needs an independent security review, and tests on Mac and Linux
 - **Who:**
 
 <!-- end T-25 -->
+
+## T-26 — Stop making extra files: remove backup, pack, unpack, .req, the backup zips and the second history file
+
+- **Area:** Engine
+- **Status:** In review
+- **Who:**
+
+<!-- end T-26 -->
 
 <!-- excel
 layout: items, heading 2

@@ -9,11 +9,16 @@ description: What each SheetMD file is, which ones you can delete, and which to 
 | `Budget.md.xlsx` | The workbook. An ordinary Excel file, with the agreed text and history hidden inside | No, it's your data | Yes |
 | `Budget.sheet.md` | One sheet as text | Yes. [The workbook has a copy](problems.md#the-text-file-is-missing) | Yes |
 | `.sheetmd` | Notes about [differences someone has allowed](git.md#let-two-files-differ) | Yes, but Git checks will stop again | Yes |
-| `Budget.backups.zip` | Older copies of the workbook | Yes | No |
-| `Budget.history.jsonl.gz` | A second copy of the history | Yes | No |
+| `.~Budget.md.xlsx.tmp` | Hidden. Changes you haven't saved yet at a [private link](private-link.md). It goes once you save them | Yes, but you lose those changes | No |
 | `Budget.edited 2026-12-31….txt` | Text you replaced with `restore` | Yes, once you've checked it | No |
 
-`npx sheetmd git protect` tells Git to leave out the backups and the second history.
+The first two are all SheetMD needs. The others are only there when you've used the feature that makes them, and `npx sheetmd git protect` tells Git to leave out the hidden one.
+
+## Files from older versions
+
+Version 0.5 and earlier also made `Budget.backups.zip`, `Budget.recovered.zip` and `Budget.history.jsonl.gz`. Nothing uses them now, so you can delete them once you're sure you don't need an old copy.
+
+If you have a `.req` folder, put it back in the workbook first, with the last version that can: `npx sheetmd@0.5.0 pack Budget.md.xlsx`.
 
 ## Why the double ending?
 

@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Decisions
-id: ID  # stamp 53bcf71b1087a948f3b6d171
+id: ID  # stamp de3df9cf77d3912c77076767 by Claude
 ---
 
 # Decisions
@@ -113,6 +113,15 @@ One file to open, and it tests a workbook with several links
 Anyone who can see a repository can read what’s in it, and some projects can’t allow that
 
 <!-- end D-12 -->
+
+## D-13 — SheetMD only keeps the workbook and its text files. Unsaved work may wait in one hidden file. Anything else is only made when a person asks
+
+- **Status:** Agreed
+- **Where it’s written:** spec/STORAGE.md
+
+Extra copies add clutter, and each one is another place a locked workbook could be read
+
+<!-- end D-13 -->
 
 <!-- excel
 layout: items, heading 2

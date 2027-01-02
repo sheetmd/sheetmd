@@ -6,6 +6,7 @@ import { userInfo } from 'node:os';
 import { git, top, plain, quote, RUN, GitFs } from './git.mjs';
 import { mergeBooks } from '../core/branches.mjs';
 import { isBook, isText, isKept, bookOf } from '../core/commit.mjs';
+import { oldFolder } from '../core/files.mjs';
 import { newSession } from '../core/history.mjs';
 import { isLockedBook, isLockedText } from '../core/lock.mjs';
 
@@ -47,7 +48,7 @@ export async function mergeAll({ take = [], workbook = null, by } = {}, say = co
     const b = name(p), at = stages.get(p), f = quote(p), folder = p.slice(0, -b.length);
     if ([1, 2, 3].some(n => isLockedBook(get(n, p)))) { const mine = [...stages.keys()].filter(t => partner(t) === p); whole(p, mine); mine.forEach(t => stuck.add(t)); continue; }
     if (at.length < 3) { wait(p, at.includes(1) ? `${b} was deleted on one branch and changed on the other. Keep it with “git add ${f}”, or remove it with Git.` : `${b} was added separately on both branches, so there’s nothing to compare with. Keep one with: git checkout --ours ${f}`); continue; }
-    if ([...all].some(x => isKept(x) && x.startsWith(`${folder}.req/${b.replace(/(\.md)?\.xls[xm]$/i, '')}/`))) { wait(p, `${b} keeps its SheetMD data in a .req folder, which this can’t merge yet. Run “${RUN} pack ${f}” on both branches, commit, then merge again.`); continue; }
+    if ([...all].some(x => isKept(x) && x.startsWith(`${folder}.req/${b.replace(/(\.md)?\.xls[xm]$/i, '')}/`))) { wait(p, `${oldFolder(p)}\nDo that on both branches, commit, then merge again.`); continue; }
     if (existsSync(join(cwd, `${folder}~$${b}`))) { wait(p, `${b} is open in Excel. Close it, then run this again.`); continue; }
     const texts = [...stages.keys()].filter(t => partner(t) === p), v = n => ({ bytes: get(n, p), texts: Object.fromEntries(texts.map(t => [t, textAt(n, t)])) });
     const hand = [p, ...texts].filter(touched); if (hand.length) { wait(p, `${hand.map(name).join(' and ')} ${hand.length > 1 ? 'have' : 'has'} been changed since Git stopped, so this won’t write over ${hand.length > 1 ? 'them' : 'it'}. To start again from where Git stopped: git checkout --merge -- ${[p, ...texts].map(quote).join(' ')}`); continue; }

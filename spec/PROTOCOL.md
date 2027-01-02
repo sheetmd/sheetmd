@@ -33,4 +33,4 @@ Every sync pass compares three copies field by field: the **sheet**, the **Markd
 Any spreadsheet host (Excel, Google Sheets, LibreOffice, or a closed-file OOXML patcher) only needs to implement three primitives:
 1. Read all rows and columns with their ID column.
 2. Write individual cells strictly as text/typed values without executing Markdown text as formulas.
-3. Persist the agreed state (`base`) and hash-chained history atomically alongside the workbook (or in `.req/`).
+3. Persist the agreed state (`base`) and hash-chained history inside the workbook, in the same save.

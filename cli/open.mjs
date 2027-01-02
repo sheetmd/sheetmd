@@ -1,18 +1,21 @@
 /* Opens a workbook in the editor from this computer, at a private link (Apache-2.0, zero dependencies).
 
    The editor's files are part of SheetMD, so no website is involved. The link only works on this computer, holds a
-   secret, and reaches one workbook and what belongs to it: its text files, its history and its backups. Nothing else
-   in the folder can be read or changed through it. It closes by itself once the page has been shut for a while. */
+   secret, and reaches one workbook and what belongs to it: its text files. Nothing else in the folder can be read
+   or changed through it. Work that isn't saved yet waits in one hidden file, and goes once it's saved. It closes by itself once the page has been shut for a while. */
 import { createServer } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, realpathSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { homedir, userInfo } from 'node:os';
 import { brotliDecompressSync } from 'node:zlib';
+import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Book, readKept } from '../core/xlsx.mjs';
 import { Store } from '../core/history.mjs';
 import { mdName, stem } from '../core/vault.mjs';
+import { unsavedName } from '../core/commit.mjs';
+import { oldFolder } from '../core/files.mjs';
 import { isLockedBook } from '../core/lock.mjs';
 import * as P from '../core/project.mjs';
 import { findPr, postPr } from './pr.mjs';
@@ -55,21 +58,26 @@ export class Desk {
   /* A fingerprint of what's in the file, worked out again only when the file has been touched. */
   version(p) { const at = this.stat(p); if (!at) return null; const had = this.seen.get(p); if (had?.at === at) return had.v; let b; try { b = readFileSync(this.at(p)); } catch { return had?.v ?? null; } const v = createHash('sha256').update(b).digest('hex').slice(0, 24); this.seen.set(p, { at, v }); return v; }
   async linked() {
-    const v = this.version(this.name); if (this.links?.v === v) return this.links.list; const req = `.req/${stem(this.name)}/project.json`; let list = this.links?.list || [];
-    try { const kept = existsSync(this.at(req)) ? { 'project.json': readFileSync(this.at(req), 'utf8') } : await readKept((await Book.open(new Uint8Array(readFileSync(this.at(this.name))))).zip); list = P.project(new Store(kept)).links.map(l => textOf(l.md)).filter(Boolean); } catch { /* being written just now, or not readable: keep what was known */ }
+    const v = this.version(this.name); if (this.links?.v === v) return this.links.list; let list = this.links?.list || [];
+    try { const kept = await readKept((await Book.open(new Uint8Array(readFileSync(this.at(this.name))))).zip); list = P.project(new Store(kept)).links.map(l => textOf(l.md)).filter(Boolean); } catch { /* being written just now, or not readable: keep what was known */ }
     this.links = { v, list }; return list;
   }
-  beside(p) { const s = stem(this.name); return p.startsWith(`${s}.`) && /^(history\.jsonl\.gz|views\.json|comments\.json|review\.json|(backups|recovered)(\.damaged \d+)?\.zip)$/.test(p.slice(s.length + 1)); }
   /* Everything the link reaches, as it is now. */
-  async own() {
-    const out = [this.name, ...await this.linked()], req = `.req/${stem(this.name)}`; for (const e of readdirSync(this.dir)) if (this.beside(e)) out.push(e);
-    const walk = d => { let l = []; try { l = readdirSync(this.at(d), { withFileTypes: true }); } catch { return; } for (const e of l) e.isDirectory() ? walk(`${d}/${e.name}`) : out.push(`${d}/${e.name}`); }; walk(req); return [...new Set(out)].filter(p => this.stat(p));
-  }
+  async own() { return [...new Set([this.name, ...await this.linked()])].filter(p => this.stat(p)); }
   async state() { const files = (await this.own()).map(p => ({ path: p, v: this.version(p) })); return { book: this.name, files, excel: this.excel() }; }
   excel() { return existsSync(this.at(`~$${this.name}`)); }
   async read(p) { if (!tidy(p) || !(await this.own()).includes(p)) throw new Refused(404, 'That file isn’t part of this workbook.'); return this.bytes(p); }
   /* What's in the file, and which version of it that is. */
   async bytes(p) { const b = readFileSync(this.at(p)); return [b, createHash('sha256').update(b).digest('hex').slice(0, 24)]; }
+
+  /* ---------- Work that isn't saved yet ----------
+     One hidden file beside the workbook, as Excel has while a workbook is open. The page sends its unsaved changes here as they're made, so they
+     aren't lost if it's shut or the computer stops. It goes once they're saved or thrown away. bytes: null takes it away. */
+  async unsaved(bytes) {
+    const f = join(this.dir, unsavedName(this.name)); if (!bytes) { for (const x of [f, this.hidden]) if (x) rmSync(x, { force: true }); this.hidden = null; return; }
+    const t = `${f}.${process.pid}.tmp`; writeFileSync(t, bytes, { mode: 0o600 }); try { await hide(t); await retry(() => renameSync(t, f)); this.hidden = f; } catch (e) { rmSync(t, { force: true }); throw e; }
+  }
+  left() { try { return readFileSync(join(this.dir, unsavedName(this.name))); } catch { return null; } }
 
   /* Saves everything together, or nothing. list: [{ path, was, bytes }], with bytes null to take a file away.
      was: the version the page last read, so nobody's newer work is replaced without being asked. */
@@ -77,7 +85,7 @@ export class Desk {
     const own = new Set([this.name, ...await this.linked(), ...await this.own()]), next = mdName(this.name), writes = new Set(list.filter(x => x.bytes).map(x => x.path)), renamed = next !== this.name && writes.has(next);
     if (!list.length) return {}; if (list.length > 400) throw new Refused(400, 'That’s too many files at once.');
     for (const x of list) {
-      if (!tidy(x.path)) throw new Refused(400, 'That name can’t be used.'); const mine = own.has(x.path) || this.beside(x.path) || x.path.startsWith(`.req/${stem(this.name)}/`), there = this.stat(x.path);
+      if (!tidy(x.path)) throw new Refused(400, 'That name can’t be used.'); const mine = own.has(x.path), there = this.stat(x.path);
       if (!x.bytes) { if (!mine || x.path === this.name && !renamed) throw new Refused(403, `${basename(x.path)} can’t be deleted from here.`); continue; }
       if (!mine && !(renamed && x.path === next) && !newText(x.path)) throw new Refused(403, `${basename(x.path)} isn’t part of this workbook, so it can’t be saved from here.`); if (!mine && there) throw new Refused(409, `There’s already a file called ${basename(x.path)} in this folder. Choose another name.`);
     }
@@ -97,6 +105,8 @@ export class Desk {
     }
   }
 }
+/* A name that starts with a dot is hidden everywhere but Windows. */
+const hide = f => process.platform !== 'win32' ? null : new Promise(ok => execFile('attrib', ['+H', f], { windowsHide: true }, () => ok()));
 async function retry(fn) { for (let i = 0; ; i++) try { return fn(); } catch (e) { if (i > 6 || !/^(EPERM|EBUSY|EACCES)$/.test(e.code)) throw e; await wait(60); } }
 
 /* ---------- What the page sends ---------- */
@@ -110,7 +120,7 @@ async function body(q) { const c = []; let n = 0; for await (const x of q) { n +
 /* ---------- The server ---------- */
 /* idle: how long it stays once the page is shut. unopened: how long it waits to be opened at all. */
 export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened = 30 * MIN, every = 400, onclose, run } = {}) {
-  const { book, show } = bookFor(file), shut = isLockedBook(readFileSync(book)), gate = shut ? new (await import('./open-locked.mjs')).Gate(book) : null; let desk = new Desk(book); if (!shut) await desk.own(); let known = book; const key = randomBytes(24).toString('base64url'), prefsFile = join(sheetmdHome(), 'editor.json'), pages = new Set(); let last = '', settling = '', opened = false, seen = Date.now(), url = '', closed = false; const name = by || process.env.SHEETMD_AUTHOR || userInfo().username;
+  const { book, show } = bookFor(file); if (existsSync(join(dirname(book), '.req', stem(book.replace(/\\/g, '/')), 'project.json'))) throw Error(oldFolder(slash(book))); const shut = isLockedBook(readFileSync(book)), gate = shut ? new (await import('./open-locked.mjs')).Gate(book) : null; let desk = new Desk(book); if (!shut) await desk.own(); let known = book; const key = randomBytes(24).toString('base64url'), prefsFile = join(sheetmdHome(), 'editor.json'), pages = new Set(); let last = '', settling = '', opened = false, seen = Date.now(), url = '', closed = false; const name = by || process.env.SHEETMD_AUTHOR || userInfo().username;
   const page = () => { const f = editorFile('index.html'); if (!f) throw new Refused(500, 'This copy of SheetMD doesn’t include the editor. Install it again with npm.'); return (f.raw || brotliDecompressSync(f.br)).toString('utf8').replace(/"\/icon\.svg[^"]*"/g, '"icon.svg"').replace('<head>', '<head>\n<meta name="sheetmd-local" content="1">\n<meta name="robots" content="noindex">').replace(/<link rel="canonical"[^>]*>\n?/, ''); };
 
   const server = createServer(async (q, r) => {
@@ -129,6 +139,7 @@ export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened
       if (q.method === 'POST') {
         if (!q.headers.origin && q.headers['x-sheetmd'] !== '1') throw new Refused(403, 'Wrong address.');
         if (what === 'save') { const v = await desk.save(unpack(await body(q))), now = desk.at(desk.name); if (now !== known) { forget(known, url); remember(known = now, url); } return json({ versions: v }); }
+        if (what === 'unsaved') { const b = await body(q); await desk.unsaved(b.length ? b : null); return json({}); }
         if (what === 'prefs') { const p = JSON.parse((await body(q)).subarray(0, 20000).toString('utf8')), old = readJson(prefsFile, {}); for (const [k, v] of Object.entries(p)) if (PREFS.test(k)) { if (v == null) delete old[k]; else old[k] = v; } writeJson(prefsFile, old); return json({}); }
         /* Only the page itself can post, and only what the person has just read and agreed to. */
         if (what === 'pr') { if (q.headers['x-sheetmd'] !== '1') throw new Refused(403, 'Wrong address.'); const text = String(JSON.parse((await body(q)).subarray(0, 60000).toString('utf8')).body || '').trim(); if (!text) throw new Refused(400, 'There’s nothing to post.'); return json(await postPr(desk.dir, text, run)); }
@@ -137,6 +148,7 @@ export async function serve(file, { by = '', port = 0, idle = 10 * MIN, unopened
       if (q.method !== 'GET') throw new Refused(405, 'Not allowed.');
       if (what === '') { head(200, TYPES.html); return r.end(page()); }
       if (what === 'state') return json({ ...await desk.state(), show: show ? slash(show).slice(slash(desk.dir).length + 1) : null, me: name, named: !!by, prefs: Object.fromEntries(Object.entries(readJson(prefsFile, {})).filter(([k]) => PREFS.test(k))) });
+      if (what === 'unsaved') { const b = desk.left(); if (!b) { r.writeHead(204, { 'Cache-Control': 'no-store' }); return r.end(); } head(200, 'application/octet-stream', { 'Content-Disposition': 'attachment' }); return r.end(b); }
       if (what === 'pr') return json(await findPr(desk.dir, run) || {});
       if (what === 'file') { const p = u.searchParams.get('p'), [bytes, version] = await desk.read(p); head(200, 'application/octet-stream', { 'X-Version': version, 'Content-Disposition': 'attachment' }); return r.end(bytes); }
       if (what === 'events') { head(200, 'text/event-stream'); r.write('retry: 1000\n\n'); pages.add(r); opened = true; q.on('close', () => { pages.delete(r); seen = Date.now(); }); const now = JSON.stringify(await desk.state()); if (pages.size === 1) last = now; r.write(`data: ${now}\n\n`); return; }

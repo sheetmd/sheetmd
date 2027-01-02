@@ -1,5 +1,5 @@
 /* Opens a real .xlsx with nothing installed: reads a sheet, changes chosen cells, and keeps our own files inside the workbook.
-   It never rebuilds a workbook. Every part it doesn't need to touch is copied across byte for byte. See docs/STORAGE.md. */
+   It never rebuilds a workbook. Every part it doesn't need to touch is copied across byte for byte. See spec/STORAGE.md. */
 import { Zip, inflate, deflate } from './zip.mjs';
 import { toMd, inline, plain } from './rich.mjs';
 import { emptyLook } from './table.mjs';
@@ -217,6 +217,7 @@ export async function unpackPart(s) {
   if (e.a.encoding === 'plain') return [e.a.path, e.t.replace(/^\n/, '').replace(/\n$/, '')];
   try { return [e.a.path, new TextDecoder().decode(await inflate(unb64(e.t)))]; } catch { return null; }
 }
+export const isOwnPart = (z, p) => mine(z, p);
 const mine = async (z, p) => { if (!p || !/^customXml\/item\d+\.xml$/.test(p)) return false; const head = (await z.text(p))?.slice(0, 400) || ''; return NAMESPACES.some(ns => head.includes(ns)); };
 const DERIVED = /^(sheetmd-readme\.txt|markdown\/.+\.md)$/;
 export async function readKept(zip, { includeDerived = false } = {}) {

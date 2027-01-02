@@ -1,6 +1,5 @@
 /* Ways of looking at a linked workbook that are worth keeping: filtered views of a sheet, and layouts of its text.
-   They're kept in a small file beside the workbook, such as Budget.views.json, and never inside it.
-   A view holds what was typed or ticked to filter by, which can be words from the sheet. A locked workbook keeps none. */
+   They're kept inside the workbook, apart from its sheets. Excel never shows them. */
 import { h, ask, askName, menu, closeMenu, toast } from './ui.mjs';
 import { plain } from '../../core/rich.mjs';
 
@@ -13,12 +12,12 @@ const copy = v => structuredClone(v);
 
 export const lookOf = l => JSON.stringify({ layout: l.layout || null, level: l.level || 2, show: l.show || [] });
 
-/* host: path(), read(path), write(path, bytes), changed() */
+/* host: read() -> text or null, write(text), changed() */
 export function views(host) {
   let now = {}, name = '', asked = false;
   const blank = () => ({ views: [], layouts: [], default: '' });
-  const load = () => { try { const b = host.read(host.path()); return b ? { ...blank(), ...JSON.parse(new TextDecoder().decode(b)) } : blank(); } catch { return blank(); } };
-  const keep = async (d, quiet) => { try { await host.write(host.path(), new TextEncoder().encode(`${JSON.stringify(d, null, 2)}\n`)); return true; } catch (x) { if (!quiet) toast(`That couldn’t be kept. ${x.message}`, { bad: true }); return false; } };
+  const load = () => { try { return { ...blank(), ...JSON.parse(host.read() || '{}') }; } catch { return blank(); } };
+  const keep = async (d, quiet) => { try { await host.write(`${JSON.stringify(d, null, 2)}\n`); return true; } catch (x) { if (!quiet) toast(`That couldn’t be kept. ${x.message}`, { bad: true }); return false; } };
   const use = v => { name = v?.name || ''; now = copy(v?.filters || {}); host.changed(); };
   const set = (sheet, rules) => { if (rules.length) now[sheet] = rules; else delete now[sheet]; name = ''; cycle = false; host.changed(); };
   async function saveAs(filters = now) {

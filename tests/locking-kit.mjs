@@ -22,8 +22,8 @@ let made; async function workbook() {
 }
 /* An ordinary, readable, matching pair, as SheetMD leaves it. */
 export async function pair(d) {
-  mkdirSync(d, { recursive: true }); writeFileSync(bk(d), await workbook()); const h = new FileHost(new DiskFs(d), { real: true }); h.all = await h.fs.list(); const e = await h.open(h.all.find(p => p.endsWith(BOOK))); h.saved.set(e.path, Date.now());
-  for (const [n, md] of [['Items', ITEMS], ['Suppliers', SUPP]]) { const r = P.link(e.store, await e.book.sheet(n), { excel: BOOK, md }); await h.saveText(e, r.link, r.text); } await h.commit(e); rmSync(`${d}/Budget.history.jsonl.gz`, { force: true }); return d;
+  mkdirSync(d, { recursive: true }); writeFileSync(bk(d), await workbook()); const h = new FileHost(new DiskFs(d), { real: true }); h.all = await h.fs.list(); const e = await h.open(h.all.find(p => p.endsWith(BOOK)));
+  for (const [n, md] of [['Items', ITEMS], ['Suppliers', SUPP]]) { const r = P.link(e.store, await e.book.sheet(n), { excel: BOOK, md }); await h.saveText(e, r.link, r.text); } await h.commit(e); return d;
 }
 
 /* Marker words in some bytes: as text, as Excel's two-byte text, as base64, or inside a zip. */

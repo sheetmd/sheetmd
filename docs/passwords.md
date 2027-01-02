@@ -36,7 +36,7 @@ The reading password is then saved on this computer, on Windows only. Programs h
 > [!WARNING]
 > If you lose the workbook password, nobody can get the workbook back.
 
-If older readable copies are beside the workbook, such as a backup or a history file, `lock` stops and lists them. Move or delete them, then run it again.
+If older readable copies are beside the workbook, such as a backup from an older version, or changes you haven't saved, `lock` stops and lists them. Move or delete them, then run it again.
 
 **Anything already in Git stays readable.** Locking only covers new versions, and pushing sends the earlier ones too. To keep earlier contents private, start a new repository from the locked files.
 

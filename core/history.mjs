@@ -1,6 +1,6 @@
 /* Every accepted change, kept as a transaction. No Git needed.
    Each working session writes only to its own file, so two people's sessions never edit the same one.
-   Each transaction carries a fingerprint of the one before it, so a missing or altered one shows up. See docs/STORAGE.md.
+   Each transaction carries a fingerprint of the one before it, so a missing or altered one shows up. See spec/STORAGE.md.
 
    transaction = { id, at, session, author: { id, name }, from, link, changes, note, prev, hash }
                  Entries from before 0.4 also name the computer. They still verify, and nothing reads it.
@@ -15,7 +15,7 @@ export const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA
 const body = ({ hash, ...t }) => JSON.stringify(t);
 const file = s => `history/${s}.jsonl`;
 
-/* Files by path. The same shape whether they live in memory, inside a workbook or in a .req folder. */
+/* Files by path. The same shape whether they live in memory or inside a workbook. */
 export class Store {
   constructor(files = {}) { this.files = new Map(Object.entries(files)); this.dirty = new Set(); }
   read(p) { return this.files.get(p) ?? null; }

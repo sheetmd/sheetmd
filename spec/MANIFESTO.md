@@ -13,7 +13,7 @@ Spreadsheets are trusted because people own their files and can see every cell. 
    A linked workbook (`Plan.md.xlsx`) opens in ordinary Excel on any machine with nothing installed. Its Markdown renders cleanly on GitHub, Obsidian, VS Code, and Notepad. Zero vendor lock-in.
 
 3. **No server, no database, no second master.**
-   The workbook is the single agreed record. Sync state and hash-chained history travel inside the `.md.xlsx` container (or unpacked in `.req/` for Git). Your data never needs to touch a cloud server.
+   The workbook is the single agreed record. Sync state and hash-chained history travel inside the `.md.xlsx` container. Your data never needs to touch a cloud server.
 
 4. **Three-way truth, never "newest wins."**
    Every sync compares three copies field by field: the sheet, the Markdown, and the last agreed copy. When both sides change the same cell differently, both values are shown and neither is overwritten silently.

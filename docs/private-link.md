@@ -41,14 +41,15 @@ In a narrow pane, some of these are under the gear.
 
 ## Comments
 
-Comments are saved in `Budget.comments.json` beside the workbook, and `sheetmd comments Budget.md.xlsx` lists them for you or your AI. If you commit that file to Git, anyone who can see the repository can read them.
+Comments are saved inside the workbook, and `sheetmd comments Budget.md.xlsx` lists them for you or your AI. Anyone you give the workbook to can read them. Close the workbook in Excel before you comment, because it can't be saved while Excel has it open.
 
 Where the branch has an open pull request and GitHub's `gh` program is signed in, a comment also has a button to post it there. You see the exact words first, and nothing is posted until you press it.
 
 ## Who can open it
 
 - The link only works on the computer that made it, and it's hard to guess. Don't share it.
-- It reaches that workbook, its text files, its history, backups, saved views, comments and the record of what was submitted. Nothing else in the folder.
+- It reaches that workbook and its text files. Nothing else in the folder.
+- Changes you haven't saved wait in one hidden file beside the workbook, so they aren't lost if the page is shut. Next time, it asks if you want them back. A locked workbook has no such file, because it would be readable.
 - It closes 10 minutes after you shut the page. To close every link now, run `npx sheetmd open --stop`.
 
 > [!WARNING]

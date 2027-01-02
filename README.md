@@ -88,7 +88,7 @@ Nothing to install, and your files stay in your browser. The guide uses a preten
 You need [Node.js](https://nodejs.org) 20 or newer. Close the workbook in Excel, then:
 
 ```bash
-npx sheetmd link Budget.xlsx Budget   # link the sheet called Budget, and keep a backup
+npx sheetmd link Budget.xlsx Budget   # link the sheet called Budget
 npx sheetmd status .                  # do the two files match?
 npx sheetmd sync .                    # update the text after an edit in Excel
 npx sheetmd check .                   # did an edit skip SheetMD, or break a rule?

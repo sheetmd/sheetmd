@@ -10,6 +10,7 @@ import { copies, bookOf, isBook, isText } from '../core/commit.mjs';
 import { LOCKS, isLockedBook, newKey, peek, lockCopy } from '../core/lock.mjs';
 import { dress, undress, stem, folder } from '../core/vault.mjs';
 import { Zip } from '../core/zip.mjs';
+import { oldFolder } from '../core/files.mjs';
 import { writeKept } from '../core/xlsx.mjs';
 import * as P from '../core/project.mjs';
 
@@ -27,7 +28,7 @@ function inGit(files) { try { const cwd = dirname(files[0]); return !!git(['log'
 
 async function open(book, why, mend) {
   const h = new LockHost(new LockFs(new DiskFs(dirname(book)), asker(why))); h.fs.mend = mend; h.all = await h.fs.list(); if (h.locked({ path: book })) stop('busy', `${name(book)} is open in Excel. Close it first.`);
-  if (h.all.includes(`${folder(book)}.req/${stem(book)}/project.json`)) stop('refused', `${name(book)} keeps its SheetMD data in a .req folder, which anyone can read. Move it back inside first: ${RUN} pack ${quote(name(book))}`); return [h, await h.open(book)];
+  if (h.all.includes(`${folder(book)}.req/${stem(book)}/project.json`)) stop('refused', oldFolder(book)); return [h, await h.open(book)];
 }
 
 /* ---------- Lock ---------- */
@@ -44,7 +45,7 @@ export async function lock(file, { fresh = false } = {}, say = console.log) {
     if (!pw) stop('person', 'Nothing was locked.'); if (pw.length < LEAST) stop('refused', `Use at least ${LEAST} characters. Nothing was locked.`); h.fs.ring.pw.set(book, pw);
   } else if (!set && h.fs.ring.pw.get(book).length < LEAST) stop('refused', `The password on ${b} is shorter than ${LEAST} characters, which is easy to guess. Change it in Excel first (File > Info > Protect Workbook). Nothing was locked.`);
   /* A reading password that has sat in a readable workbook isn't a secret any more, so it's replaced. */
-  const renew = !set || fresh || !was; if (renew) { e.store.write(LOCKS, JSON.stringify({ v: 1, reading: newKey(), ...(set ? { before: set.reading } : {}) })); e.moved = true; if (!was) h.saved.set(book, Date.now()); await h.commit(e); }
+  const renew = !set || fresh || !was; if (renew) { e.store.write(LOCKS, JSON.stringify({ v: 1, reading: newKey(), ...(set ? { before: set.reading } : {}) })); e.moved = true; await h.commit(e); }
   const forged = e.forged && name(e.forged); await h.refresh(e, { make: true }); const key = h.guarded(e).reading, kept = await saved.write(key.kid, key.password, `Reading password for ${b}`);
   say([set && !renew ? `${b} and its text files are locked, and match.${forged ? ` ${forged} was written again from the workbook.` : ''}` : fresh ? `${b} has a new reading password. Copies and earlier versions still open with the old one.` : `Locked ${wordsFor([b, ...links.map(l => l.md)])}.`,
     ...(renew ? [kept ? 'The reading password is saved on this computer, so programs here, including AI agents, can still read the text. What an agent reads goes to the company that runs it.' : 'This computer can’t remember the reading password yet, so it’s asked for each time.', `To see it, so you can share it: ${RUN} unlock ${quote(b)} --show`] : []),
