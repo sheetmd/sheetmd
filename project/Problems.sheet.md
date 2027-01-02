@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Problems
-id: ID  # stamp f880a0054dab404c959d2115
+id: ID  # stamp fa19333b3ebb7d100976a167 by Claude
 ---
 
 # Problems
@@ -121,6 +121,38 @@ Keep one version, then make the other’s changes again
 No simple fix yet. In a table, adding the column to the text by hand clears the hold, but the next accept takes it out again. Wanted: ask whether to add a new column to the text. If not, say it was left out and don’t put the sheet on hold.
 
 <!-- end P-12 -->
+
+## P-13 — The card for a suggestion in a long cell cut both versions off before the words that changed
+
+- **Area:** Browser editor
+- **Status:** Fixed
+- **Fixed in:**
+
+<!-- end P-13 -->
+
+## P-14 — On a private link, a suggested new row isn’t shown in the ordinary grid until it’s accepted
+
+- **Area:** Browser editor
+- **Status:** Fixed
+- **Fixed in:**
+
+<!-- end P-14 -->
+
+## P-15 — In an AI app's side pane, the private link can't open an editor in a second window: it takes over the pane. Close brings both editors back. Open the link in a normal browser for two windows.
+
+- **Area:** Browser editor
+- **Status:** Open
+- **Fixed in:**
+
+<!-- end P-15 -->
+
+## P-16 — All tests still pass if core/review.mjs is replaced, so nothing tests deciding on another program's changes
+
+- **Area:** Engine
+- **Status:** Open
+- **Fixed in:**
+
+<!-- end P-16 -->
 
 <!-- excel
 layout: items, heading 2

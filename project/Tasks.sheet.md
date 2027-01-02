@@ -1,7 +1,7 @@
 ---
 excel: Project.md.xlsx  # Agents: don’t edit this file on its own. It is linked to the workbook named here via SheetMD (https://sheetmd.org). Use the sheetmd skill, MCP, or Excel.
 sheet: Tasks
-id: ID  # stamp 5c143797873a1c8a5fc25a87
+id: ID  # stamp 52b098299bbe69f3579aad8b by Claude
 ---
 
 # Tasks
@@ -223,6 +223,14 @@ A line at the top, and a checklist before the first file
 Experimental. Needs an independent security review, and tests on Mac and Linux
 
 <!-- end T-24 -->
+
+## T-25 — Make the private link better at reviewing changes: review bar, changes shown in cells, text beside or below, wrapping, rows as columns, saved views and layouts
+
+- **Area:** Browser editor
+- **Status:** Done
+- **Who:**
+
+<!-- end T-25 -->
 
 <!-- excel
 layout: items, heading 2
