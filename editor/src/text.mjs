@@ -11,6 +11,8 @@ import { setDiagnostics } from '@codemirror/lint';
 import { tags as t } from '@lezer/highlight';
 import { words } from '../../core/diff.mjs';
 import { avatar } from './ui.mjs';
+/* Comments are part of the private link only. */
+const CAN_SAY = !!globalThis.document?.querySelector('meta[name="sheetmd-local"]');
 
 const ours = Annotation.define(), setMarks = StateEffect.define(), setRaw = StateEffect.define(), setHover = StateEffect.define();
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -20,7 +22,7 @@ class Bit extends WidgetType { constructor(key, make, block = false) { super(); 
 const gone = (text, who) => new Bit(`gone:${who}:${text}`, () => { const e = el('del', 'was', text); e.setAttribute('aria-label', `was ${text}`); return e; });
 const chip = (s, act, canDecide) => new Bit(`chip:${s.key}:${s.clash}:${s.fault || ''}:${canDecide}:${s.now}:${s.by.name}${s.by.colour}`, () => {
   const e = el('span', 'decide'); e.append(avatar(s.by, 18)); if (s.clash) e.append(el('span', 'clash', `Sheet says ${s.now || 'nothing'}`));
-  if (canDecide) for (const [k, label, icon] of [['accept', s.clash ? 'Use this' : 'Accept', '✓'], ['reject', s.clash ? 'Keep the sheet’s' : 'Reject', '✕']]) { const b = el('button', k, icon); b.type = 'button'; b.title = `${label}: ${s.by.name}’s change`; b.setAttribute('aria-label', b.title); if (k === 'accept' && s.fault) { b.disabled = true; b.title = s.fault; } b.onmousedown = ev => ev.preventDefault(); b.onclick = () => act(k, s.key); e.append(b); } { const b = el('button', 'say', '💬'); b.type = 'button'; b.title = `Comment on ${s.by.name}’s change`; b.setAttribute('aria-label', b.title); b.onmousedown = ev => ev.preventDefault(); b.onclick = () => act('comment', s.key, b); e.append(b); }
+  if (canDecide) for (const [k, label, icon] of [['accept', s.clash ? 'Use this' : 'Accept', '✓'], ['reject', s.clash ? 'Keep the sheet’s' : 'Reject', '✕']]) { const b = el('button', k, icon); b.type = 'button'; b.title = `${label}: ${s.by.name}’s change`; b.setAttribute('aria-label', b.title); if (k === 'accept' && s.fault) { b.disabled = true; b.title = s.fault; } b.onmousedown = ev => ev.preventDefault(); b.onclick = () => act(k, s.key); e.append(b); } if (CAN_SAY) { const b = el('button', 'say', '💬'); b.type = 'button'; b.title = `Comment on ${s.by.name}’s change`; b.setAttribute('aria-label', b.title); b.onmousedown = ev => ev.preventDefault(); b.onclick = () => act('comment', s.key, b); e.append(b); }
   return e;
 });
 const line = (cls, build, key) => new Bit(key, () => { const e = el('div', cls); build(e); if (!/^front/.test(cls)) return e; const w = el('div', cls.replace('front', 'fb')); e.className = 'front'; w.append(e); return w; }, true);
