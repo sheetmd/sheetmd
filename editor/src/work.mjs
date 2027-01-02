@@ -13,6 +13,7 @@ import { infer, hiddenCols } from '../../core/items.mjs';
 import { same } from '../../core/merge.mjs';
 import { mdName, stem, folder, stampBy, stampOf, undress, beside } from '../../core/vault.mjs';
 import * as P from '../../core/project.mjs';
+import { relayout } from '../../core/table.mjs';
 import * as H from '../../core/history.mjs';
 import { openBook, saveBook, slide, doc as docOf } from './xlsx.mjs';
 import { Linked, places, catchUp, editRow, keyOf } from './link.mjs';
@@ -113,11 +114,13 @@ export class Work {
   show() {
     const D = this.doc, k = D?.link, g = this.grid, B = this.book; if (B) { const have = new Set(B.links.flatMap(x => x.live ? H.load(B.e.store, x.l.id).map(t => t.id) : [])); B.news = B.news.filter(n => have.has(n.t.id)); }
     if (k) {
-      const list = k.live.list(), p = this.places(k), row = id => p?.rows.find(r => r.id === id), m = k.live.model, fresh = this.fresh(k), rowish = m.look.layout;
-      this.text.marks({ waiting: list.map(s => { const r = row(s.id); return { ...s, by: this.on.person(s.by), at: r?.values[s.col] || null, row: r?.row || null, all: r?.values }; }), fresh: fresh.map(c => ({ ...c, at: c.col ? row(c.row)?.values[c.col] : null, row: row(c.row)?.row || null, id: c.row, all: c.kind === 'new' ? row(c.row)?.values : null })).filter(c => c.row), canDecide: !this.suggesting,
+      /* The app may show it another way: only before or after, or as it was handed in, in which case it's another text. */
+      const view = this.on.view?.(k) || {}; if (view.doc != null) { if (this.text.text !== view.doc) this.text.set(view.doc); this.previewing = true; } else if (this.previewing) { this.previewing = false; this.text.set(k.live.text); }
+      const list = view.list || k.live.list(), p = view.doc != null ? places(view.doc) : this.places(k), row = id => p?.rows.find(r => r.id === id), m = k.live.model, fresh = view.doc != null ? [] : this.fresh(k), rowish = m.look.layout;
+      this.text.marks({ waiting: list.map(s => { const r = row(s.id); return { ...s, by: this.on.person(s.by), at: r?.values[s.col] || null, row: r?.row || null, all: r?.values }; }), fresh: fresh.map(c => ({ ...c, at: c.col ? row(c.row)?.values[c.col] : null, row: row(c.row)?.row || null, id: c.row, all: c.kind === 'new' ? row(c.row)?.values : null })).filter(c => c.row), canDecide: !this.suggesting && view.doc == null, version: view.version || 'both', preview: view.doc != null, notes: view.notes?.(p, view.doc ?? k.live.text) || [],
         fields: p ? p.rows.flatMap(r => Object.entries(m.look.lists).filter(([c]) => r.values[c]).map(([c, l]) => ({ at: r.values[c], list: l }))) : [], fixed: p && rowish ? p.rows.flatMap(r => [[m.key, 'id'], ...Object.keys(m.look.formulas).map(c => [c, 'formula'])].filter(([c]) => r.values[c]).map(([col, why]) => ({ at: r.values[col], why, col, id: r.id }))) : [], joins: rowish && p ? this.#joins(m, p) : [], blanks: rowish && p ? p.rows.flatMap(r => Object.entries(r.values).filter(([c, a]) => a[0] === a[1] && c !== m.key).map(([c, a]) => ({ at: a[0], id: r.id, col: c }))) : [],
         grid: { linked: true, fixed: c => c === m.key ? 'id' : m.look.formulas[c] ? 'formula' : null, lists: m.look.lists } });
-      this.text.problems(k.live.problems.map(q => ({ ...q, at: q.id ? row(q.id)?.values[q.col] || (q.code === 'row-missing' ? null : row(q.id)?.row && [row(q.id).row[0], Math.min(row(q.id).row[1], row(q.id).row[0] + 60)]) : null, fix: this.fixes(k, q) })));
+      this.text.problems((view.doc != null ? [] : k.live.problems).map(q => ({ ...q, at: q.id ? row(q.id)?.values[q.col] || (q.code === 'row-missing' ? null : row(q.id)?.row && [row(q.id).row[0], Math.min(row(q.id).row[1], row(q.id).row[0] + 60)]) : null, fix: this.fixes(k, q) })));
     } else { this.text.marks({ grid: { linked: false } }); this.text.problems([]); }
     if (g?.open) g.mark(!B?.shown ? [] : B.links.flatMap(x => { if (!x.live || !x.sheet) return []; const at = (id, col, more) => { const q = this.cellOf(x, id, col); return q ? { ...q, ...more } : null; }, cols = x.sheet.columns;
       return [...this.fresh(x).flatMap(c => c.kind === 'gone' ? [] : (c.kind === 'new' ? cols : [c.col]).map(col => at(c.row, col, { colour: '#107c41' }))), ...this.twins(x).flatMap(t => cols.flatMap(col => [at(t.copy, col, { colour: '#c77700' }), t.cols.includes(col) ? at(t.id, col, { colour: '#c77700' }) : null])), ...x.live.list().filter(s => s.k === 'cell').map(s => at(s.id, s.col, { colour: s.clash ? '#b42318' : this.on.person(s.by).colour }))].filter(Boolean); })); this.on.change();
@@ -309,7 +312,9 @@ export class Work {
       const r = P.link(e.store, s, { excel: base(e.path), md, look }); await this.host.saveText(e, r.link, r.text, this.me().name); await this.host.commit(e); const to = mdName(e.path), from = e.path; if (to !== from) { await this.host.rename(e, to); await this.#side(from, to); } return { book: to, md: path }; });
   }
   /* A new layout for rows that are already linked. Everything has to match first, so nothing half finished gets rearranged. */
-  setLayout(k, look) { return this.run(async () => { if (k.live.waiting.length || k.live.problems.length) throw Error('Settle what’s waiting first, then change the layout.'); this.#mine(); const t = await P.setTemplate(k.B.e.store, k.l, look, { session: this.session() }); k.live.restore(t); await k.live.moved(k.sheet, { by: this.me(), session: this.session() }); this.#fresh(k); await this.#keep(k); this.#step(); this.show(); return true; }); }
+  setLayout(k, look) { return this.run(async () => { if (k.torn || k.live.problems.some(p => !k.live.waiting.some(w => w.id === p.id))) throw Error('Fix what’s blocked first, then change the layout.'); this.#mine(); const held = k.live.text, who = k.live.memo(), waits = k.live.waiting.length; const t = await P.setTemplate(k.B.e.store, k.l, look, { session: this.session() });
+      /* What's waiting is written the new way too, and keeps its author. */
+      if (waits) k.live.restore(relayout(held, parse(t).model.look, parse(held).model.rows), who); else k.live.restore(t); await k.live.moved(k.sheet, { by: this.me(), session: this.session() }); this.#fresh(k); await this.#keep(k); this.#step(); this.show(); return true; }); }
   async unlink(k) { await this.save(); return this.#whole(async () => { const e = k.B.e; P.unlink(e.store, k.l.id); await this.host.commit(e); const b = await this.files.read(k.path); /* It's an ordinary Markdown file again, so it goes back to an ordinary name. */ const to = /\.sheet\.md$/i.test(k.path) ? this.disk.free(`${folder(k.path)}${textStem(k.path)}.md`, x => this.files.has(x)) : k.path; if (b) { const t = undress(dec.decode(b)); if (to !== k.path) await this.files.remove(k.path); await this.files.write(to, enc(t.replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/\n*^<!-- excel[ \t]*\n[\s\S]*?-->[ \t]*\n?/m, '\n').replace(/^<!-- end [^\n]*-->\n?/gm, ''))); } this.files.drop(`waiting:${k.path}`); return to; }); }
   /* Rows somebody already wrote in Markdown, under repeating headings or in a table. */
   static found(text) {

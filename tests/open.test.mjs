@@ -71,3 +71,23 @@ test('an installed copy carries its own editor', async () => {
   const go = f => promisify(execFile)(process.execPath, [join(d, 'cli', 'sheetmd.mjs'), 'open', f], { env: process.env }), url = /http:\/\/localhost\S+/.exec((await go(join(folder(), 'Plan.md.xlsx'))).stdout)[0]; assert.match(await fetch(url).then(r => r.text()), /sheetmd-local.*Packed/s); assert.equal(await fetch(`${url}app.js`).then(r => r.text()), 'let packed;'); assert.equal((await fetch(`${url}nothing.js`)).status, 404);
   const { files, scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')); assert.ok(files.includes('cli/')); assert.match(scripts.prepack, /pack-editor/);
 });
+
+test('comments are kept beside the workbook, read by the command line, and posted only by the page', async () => {
+  const d = folder(), posted = [];
+  const gh = async (dir, args, input) => { if (args[0] === 'repo') return '{"nameWithOwner":"someone/thing","visibility":"PUBLIC"}'; if (args[1] === 'view') return '{"number":7,"url":"https://github.com/someone/thing/pull/7","state":"OPEN"}'; posted.push([args, input]); return 'https://github.com/someone/thing/pull/7#issuecomment-1\n'; };
+  const s = await start(join(d, 'Plan.md.xlsx'), { run: gh });
+  assert.deepEqual(await fetch(`${s.url}pr`).then(r => r.json()), { number: 7, url: 'https://github.com/someone/thing/pull/7', repo: 'someone/thing', visibility: 'public' });
+  const post = headers => fetch(`${s.url}pr`, { method: 'POST', headers, body: JSON.stringify({ body: 'Why not this one?' }) });
+  assert.equal((await post({})).status, 403); assert.equal(posted.length, 0);
+  assert.equal((await post({ 'X-SheetMD': '1' })).status, 200); assert.deepEqual(posted, [[['pr', 'comment', '7', '--body-file', '-'], 'Why not this one?']]);
+  writeFileSync(join(d, 'Plan.comments.json'), JSON.stringify({ comments: [{ id: 'a', sheet: 'Tasks', row: 'T-01', col: 'Status', text: 'Why?', by: 'Sam' }, { id: 'b', sheet: 'Tasks', cell: 'B2', text: 'Old', by: 'Sam', done: true }] }));
+  const out = (await run('comments', join(d, 'Plan.md.xlsx'))).stdout; assert.match(out, /Plan · Tasks · T-01 · Status\n  Sam: Why\?/); assert.doesNotMatch(out, /Old/);
+  assert.match((await run('comments', d, '--all')).stdout, /Old/);
+});
+
+test('a finished review is handed back on the command line', async () => {
+  const d = folder(), f = join(d, 'Plan.md.xlsx'), write = at => writeFileSync(join(d, 'Plan.review.json'), JSON.stringify({ sheets: {}, finished: { at, by: 'Sam', message: 'Budget can wait.', decisions: [{ sheet: 'Tasks', id: 'T-01', col: 'Due', k: 'cell', was: '1', to: '2', by: 'Claude', outcome: 'rejected' }], comments: [{ sheet: 'Tasks', row: 'T-02', col: '', text: 'Why not this one?' }] } }));
+  assert.match((await run('review', f)).stdout, /No review/);
+  write('2000-01-01T00:00:00.000Z'); const out = (await run('review', f)).stdout; assert.match(out, /1 rejected/); assert.match(out, /Budget can wait/); assert.match(out, /T-01 · Due: rejected \("1" → "2"\), suggested by Claude/); assert.match(out, /Tasks · T-02: Why not this one\?/);
+  const waiting = run('review', f, '--wait'); await sleep(1500); write(new Date().toISOString()); assert.match((await waiting).stdout, /finished by Sam/);
+});

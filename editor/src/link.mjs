@@ -23,7 +23,7 @@ function without(text, pend, agreed) {
   return update(text, m);
 }
 /* And with them put back in. */
-function withThem(text, pend) {
+export function withThem(text, pend) {
   if (!pend.length) return text; const m = parse(text).model;
   for (const p of pend) if (p.k === 'new') { if (!rowOf(m, p.id)) m.rows.push(Object.fromEntries(m.columns.map(c => [c, p.row[c] ?? '']))); } else { const r = rowOf(m, p.id); if (r && p.col in r) r[p.col] = p.to; }
   return update(text, m);
